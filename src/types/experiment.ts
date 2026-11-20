@@ -1,0 +1,219 @@
+export type DomainAreaId =
+  | 'announcements'
+  | 'courses'
+  | 'submissions'
+  | 'evaluations'
+  | 'alerts';
+
+// 酷似・重複の整理と研究軸補完（21種）：
+// - U10（U00酷似・U09劣位）と U14（右下HUD競合）を除外
+// - U18（カンバンU02酷似）を U03 カレンダー予定表へ統合刷新
+// - U21（吹出し案内）を U09 エフェメラル基準群へ，U23（変更前後確認ガード）を U20 段階ウィザードへ統合
+// - U19 を「画面遷移ゼロ・行内展開アコーディオン（ToggleDesk）」へ刷新し，U24「周辺減光（FocusDim）」および AI独自考案 U25「双焦点レンズ（BifocalLens）」を追加
+export type UiVariantId =
+  | 'u00'
+  | 'u01'
+  | 'u02'
+  | 'u03'
+  | 'u04'
+  | 'u05'
+  | 'u06'
+  | 'u07'
+  | 'u08'
+  | 'u09'
+  | 'u11'
+  | 'u12'
+  | 'u13'
+  | 'u15'
+  | 'u16'
+  | 'u17'
+  | 'u19'
+  | 'u20'
+  | 'u22'
+  | 'u24'
+  | 'u25';
+
+export type UiGroupCategory =
+  | '基準モデル'
+  | 'ナビ・構造転換'
+  | '時間・空間再編'
+  | '密度・操作部品'
+  | '探索・単一集中'
+  | '強調・順序・介入';
+
+export type TriggerMode = 'static' | 'history-triggered';
+
+export type ChromeMode = 'distinct-identities' | 'controlled-neutral';
+
+export type InstructionMode = 'accuracy-priority' | 'standard-pace';
+
+export type BaselineOrderMode = 'fixed-first' | 'balanced-random';
+
+export type CornerAnchor = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
+
+export interface UiCatalogSpec {
+  id: UiVariantId;
+  shortLabel: string;
+  name: string;
+  brandTitle: string;
+  brandTagline: string;
+  category: UiGroupCategory;
+  referenceModel: string;
+  accentHex: string;
+  surfaceNote: string;
+  summary: string;
+  rationale: string;
+  addedReason: string;
+  usesRecommendation: boolean;
+  traits: {
+    navTopology:
+      | 'left-rail'
+      | 'top-tabs'
+      | 'minimal-header'
+      | 'tri-pane'
+      | 'command'
+      | 'focus-stage'
+      | 'drawer-top'
+      | 'miller-cols'
+      | 'chat-thread'
+      | 'wizard-funnel'
+      | 'faceted-hub';
+    density: 'standard' | 'compact' | 'spacious';
+    fontScale: 'standard' | 'large';
+    adaptationMechanism: string;
+  };
+}
+
+export interface WorkItem {
+  id: string;
+  domain: DomainAreaId;
+  title: string;
+  contextLabel: string;
+  statusLabel: string;
+  urgency: 'urgent' | 'normal' | 'done' | 'archive';
+  dateLabel: string;
+  description: string;
+  isArchived: boolean;
+  settingLabel: string;
+  options: string[];
+  currentOption: string;
+}
+
+export interface TaskMission {
+  id: string;
+  domain: DomainAreaId;
+  targetItemId: string;
+  targetTitle: string;
+  decoyItemId: string;
+  settingLabel: string;
+  targetOption: string;
+  shortGoal: string;
+  fullInstruction: string;
+}
+
+export interface PlannedTrial {
+  globalIndex: number;
+  blockIndex: number;
+  withinBlockIndex: number;
+  targetUiId: UiVariantId;
+  initialDisplayUiId: UiVariantId;
+  isPostTrigger: boolean;
+  triggerMode: TriggerMode;
+  isPractice: boolean;
+  isHit: boolean;
+  canRevert: boolean;
+  mission: TaskMission;
+}
+
+export interface TrialRecord {
+  globalIndex: number;
+  blockIndex: number;
+  withinBlockIndex: number;
+  targetUiId: UiVariantId;
+  displayedUiId: UiVariantId;
+  completedUiId: UiVariantId;
+  triggerMode: TriggerMode;
+  chromeMode: ChromeMode;
+  instructionMode: InstructionMode;
+  isPostTrigger: boolean;
+  isPractice: boolean;
+  isHit: boolean;
+  canRevert: boolean;
+  revertedToBaseline: boolean;
+  revertAtMs: number | null;
+  missionId: string;
+  targetDomain: DomainAreaId;
+  targetItemId: string;
+  targetOption: string;
+  startedAtMs: number;
+  firstTargetDomainAtMs: number | null;
+  firstTargetItemAtMs: number | null;
+  completedAtMs: number | null;
+  totalMs: number | null;
+  navClicks: number;
+  itemOpenClicks: number;
+  archiveErrors: number;
+  decoyClicks: number;
+  missionToggleCount: number;
+  usedShortcut: boolean;
+}
+
+export interface BlockEvaluation {
+  blockIndex: number;
+  uiId: UiVariantId;
+  triggerMode: TriggerMode;
+  revertedInBlock: boolean;
+  easeRating: number;
+  findabilityRating: number;
+  controlRating: number;
+  preferenceRating: number;
+  naturalnessRating: number;
+  meanScore: number;
+  triggerPerceptionNote?: string;
+  comment: string;
+  submittedAtIso: string;
+}
+
+export interface ExperimentConfig {
+  participantId: string;
+  seed: string;
+  enabledUiIds: UiVariantId[];
+  trialsPerBlock: number;
+  practiceCount: number;
+  includeMissTrials: boolean;
+  triggerMode: TriggerMode;
+  chromeMode: ChromeMode;
+  instructionMode?: InstructionMode;
+  baselineOrderMode?: BaselineOrderMode;
+}
+
+export interface ExperimentSession {
+  schemaVersion: string;
+  config: ExperimentConfig;
+  uiOrder: UiVariantId[];
+  plannedTrials: PlannedTrial[];
+  currentTrialIndex: number;
+  pendingEvaluationBlockIndex: number | null;
+  trialRecords: TrialRecord[];
+  evaluations: BlockEvaluation[];
+  startedAtIso: string;
+  finishedAtIso: string | null;
+}
+
+export interface UiSummaryMetric {
+  uiId: UiVariantId;
+  trialCount: number;
+  meanTotalMs: number | null;
+  pureAdaptedMeanMs: number | null;
+  transitionTrialMs: number | null;
+  settledMeanMs: number | null;
+  deltaVsU00Ms: number | null;
+  postTriggerMeanMs: number | null;
+  preTriggerMeanMs: number | null;
+  missPenaltyMs: number | null;
+  totalErrors: number;
+  reverted: boolean;
+  meanSubjective: number | null;
+  naturalnessScore: number | null;
+  divergenceLabel: string;
+}

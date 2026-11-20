@@ -1,0 +1,484 @@
+import React, { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  ChevronRight,
+  Compass,
+  ListFilter,
+  MessageSquare,
+  Search
+} from 'lucide-react';
+import { DOMAIN_AREAS } from '../../data/uiCatalog';
+import { pickCandidateItem } from '../../data/domainTasks';
+import { domainIcon } from './CoreNavUis';
+import { SharedDetailPanel } from './SharedDetailPanel';
+import type { AdaptiveUiViewProps } from './types';
+
+export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
+  uiId,
+  chromeMode,
+  activeDomain,
+  items,
+  allItems,
+  mission,
+  isHit,
+  selectedItem,
+  errorFeedback,
+  onSelectDomain,
+  onOpenItem,
+  onBackToList,
+  onSubmitOption
+}) => {
+  const areaDef = DOMAIN_AREAS.find(a => a.id === activeDomain) ?? DOMAIN_AREAS[0];
+  const isNeutral = chromeMode === 'controlled-neutral';
+
+  const [u08BrowseAll, setU08BrowseAll] = useState(false);
+  const [u08Option, setU08Option] = useState('');
+
+  const focusItem = pickCandidateItem(allItems, mission, mission.domain, isHit);
+  const domainCandidate = pickCandidateItem(items, mission, activeDomain, isHit);
+
+  useEffect(() => {
+    setU08BrowseAll(false);
+    setU08Option(focusItem.currentOption);
+  }, [uiId, mission.id, focusItem.id, focusItem.currentOption]);
+
+  // ------------------------------------------------------------------
+  // U08：1件集中フォーカスステッパー（Duolingo / Typeform型）
+  // ------------------------------------------------------------------
+  if (uiId === 'u08') {
+    const bgStage = isNeutral ? 'bg-[#f6f6f5] font-lms-standard' : 'bg-[#f4fbf6] font-ui-rounded';
+    const progressAccent = isNeutral
+      ? 'bg-zinc-900 hover:bg-zinc-800'
+      : 'border-b-4 border-green-900 bg-green-600 hover:bg-green-700';
+
+    return (
+      <div className={`animate-stage-enter min-h-screen text-zinc-900 pb-28 ${bgStage}`}>
+        <header className="border-b border-zinc-200 bg-white px-6 py-3.5">
+          <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <Compass
+                className={`h-5 w-5 ${isNeutral ? 'text-zinc-900' : 'text-green-700'}`}
+                aria-hidden="true"
+              />
+              <span className="text-base font-bold text-zinc-950">
+                {isNeutral ? 'Academic Desk' : 'FocusStep'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setU08BrowseAll(prev => !prev)}
+              className="ui-control inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-4 py-1.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 whitespace-nowrap cursor-pointer"
+            >
+              <ListFilter className="h-4 w-4" aria-hidden="true" />
+              <span>{u08BrowseAll ? '1件集中表示に戻る' : '一覧・領域メニューを開く'}</span>
+            </button>
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-3xl px-6 py-10">
+          {selectedItem ? (
+            <SharedDetailPanel
+              item={selectedItem}
+              uiId={uiId}
+              chromeMode={chromeMode}
+              mode="segmented"
+              errorFeedback={errorFeedback}
+              onBack={onBackToList}
+              onSubmitOption={onSubmitOption}
+            />
+          ) : u08BrowseAll ? (
+            <div className="animate-panel-reveal space-y-5">
+              <nav aria-label="領域メニュー" className="flex flex-wrap gap-2">
+                {DOMAIN_AREAS.map(area => (
+                  <button
+                    key={area.id}
+                    type="button"
+                    onClick={() => onSelectDomain(area.id)}
+                    className={`ui-control rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                      area.id === activeDomain
+                        ? isNeutral
+                          ? 'bg-zinc-900 text-white'
+                          : 'bg-green-700 text-white'
+                        : 'border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100'
+                    }`}
+                  >
+                    {area.label}
+                  </button>
+                ))}
+              </nav>
+              <div className="space-y-2.5">
+                {items.map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onOpenItem(item)}
+                    className={`ui-control flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-zinc-200 bg-white px-5 py-4 text-left cursor-pointer ${
+                      isNeutral ? 'hover:border-zinc-900' : 'hover:border-green-700'
+                    }`}
+                  >
+                    <div>
+                      <div className="text-base font-bold text-zinc-950">{item.title}</div>
+                      <div className="text-sm text-zinc-600">
+                        {item.contextLabel} ・ {item.dateLabel}
+                      </div>
+                    </div>
+                    <span className="text-sm font-semibold text-zinc-700 whitespace-nowrap">
+                      {item.statusLabel}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-2xl border-2 border-zinc-200 bg-white p-8 shadow-sm space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className={`rounded-full px-3.5 py-1 text-sm font-semibold text-white whitespace-nowrap ${
+                    isNeutral ? 'bg-zinc-900' : 'bg-green-700'
+                  }`}
+                >
+                  次の確認対象
+                </span>
+                <span className="font-ui-mono text-sm text-zinc-600 tabular-nums">
+                  {focusItem.dateLabel}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-sm font-semibold text-zinc-600">{focusItem.contextLabel}</div>
+                <h1 className="text-2xl font-bold text-zinc-950">{focusItem.title}</h1>
+                <p className="text-base leading-relaxed text-zinc-700">{focusItem.description}</p>
+              </div>
+
+              <div className="border-t border-zinc-200 pt-5 space-y-3">
+                <div className="text-sm font-bold text-zinc-900">{focusItem.settingLabel}</div>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {focusItem.options.map(opt => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setU08Option(opt)}
+                      className={`ui-control rounded-xl border-2 px-4 py-3.5 text-left text-base font-semibold cursor-pointer ${
+                        isNeutral ? '' : 'border-b-4'
+                      } ${
+                        u08Option === opt
+                          ? isNeutral
+                            ? 'border-zinc-900 bg-zinc-100 text-zinc-950'
+                            : 'border-green-700 bg-green-50 text-green-950'
+                          : 'border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {errorFeedback && (
+                <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-900">
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{errorFeedback}</span>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <button
+                  type="button"
+                  onClick={() => onSubmitOption(focusItem, u08Option)}
+                  className={`ui-control inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-base font-bold text-white whitespace-nowrap cursor-pointer ${progressAccent}`}
+                >
+                  <span>確定して保存する</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setU08BrowseAll(true)}
+                  className="ui-control text-sm font-semibold text-zinc-600 underline underline-offset-4 hover:text-zinc-950 whitespace-nowrap cursor-pointer"
+                >
+                  他の項目を自分で探す
+                </button>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------------------------
+  // U09（CHI 2009 注目ハイライト）および U24（周辺減光フォーカス）
+  // どちらも U00 と 1px も違わない同一空間座標を共有する厳密統制対照群
+  // ------------------------------------------------------------------
+  if (uiId === 'u09' || uiId === 'u24') {
+    const isDimMode = uiId === 'u24';
+    const activeRailClass = isNeutral
+      ? 'bg-zinc-950 text-white font-semibold border border-zinc-700'
+      : isDimMode
+        ? 'bg-slate-700 text-white font-semibold'
+        : 'bg-[#0369a1] text-white font-semibold';
+
+    return (
+      <div className="font-lms-standard animate-stage-enter flex min-h-screen bg-[#f6f6f5] text-zinc-900">
+        <aside className="w-60 shrink-0 bg-slate-900 text-slate-100 flex flex-col justify-between p-5">
+          <div className="space-y-6">
+            <div className="border-b border-slate-700 pb-4">
+              <div className="text-lg font-bold tracking-tight text-white">Academic Desk</div>
+              <div className="text-sm text-slate-400">2026年度後期 履修管理</div>
+            </div>
+            <nav aria-label="主要メニュー" className="space-y-1.5">
+              {DOMAIN_AREAS.map(area => {
+                const active = area.id === activeDomain;
+                return (
+                  <button
+                    key={area.id}
+                    type="button"
+                    onClick={() => onSelectDomain(area.id)}
+                    className={`ui-control flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-base font-medium whitespace-nowrap cursor-pointer ${
+                      active ? activeRailClass : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    }`}
+                  >
+                    {domainIcon(area.id, 'h-4 w-4 shrink-0')}
+                    <span>{area.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+          <div className="text-sm text-slate-500 border-t border-slate-800 pt-4">
+            {isDimMode ? '座標維持・周辺減光' : '座標維持・注視補助'}
+          </div>
+        </aside>
+
+        <main className="flex-1 px-7 py-6 pb-36">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200 pb-3">
+            <div>
+              <div className="text-sm font-medium text-zinc-500">
+                Academic Desk ／ {areaDef.label}
+              </div>
+              <h1 className="mt-1 text-2xl font-bold text-zinc-950">{areaDef.heading}</h1>
+              <p className="mt-0.5 text-sm text-zinc-600">{areaDef.subtitle}</p>
+            </div>
+            <span className="text-sm font-semibold text-zinc-600 tabular-nums whitespace-nowrap">
+              表示件数：{items.length}件
+            </span>
+          </div>
+
+          {selectedItem ? (
+            <div className="max-w-4xl">
+              <SharedDetailPanel
+                item={selectedItem}
+                uiId={uiId}
+                chromeMode={chromeMode}
+                errorFeedback={errorFeedback}
+                onBack={onBackToList}
+                onSubmitOption={onSubmitOption}
+              />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+              {items.map(item => {
+                const isSpot = item.id === domainCandidate.id;
+
+                let cardStyle = 'border-zinc-200 bg-white hover:border-zinc-500';
+                if (item.isArchived) {
+                  cardStyle = 'border-zinc-200 bg-zinc-100 hover:border-zinc-400';
+                }
+
+                if (isDimMode) {
+                  cardStyle = isSpot
+                    ? 'border-2 border-zinc-800 bg-white shadow-xs opacity-100'
+                    : `${cardStyle} opacity-45 hover:opacity-100`;
+                } else if (isSpot) {
+                  cardStyle = isNeutral
+                    ? 'border-2 border-zinc-900 bg-zinc-50'
+                    : 'border-2 border-[#0369a1] bg-sky-50/75';
+                }
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onOpenItem(item, isSpot ? { shortcut: true } : undefined)}
+                    className={`ui-control flex flex-col justify-between rounded-lg border p-4 text-left cursor-pointer ${cardStyle}`}
+                  >
+                    <div className="space-y-1.5">
+                      {isSpot && !isDimMode && (
+                        <div
+                          className={`inline-flex items-center gap-1.5 rounded px-2.5 py-0.5 text-sm font-semibold text-white ${
+                            isNeutral ? 'bg-zinc-900' : 'bg-[#0369a1]'
+                          }`}
+                        >
+                          <MessageSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>履歴注目ガイド（位置固定）</span>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`rounded px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap ${
+                            item.isArchived
+                              ? 'bg-zinc-300 text-zinc-800'
+                              : 'bg-zinc-100 text-zinc-800'
+                          }`}
+                        >
+                          {item.statusLabel}
+                        </span>
+                        <span className="text-sm text-zinc-600 tabular-nums whitespace-nowrap">
+                          {item.dateLabel}
+                        </span>
+                      </div>
+                      <h2 className="text-lg font-bold text-zinc-950">{item.title}</h2>
+                      <p className="text-sm text-zinc-600">{item.contextLabel}</p>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 text-sm">
+                      <span className="text-zinc-600">設定：{item.currentOption}</span>
+                      <span
+                        className={`inline-flex items-center gap-1 font-semibold whitespace-nowrap ${
+                          isNeutral || isDimMode ? 'text-zinc-900' : 'text-[#0369a1]'
+                        }`}
+                      >
+                        <span>詳細設定</span>
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </main>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------------------------
+  // U11：Amazon / Personyze 風 押し下げバナー＋右BuyBox（スレート×統一アンバー）
+  // ------------------------------------------------------------------
+  const portalAccent = isNeutral
+    ? 'bg-zinc-900 hover:bg-zinc-800'
+    : 'bg-[#b45309] hover:bg-[#92400e]';
+  const bannerSurface = isNeutral
+    ? 'border-zinc-300 bg-white'
+    : 'border-amber-300 bg-amber-50/70';
+  const headerBarClass = isNeutral
+    ? 'border-b border-zinc-200 bg-white text-zinc-900'
+    : 'border-b border-slate-800 bg-[#131921] text-white';
+
+  return (
+    <div
+      className={`animate-stage-enter min-h-screen bg-[#f5f6f8] text-zinc-900 pb-28 ${
+        isNeutral ? 'font-lms-standard' : 'font-ui-modern'
+      }`}
+    >
+      <header className={headerBarClass}>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
+          <div className="text-lg font-bold whitespace-nowrap">
+            {isNeutral ? 'Academic Desk' : 'Campus Commerce'}
+          </div>
+          <div
+            className={`flex flex-1 max-w-md items-center gap-2 rounded-lg px-4 py-1.5 text-sm ${
+              isNeutral
+                ? 'border border-zinc-300 bg-zinc-50 text-zinc-600'
+                : 'bg-white text-zinc-700'
+            }`}
+          >
+            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>現在表示中：{areaDef.label}</span>
+          </div>
+          <nav aria-label="カテゴリバー" className="flex flex-wrap gap-1.5">
+            {DOMAIN_AREAS.map(area => {
+              const active = area.id === activeDomain;
+              return (
+                <button
+                  key={area.id}
+                  type="button"
+                  onClick={() => onSelectDomain(area.id)}
+                  className={`ui-control rounded-full px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                    active
+                      ? `${portalAccent} text-white`
+                      : isNeutral
+                        ? 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                        : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                  }`}
+                >
+                  {area.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-6 py-7 space-y-6">
+        {selectedItem ? (
+          <SharedDetailPanel
+            item={selectedItem}
+            uiId={uiId}
+            chromeMode={chromeMode}
+            errorFeedback={errorFeedback}
+            onBack={onBackToList}
+            onSubmitOption={onSubmitOption}
+          />
+        ) : (
+          <>
+            <section
+              aria-label="優先案内バナー"
+              className={`animate-panel-reveal rounded-lg border p-5 flex flex-wrap items-center justify-between gap-4 ${bannerSurface}`}
+            >
+              <div className="space-y-1">
+                <div className="text-sm font-bold text-zinc-800">
+                  おすすめショートカット（{domainCandidate.dateLabel}）
+                </div>
+                <h2 className="text-xl font-bold text-zinc-950">{domainCandidate.title}</h2>
+                <p className="text-sm text-zinc-700">
+                  {domainCandidate.contextLabel} ・ 現在設定：{domainCandidate.currentOption}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenItem(domainCandidate, { shortcut: true })}
+                className={`ui-control rounded-full px-5 py-2.5 text-base font-bold text-white whitespace-nowrap cursor-pointer ${portalAccent}`}
+              >
+                この項目をすぐ開く
+              </button>
+            </section>
+
+            <div className="flex items-baseline justify-between border-b border-zinc-200 pb-2">
+              <h1 className="text-xl font-bold text-zinc-950">{areaDef.heading}</h1>
+              <span className="font-ui-mono text-sm text-zinc-600 tabular-nums">{items.length}件</span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onOpenItem(item)}
+                  className={`ui-control flex flex-col justify-between rounded-lg border p-5 text-left cursor-pointer ${
+                    item.isArchived
+                      ? 'border-zinc-200 bg-zinc-100 hover:border-zinc-400'
+                      : isNeutral
+                        ? 'border-zinc-200 bg-white hover:border-zinc-900'
+                        : 'border-zinc-200 bg-white hover:border-[#b45309]'
+                  }`}
+                >
+                  <div className="space-y-1.5">
+                    <span className="inline-block rounded-full bg-zinc-100 px-2.5 py-0.5 text-sm font-semibold text-zinc-700 whitespace-nowrap">
+                      {item.statusLabel}
+                    </span>
+                    <div className="text-base font-bold text-zinc-950">{item.title}</div>
+                    <div className="text-sm text-zinc-600">{item.contextLabel}</div>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between text-sm text-zinc-700 tabular-nums">
+                    <span className="font-ui-mono">{item.dateLabel}</span>
+                    <span className={`font-semibold ${isNeutral ? 'text-zinc-900' : 'text-[#b45309]'}`}>
+                      詳細を見る
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+};

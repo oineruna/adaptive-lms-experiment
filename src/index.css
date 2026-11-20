@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: #18181b;
+  background-color: #f6f6f5;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* プラットフォーム別サンセリフ／等幅フォント（UIに不自然な明朝体は使わない） */
+.font-lms-standard {
+  font-family: "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic UI", sans-serif;
+}
+
+.font-ui-modern {
+  font-family: "Plus Jakarta Sans", "Noto Sans JP", "Segoe UI", "Yu Gothic UI", sans-serif;
+}
+
+.font-ui-rounded {
+  font-family: "M PLUS Rounded 1c", "Noto Sans JP", "Hiragino Maru Gothic ProN", sans-serif;
+}
+
+.font-ui-mono {
+  font-family: var(--font-mono);
+}
+
+/* 文脈に沿った自然な画面・パネル出現アニメーション */
+@keyframes uiStageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes panelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-stage-enter {
+  animation: uiStageEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-drawer-in {
+  animation: drawerSlideIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-panel-reveal {
+  animation: panelReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* クリック時に文字やレイアウトが上下に跳ねないよう色・枠・影のみ穏やかに遷移 */
+.ui-control {
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out,
+    box-shadow 140ms ease-out,
+    opacity 140ms ease-out;
+}
+
+.ui-control:focus-visible {
+  outline: 2px solid #18181b;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-stage-enter,
+  .animate-drawer-in,
+  .animate-panel-reveal {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
