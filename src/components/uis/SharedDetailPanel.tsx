@@ -24,6 +24,21 @@ interface SharedDetailPanelProps {
   onSubmitOption: (item: WorkItem, option: string) => void;
 }
 
+function metaLabelForDomain(domain: WorkItem['domain']): string {
+  switch (domain) {
+    case 'evaluations':
+      return '得点';
+    case 'courses':
+      return '曜日・時限';
+    case 'submissions':
+      return '締切';
+    case 'announcements':
+      return '日時';
+    case 'alerts':
+      return '区分';
+  }
+}
+
 interface InlineSkin {
   fontClass: string;
   container: string;
@@ -51,7 +66,7 @@ function getInlineSkin(uiId: UiVariantId | undefined, chromeMode: ChromeMode | u
       primaryBtn: 'rounded-md bg-zinc-900 text-white hover:bg-zinc-800',
       activeOption: 'border-2 border-zinc-900 bg-zinc-100 text-zinc-950 font-bold',
       idleOption: 'border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-500',
-      optionShape: uiId === 'u07' ? 'rows' : isLarge ? 'grid' : 'select',
+      optionShape: isLarge ? 'grid' : 'rows',
       saveLabel: uiId === 'u20' ? '変更内容を照合する' : '設定を保存する'
     };
   }
@@ -60,13 +75,13 @@ function getInlineSkin(uiId: UiVariantId | undefined, chromeMode: ChromeMode | u
     case 'u07':
       return {
         fontClass: 'font-ui-modern',
-        container: 'rounded-xl border border-zinc-200 bg-white',
-        badge: 'rounded-md bg-zinc-100 text-zinc-800',
-        archiveBox: 'rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-800',
-        backBtn: 'rounded-lg border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100',
-        primaryBtn: 'rounded-lg bg-zinc-900 text-white hover:bg-zinc-800',
-        activeOption: 'border-2 border-zinc-900 bg-zinc-100 text-zinc-950 font-bold',
-        idleOption: 'border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50',
+        container: 'rounded-xl border border-stone-200 bg-white',
+        badge: 'rounded-md bg-orange-100 text-[#9a3412]',
+        archiveBox: 'rounded-lg border border-stone-200 bg-stone-50 text-stone-800',
+        backBtn: 'rounded-lg border border-stone-300 bg-white text-stone-700 hover:bg-stone-100',
+        primaryBtn: 'rounded-lg bg-[#c2410c] text-white hover:bg-[#9a3412]',
+        activeOption: 'border-2 border-[#c2410c] bg-orange-50 text-[#7c2d12] font-bold',
+        idleOption: 'border border-stone-200 bg-white text-stone-800 hover:bg-stone-50',
         optionShape: 'rows',
         saveLabel: 'コマンド実行して保存'
       };
@@ -125,32 +140,56 @@ function getInlineSkin(uiId: UiVariantId | undefined, chromeMode: ChromeMode | u
     case 'u20':
       return {
         fontClass: 'font-ui-modern',
-        container: 'rounded-xl border border-zinc-300 bg-white',
-        badge: 'rounded-md bg-zinc-100 text-zinc-900',
-        archiveBox: 'rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-800',
-        backBtn: 'rounded-lg border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100',
-        primaryBtn: 'rounded-lg bg-zinc-900 text-white hover:bg-zinc-800',
-        activeOption: 'border-2 border-zinc-900 bg-zinc-100 text-zinc-950 font-bold',
-        idleOption: 'border border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400',
+        container: 'rounded-xl border border-green-200 bg-white',
+        badge: 'rounded-md bg-green-100 text-[#14532d]',
+        archiveBox: 'rounded-xl border border-green-200 bg-green-50/60 text-stone-800',
+        backBtn: 'rounded-lg border border-stone-300 bg-white text-[#14532d] hover:bg-green-50',
+        primaryBtn: 'rounded-lg bg-[#14532d] text-white hover:bg-[#166534]',
+        activeOption: 'border-2 border-[#14532d] bg-green-50 text-[#14532d] font-bold',
+        idleOption: 'border border-stone-200 bg-white text-stone-800 hover:border-[#14532d]',
         optionShape: 'grid',
         saveLabel: '変更内容を照合する'
       };
     case 'u22':
       return {
         fontClass: 'font-ui-modern',
-        container: 'rounded-lg border border-zinc-300 bg-white',
-        badge: 'rounded bg-zinc-100 text-zinc-900',
-        archiveBox: 'rounded-lg border border-zinc-300 bg-zinc-50 text-zinc-800',
-        backBtn: 'rounded-lg border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100',
-        primaryBtn: 'rounded-lg bg-zinc-900 text-white hover:bg-zinc-800',
-        activeOption: 'border-2 border-zinc-900 bg-zinc-900 text-white font-bold',
-        idleOption: 'border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-600',
+        container: 'rounded-lg border border-rose-200 bg-white',
+        badge: 'rounded bg-rose-100 text-[#9f1239]',
+        archiveBox: 'rounded-lg border border-rose-200 bg-rose-50/50 text-stone-800',
+        backBtn: 'rounded-lg border border-stone-300 bg-white text-[#9f1239] hover:bg-rose-50',
+        primaryBtn: 'rounded-lg bg-[#be123c] text-white hover:bg-[#9f1239]',
+        activeOption: 'border-2 border-[#be123c] bg-[#be123c] text-white font-bold',
+        idleOption: 'border border-stone-300 bg-white text-stone-800 hover:border-[#be123c]',
         optionShape: 'chips',
         saveLabel: 'ハブ設定を更新'
       };
-    case 'u00':
     case 'u09':
+      return {
+        fontClass: 'font-lms-standard',
+        container: 'rounded-lg border border-sky-200 bg-white',
+        badge: 'rounded bg-sky-100 text-[#0c4a6e]',
+        archiveBox: 'rounded-lg border border-sky-200 bg-sky-50 text-slate-800',
+        backBtn: 'rounded-md border border-sky-300 bg-white text-[#0c4a6e] hover:bg-sky-50',
+        primaryBtn: 'rounded-md bg-[#0284c7] text-white hover:bg-[#0369a1]',
+        activeOption: 'border-2 border-[#0284c7] bg-sky-50 text-[#0c4a6e] font-bold',
+        idleOption: 'border border-slate-300 bg-white text-slate-800 hover:border-[#0284c7]',
+        optionShape: 'select',
+        saveLabel: '設定を保存する'
+      };
     case 'u24':
+      return {
+        fontClass: 'font-lms-standard',
+        container: 'rounded-lg border border-amber-200 bg-white',
+        badge: 'rounded bg-amber-100 text-[#78350f]',
+        archiveBox: 'rounded-lg border border-amber-200 bg-amber-50 text-stone-800',
+        backBtn: 'rounded-md border border-stone-300 bg-white text-[#78350f] hover:bg-amber-50',
+        primaryBtn: 'rounded-md bg-[#b45309] text-white hover:bg-[#92400e]',
+        activeOption: 'border-2 border-[#b45309] bg-amber-50 text-[#78350f] font-bold',
+        idleOption: 'border border-stone-300 bg-white text-stone-800 hover:border-[#b45309]',
+        optionShape: 'select',
+        saveLabel: '設定を保存する'
+      };
+    case 'u00':
     default:
       return {
         fontClass: 'font-lms-standard',
@@ -972,8 +1011,8 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
                     onClick={() => handleChoose(opt)}
                     className={`ui-control rounded-md px-3 py-1.5 text-sm font-medium cursor-pointer ${
                       active
-                        ? 'bg-zinc-900 text-white'
-                        : 'bg-zinc-100 text-zinc-800 hover:bg-zinc-200'
+                        ? 'bg-[#881337] text-white'
+                        : 'bg-stone-100 text-stone-800 hover:bg-rose-50'
                     }`}
                   >
                     {opt}
@@ -992,7 +1031,7 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
           <button
             type="button"
             onClick={handlePrimarySaveClick}
-            className="ui-control rounded-md bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 cursor-pointer"
+            className="ui-control rounded-md bg-[#881337] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#9f1239] cursor-pointer"
           >
             プロパティを更新する
           </button>
@@ -1028,7 +1067,7 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
           <h3 className="text-xl font-bold text-slate-950">{item.title}</h3>
           <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-slate-700 tabular-nums">
             <span>状態：{item.statusLabel}</span>
-            <span>期限：{item.dateLabel}</span>
+            <span>{metaLabelForDomain(item.domain)}：{item.dateLabel}</span>
           </div>
           <p className="text-base leading-relaxed text-slate-800">{item.description}</p>
         </div>
@@ -1039,18 +1078,23 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
             <div className="mt-1 text-sm text-slate-600">現在値：{item.currentOption}</div>
           </div>
 
-          <select
-            id={`detail-opt-${item.id}`}
-            value={chosen}
-            onChange={e => handleChoose(e.target.value)}
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-zinc-900 focus:outline-none"
-          >
-            {item.options.map(opt => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
+          <div className="space-y-1.5" role="radiogroup" aria-label={item.settingLabel}>
+            {item.options.map(opt => {
+              const active = chosen === opt;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => handleChoose(opt)}
+                  className={`ui-control w-full rounded-lg px-3.5 py-2 text-left text-sm cursor-pointer ${
+                    active ? skin.activeOption : skin.idleOption
+                  }`}
+                >
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
 
           {renderError()}
           {renderSafeConfirmBox() ?? (
@@ -1091,7 +1135,7 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
 
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-zinc-700 tabular-nums">
         <span>状態：{item.statusLabel}</span>
-        <span>期日・枠：{item.dateLabel}</span>
+        <span>{metaLabelForDomain(item.domain)}：{item.dateLabel}</span>
         <span>現在の設定：{item.currentOption}</span>
       </div>
 
@@ -1105,22 +1149,7 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
           <span className="text-sm text-zinc-500">指示された選択肢を選んで確定</span>
         </div>
 
-        {effectiveShape === 'select' && (
-          <select
-            id={`detail-opt-${item.id}`}
-            value={chosen}
-            onChange={e => handleChoose(e.target.value)}
-            className="w-full max-w-md rounded-md border border-zinc-300 bg-white px-3.5 py-2.5 text-base font-medium text-zinc-900 focus:border-zinc-900 focus:outline-none"
-          >
-            {item.options.map(opt => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
-        )}
-
-        {effectiveShape === 'rows' && (
+        {(effectiveShape === 'select' || effectiveShape === 'rows') && (
           <div className="space-y-2" role="radiogroup" aria-label={item.settingLabel}>
             {item.options.map((opt, idx) => {
               const active = chosen === opt;

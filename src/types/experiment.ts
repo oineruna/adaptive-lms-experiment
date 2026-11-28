@@ -31,7 +31,13 @@ export type UiVariantId =
   | 'u20'
   | 'u22'
   | 'u24'
-  | 'u25';
+  | 'u25'
+  | 'u26'
+  | 'u27'
+  | 'u28'
+  | 'u29'
+  | 'u30'
+  | 'u31';
 
 export type UiGroupCategory =
   | '基準モデル'
@@ -77,7 +83,13 @@ export interface UiCatalogSpec {
       | 'miller-cols'
       | 'chat-thread'
       | 'wizard-funnel'
-      | 'faceted-hub';
+      | 'faceted-hub'
+      | 'floating-glass'
+      | 'brutal-poster'
+      | 'dark-console'
+      | 'soft-tactile'
+      | 'slide-drawer'
+      | 'metric-tiles';
     density: 'standard' | 'compact' | 'spacious';
     fontScale: 'standard' | 'large';
     adaptationMechanism: string;
@@ -99,14 +111,21 @@ export interface WorkItem {
   currentOption: string;
 }
 
+export type TaskType = 'compare-pick' | 'slot-match' | 'open-branch';
+
 export interface TaskMission {
   id: string;
+  taskType: TaskType;
+  taskTypeLabel: string;
   domain: DomainAreaId;
   targetItemId: string;
   targetTitle: string;
   decoyItemId: string;
   settingLabel: string;
   targetOption: string;
+  targetDateLabel?: string;
+  targetVerdict?: string;
+  cueBadge: string;
   shortGoal: string;
   fullInstruction: string;
 }
@@ -123,6 +142,28 @@ export interface PlannedTrial {
   isHit: boolean;
   canRevert: boolean;
   mission: TaskMission;
+}
+
+export interface TrialActionEvent {
+  tMs: number;
+  type: 'click' | 'nav' | 'open_item' | 'back_list' | 'option' | 'submit_wrong' | 'submit_ok' | 'revert' | 'scroll' | 'key' | 'blur' | 'recheck';
+  detail?: string;
+}
+
+export interface TrialTelemetrySnapshot {
+  totalMouseClicks: number;
+  mouseDistancePx: number;
+  mouseDirectionChanges: number;
+  scrollEventCount: number;
+  scrollDistancePx: number;
+  keyPressCount: number;
+  hesitationPauseCount: number;
+  maxPauseMs: number;
+  optionChangeClicks: number;
+  firstActionAtMs: number | null;
+  windowBlurCount?: number;
+  clickIntervalMeanMs?: number | null;
+  actionTrace?: TrialActionEvent[];
 }
 
 export interface TrialRecord {
@@ -142,20 +183,43 @@ export interface TrialRecord {
   revertedToBaseline: boolean;
   revertAtMs: number | null;
   missionId: string;
+  taskType: TaskType;
   targetDomain: DomainAreaId;
   targetItemId: string;
   targetOption: string;
+  instructionShownAtMs: number;
+  readTimeMs: number | null;
   startedAtMs: number;
+  firstActionAtMs: number | null;
+  firstActionLatencyMs: number | null;
   firstTargetDomainAtMs: number | null;
   firstTargetItemAtMs: number | null;
   completedAtMs: number | null;
   totalMs: number | null;
+  totalMouseClicks: number;
+  mouseDistancePx: number;
+  mouseDirectionChanges: number;
+  scrollEventCount: number;
+  scrollDistancePx: number;
+  keyPressCount: number;
+  hesitationPauseCount: number;
+  maxPauseMs: number;
   navClicks: number;
   itemOpenClicks: number;
+  backToListClicks: number;
+  optionChangeClicks: number;
+  wrongItemSubmits: number;
+  wrongOptionSubmits: number;
   archiveErrors: number;
   decoyClicks: number;
+  instructionRecheckCount: number;
   missionToggleCount: number;
   usedShortcut: boolean;
+  windowBlurCount?: number;
+  clickIntervalMeanMs?: number | null;
+  viewportWidth?: number;
+  viewportHeight?: number;
+  actionTrace?: TrialActionEvent[];
 }
 
 export interface BlockEvaluation {
@@ -205,6 +269,11 @@ export interface UiSummaryMetric {
   trialCount: number;
   meanTotalMs: number | null;
   pureAdaptedMeanMs: number | null;
+  meanFirstActionMs: number | null;
+  meanReadTimeMs: number | null;
+  meanMouseClicks: number | null;
+  meanMouseDistancePx: number | null;
+  totalInstructionRechecks: number;
   transitionTrialMs: number | null;
   settledMeanMs: number | null;
   deltaVsU00Ms: number | null;

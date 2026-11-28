@@ -50,34 +50,34 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
       initial[item.id] = item.currentOption;
     });
     setInlineChoices(initial);
-  }, [activeDomain, items]);
+  }, [activeDomain, mission.id]);
 
   // ------------------------------------------------------------------
-  // U16：macOS Finder 風 3列ミラーカラム階層ブラウザ（ColumnDesk）
+  // U16：macOS Finder 風 3列ミラーカラム階層ブラウザ（ColumnDesk：スチールブルー固有色）
   // ------------------------------------------------------------------
   if (uiId === 'u16') {
-    const activeBadge = isNeutral ? 'bg-zinc-900 text-white' : 'bg-[#0061e0] text-white';
+    const activeBadge = 'bg-[#1d4ed8] text-white';
     const rootFont = isNeutral ? 'font-lms-standard' : 'font-ui-modern';
 
     return (
-      <div className={`animate-stage-enter min-h-screen bg-[#e9edf2] p-5 pb-28 text-zinc-900 ${rootFont}`}>
-        <div className="mx-auto max-w-7xl overflow-hidden rounded-xl border border-slate-300 bg-white shadow-md">
-          <header className="flex items-center justify-between border-b border-slate-200 bg-[#f6f7f9] px-5 py-3">
+      <div className={`animate-stage-enter min-h-screen bg-[#dce4f0] p-4 pb-20 text-slate-900 ${rootFont}`}>
+        <div className="mx-auto max-w-7xl overflow-hidden rounded-xl border border-blue-200 bg-white shadow-md">
+          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-blue-200 bg-[#edf3fc] px-5 py-3">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-3 w-3 rounded-full bg-slate-300" />
-                <span className="h-3 w-3 rounded-full bg-slate-300" />
-                <span className="h-3 w-3 rounded-full bg-slate-300" />
+                <span className="h-3 w-3 rounded-full bg-rose-400" />
+                <span className="h-3 w-3 rounded-full bg-amber-400" />
+                <span className="h-3 w-3 rounded-full bg-green-500" />
               </div>
-              <span className="text-base font-bold text-zinc-950">
-                {isNeutral ? 'Academic Desk' : 'ColumnDesk'}
+              <span className="text-base font-bold text-[#1e3a8a]">
+                ColumnDesk
               </span>
-              <span className="font-ui-mono text-sm text-zinc-500">
+              <span className="font-ui-mono text-sm text-slate-500">
                 / 2026年度後期 / {areaDef.label}
                 {selectedItem ? ` / ${selectedItem.title}` : ''}
               </span>
             </div>
-            <span className="text-sm font-medium text-zinc-600">3列カラム同期ナビ</span>
+            <span className="text-sm font-medium text-blue-800">3列カラム同期ナビ</span>
           </header>
 
           <div className="grid min-h-[580px] grid-cols-1 divide-y divide-slate-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
@@ -179,8 +179,8 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
     const rootFont = isNeutral ? 'font-lms-standard' : 'font-ui-rounded';
 
     return (
-      <div className={`animate-stage-enter min-h-screen bg-[#f5f7f8] text-zinc-900 pb-32 ${rootFont}`}>
-        <header className="border-b border-slate-200 bg-white px-6 py-3.5">
+      <div className={`animate-stage-enter min-h-screen bg-[#edf6f3] text-zinc-900 pb-20 ${rootFont}`}>
+        <header className="sticky top-0 z-30 border-b-2 border-teal-700 bg-white px-6 py-3.5">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
               <div className={`flex h-8 w-8 items-center justify-center rounded-full ${bubbleAccent}`}>
@@ -188,7 +188,7 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
               </div>
               <div>
                 <span className="text-base font-bold text-zinc-950">
-                  {isNeutral ? 'Academic Desk' : 'CampusBot'}
+                  CampusBot
                 </span>
                 <span className="ml-2 text-sm text-zinc-500">対話型履修サポート</span>
               </div>
@@ -218,7 +218,7 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-3xl px-6 py-7 space-y-5">
+        <main className="mx-auto max-w-3xl px-6 py-4 space-y-3.5">
           <div className="flex justify-end">
             <div className="max-w-lg rounded-2xl bg-slate-200 px-4 py-3 text-sm font-semibold text-zinc-900">
               「{areaDef.label}」の中で確認・設定が必要な項目を教えてください．
@@ -356,19 +356,19 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
   }
 
   // ------------------------------------------------------------------
-  // U19：Notion Toggle / Linear Accordion 風 画面遷移ゼロ・行内展開UI（ToggleDesk）
+  // U19：Notion Toggle / Linear Accordion 風 画面遷移ゼロ・行内展開UI（ToggleDesk：オリーブモス固有色）
   // ------------------------------------------------------------------
   const rootFont = isNeutral ? 'font-lms-standard' : 'font-ui-modern';
 
   return (
-    <div className={`animate-stage-enter min-h-screen bg-[#fafaf9] text-zinc-900 pb-28 ${rootFont}`}>
-      <header className="border-b border-zinc-200 bg-white px-6 py-4">
+    <div className={`animate-stage-enter min-h-screen bg-[#f6f7f1] text-stone-900 pb-20 ${rootFont}`}>
+      <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b-2 border-[#3f6212] bg-[#fcfdf8] px-6 py-4">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <span className="text-lg font-bold tracking-tight text-zinc-950">
-              {isNeutral ? 'Academic Desk' : 'ToggleDesk'}
+            <span className="text-lg font-bold tracking-tight text-[#365314]">
+              ToggleDesk
             </span>
-            <span className="text-sm text-zinc-500">行内トグル即時変更</span>
+            <span className="text-sm text-stone-500">行内トグル即時変更</span>
           </div>
 
           <nav aria-label="トグルメニュー" className="flex flex-wrap gap-1.5">
@@ -378,11 +378,13 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
                 <button
                   key={area.id}
                   type="button"
+                  data-ui-role="nav-item"
+                  data-ui-key={area.id}
                   onClick={() => onSelectDomain(area.id)}
                   className={`ui-control rounded-md px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-zinc-900 text-white'
-                      : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'
+                      ? 'bg-[#3f6212] text-white'
+                      : 'text-stone-600 hover:bg-lime-100 hover:text-[#365314]'
                   }`}
                 >
                   {area.label}
@@ -393,7 +395,7 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-6 py-8 space-y-5">
+      <main className="mx-auto max-w-4xl px-6 py-4 space-y-3.5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h1 className="text-2xl font-bold text-zinc-950">{areaDef.heading}</h1>
@@ -404,13 +406,13 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
           </span>
         </div>
 
-        <div className="divide-y divide-zinc-200 border-y border-zinc-200 bg-white">
+        <div data-ui-role="list-container" className="divide-y divide-zinc-200 border-y border-zinc-200 bg-white">
           {items.map((item, idx) => {
             const isOpen = expandedRowId === item.id;
             const picked = inlineChoices[item.id] ?? item.currentOption;
 
             return (
-              <div key={item.id} className="bg-white">
+              <div key={item.id} data-ui-role="work-item" data-ui-key={item.id} className="bg-white">
                 <button
                   type="button"
                   onClick={() => {
@@ -473,8 +475,8 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
                               onClick={() => setInlineChoices(prev => ({ ...prev, [item.id]: opt }))}
                               className={`ui-control rounded-md border px-3.5 py-2 text-sm font-semibold cursor-pointer ${
                                 picked === opt
-                                  ? 'border-zinc-900 bg-zinc-900 text-white'
-                                  : 'border-zinc-300 bg-white text-zinc-800 hover:border-zinc-600'
+                                  ? 'border-[#3f6212] bg-[#3f6212] text-white'
+                                  : 'border-stone-300 bg-white text-stone-800 hover:border-[#3f6212]'
                               }`}
                             >
                               {opt}
@@ -491,7 +493,7 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onSubmitOption(item, picked)}
-                            className="ui-control rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800 cursor-pointer"
+                            className="ui-control rounded-md bg-[#3f6212] px-4 py-2 text-sm font-semibold text-white hover:bg-[#365314] cursor-pointer"
                           >
                             確定して保存
                           </button>

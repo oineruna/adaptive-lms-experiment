@@ -65,7 +65,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               セッション完了・客観動作指標 × 主観評価サマリー
             </h1>
             <p className="text-sm text-zinc-600">
-              基準試行（U00）と切替直後（t=1）・定着後（t&gt;=2）を分離して主客乖離を確認し，CSV・JSONを出力できます．
+              ミックスA（比較判断・空きコマ照合・開いて分岐）の完了時間・初動停止・クリック数・移動距離・Revert・主客乖離をCSV／JSON出力できます．
             </p>
           </div>
 
@@ -218,10 +218,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <tr>
                   <th className="px-4 py-3 font-bold whitespace-nowrap">UI名</th>
                   <th className="px-4 py-3 font-bold whitespace-nowrap">純平均時間</th>
+                  <th className="px-4 py-3 font-bold whitespace-nowrap">初動停止</th>
+                  <th className="px-4 py-3 font-bold whitespace-nowrap">クリック / 移動距離</th>
                   <th className="px-4 py-3 font-bold whitespace-nowrap">切替直後 / 定着</th>
                   <th className="px-4 py-3 font-bold whitespace-nowrap">対U00時間差</th>
                   <th className="px-4 py-3 font-bold whitespace-nowrap">Z外れ遅延</th>
-                  <th className="px-4 py-3 font-bold whitespace-nowrap">誤選択/終了枠</th>
+                  <th className="px-4 py-3 font-bold whitespace-nowrap">誤操作 / 見返し</th>
                   <th className="px-4 py-3 font-bold whitespace-nowrap">標準復帰</th>
                   <th className="px-4 py-3 font-bold whitespace-nowrap">主観平均</th>
                   <th className="px-4 py-3 font-bold whitespace-nowrap">乖離区分</th>
@@ -236,6 +238,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       <td className="px-4 py-3 font-bold text-zinc-950 whitespace-nowrap">{spec.name}</td>
                       <td className="px-4 py-3 font-semibold text-zinc-900 whitespace-nowrap">
                         {shownMs !== null ? `${shownMs} ms` : '―'}
+                      </td>
+                      <td className="px-4 py-3 text-zinc-700 whitespace-nowrap">
+                        {row.meanFirstActionMs !== null ? `${row.meanFirstActionMs} ms` : '―'}
+                      </td>
+                      <td className="px-4 py-3 text-zinc-700 whitespace-nowrap">
+                        {row.meanMouseClicks !== null
+                          ? `${row.meanMouseClicks}回 / ${row.meanMouseDistancePx ?? 0}px`
+                          : '―'}
                       </td>
                       <td className="px-4 py-3 text-zinc-700 whitespace-nowrap">
                         {row.transitionTrialMs !== null || row.settledMeanMs !== null
@@ -256,7 +266,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                           ? `${row.missPenaltyMs >= 0 ? '+' : ''}${row.missPenaltyMs} ms`
                           : '―'}
                       </td>
-                      <td className="px-4 py-3 text-zinc-700 whitespace-nowrap">{row.totalErrors} 回</td>
+                      <td className="px-4 py-3 text-zinc-700 whitespace-nowrap">
+                        {row.totalErrors}回 / {row.totalInstructionRechecks}回
+                      </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         {row.uiId === 'u00' ? (
                           <span className="text-zinc-500">基準UI</span>

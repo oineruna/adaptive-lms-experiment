@@ -1,4 +1,4 @@
-import type { DomainAreaId, TaskMission, WorkItem } from '../types/experiment';
+import type { DomainAreaId, TaskMission, TaskType, WorkItem } from '../types/experiment';
 
 interface SeedTemplate {
   title: string;
@@ -15,290 +15,352 @@ interface SeedTemplate {
 const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
   announcements: [
     {
-      title: '後期定期試験の時間割確定通知',
-      contextLabel: '教務課・試験係',
-      dateLabel: '11月24日 公開',
+      title: '定期試験ガイダンス',
+      contextLabel: '教務課',
+      dateLabel: '月曜 13:00',
       urgency: 'urgent',
-      statusLabel: '要手続き・未申請',
-      description: '情報工学科の試験教室および持込許可資料一覧が確定しました．該当科目の受験区分申請を完了してください．',
-      settingLabel: '受験区分・配慮申請ステータス',
-      options: ['未確認のまま保持', '通常教室受験で確定', '追試・振替受験を申請', '時間割重複を教務へ申告'],
-      currentOption: '未確認のまま保持'
+      statusLabel: '受付中',
+      description: '試験会場と持込規定の説明会です．参加・確認を選んで保存してください．',
+      settingLabel: '参加・確認',
+      options: ['未回答', '参加を申し込む', '欠席で回答する', '既読にする'],
+      currentOption: '未回答'
     },
     {
-      title: '実験演習室のネットワーク保守連絡',
-      contextLabel: '情報基盤センター',
-      dateLabel: '11月26日 公開',
+      title: '演習室サーバ説明会',
+      contextLabel: '情報基盤',
+      dateLabel: '火曜 10:30',
       urgency: 'normal',
-      statusLabel: '要確認',
-      description: '土曜深夜の認証サーバ切替に伴うポータル一時停止と，演習計算ノード上の保存先指定に関する申請案内です．',
-      settingLabel: '保守時間帯の計算ジョブ扱い',
-      options: ['自動停止（未退避）', '保守終了後に自動再開', '退避領域へ研究データ移動', '保守対象外ノードへ切替'],
-      currentOption: '自動停止（未退避）'
+      statusLabel: '受付中',
+      description: '演習用計算ノードの保守予定と利用方法についての説明会です．',
+      settingLabel: '参加・確認',
+      options: ['未回答', '参加を申し込む', '欠席で回答する', '既読にする'],
+      currentOption: '未回答'
     },
     {
-      title: '卒業研究・研究室配属説明会の案内',
-      contextLabel: '学科事務室',
-      dateLabel: '11月29日 公開',
-      urgency: 'normal',
-      statusLabel: '志望登録受付中',
-      description: '第1〜第3希望調査フォームの記入期限と各研究室の面談予約枠の選択に関する配布案内です．',
-      settingLabel: '面談参加および配属応募区分',
-      options: ['応募区分未選択（保留）', '第1希望研究室の面談予約', '全体説明会のみアーカイブ視聴', '早期配属推薦枠へ申請'],
-      currentOption: '応募区分未選択（保留）'
+      title: '研究室配属の個別面談',
+      contextLabel: '学科事務',
+      dateLabel: '水曜 15:00',
+      urgency: 'urgent',
+      statusLabel: '受付中',
+      description: '配属希望研究室との個別面談枠です．都合の合う枠に申し込んでください．',
+      settingLabel: '参加・確認',
+      options: ['未回答', '参加を申し込む', '欠席で回答する', '既読にする'],
+      currentOption: '未回答'
     },
     {
-      title: '冬季休業中の図書館開館スケジュール',
+      title: '図書館データベース講習',
       contextLabel: '附属図書館',
-      dateLabel: '12月03日 公開',
+      dateLabel: '木曜 11:00',
       urgency: 'done',
-      statusLabel: '案内確認済み',
-      description: '年末期間の特別開館時間および年末年始に伴う図書・論文複写資料の貸出区分申請案内です．',
-      settingLabel: '冬季特別貸出の利用区分',
-      options: ['通常2週間貸出のまま', '冬季長期・特別貸出を申請', '電子文献リモート閲覧のみ', '研究室取置き制度を利用'],
-      currentOption: '通常2週間貸出のまま'
+      statusLabel: '案内中',
+      description: '論文検索ツールと文献管理ソフトの実習講習会です．',
+      settingLabel: '参加・確認',
+      options: ['未回答', '参加を申し込む', '欠席で回答する', '既読にする'],
+      currentOption: '未回答'
     },
     {
-      title: '情報セキュリティ年次テスト受講案内',
-      contextLabel: 'セキュリティ推進室',
-      dateLabel: '12月05日 公開',
+      title: 'セキュリティ講習会',
+      contextLabel: '推進室',
+      dateLabel: '金曜 14:00',
       urgency: 'urgent',
-      statusLabel: '未受験・必須',
-      description: '全学生対象のオンライン受講確認テストについて，完了期限までに受講ステータスと宣誓登録を行ってください．',
-      settingLabel: '受講および規定宣誓ステータス',
-      options: ['未着手（アカウント制限注意）', '合格済み・運用規定へ同意確定', '英語版テストでの受験へ変更', '再受験（フォローアップ）申込'],
-      currentOption: '未着手（アカウント制限注意）'
+      statusLabel: '必須案内',
+      description: '学内ネットワーク利用規定の年次説明会です．',
+      settingLabel: '参加・確認',
+      options: ['未回答', '参加を申し込む', '欠席で回答する', '既読にする'],
+      currentOption: '未回答'
+    },
+    {
+      title: '奨学金・継続相談会',
+      contextLabel: '学生支援',
+      dateLabel: '金曜 16:30',
+      urgency: 'normal',
+      statusLabel: '受付中',
+      description: '次年度給付奨学金の継続手続きに関する個別相談枠です．',
+      settingLabel: '参加・確認',
+      options: ['未回答', '参加を申し込む', '欠席で回答する', '既読にする'],
+      currentOption: '未回答'
     }
   ],
   courses: [
     {
-      title: '統計データ解析基礎',
-      contextLabel: '担当：佐藤 健一 准教授',
+      title: '統計データ解析',
+      contextLabel: '佐藤 准教授',
+      dateLabel: '月曜 2限',
+      urgency: 'urgent',
+      statusLabel: '履修受付中',
+      description: '重回帰と分散分析の実習講義です．時間割を確認して履修登録を行ってください．',
+      settingLabel: '履修登録',
+      options: ['未登録', '履修を登録する', '履修を取り消す', 'お気に入りに追加'],
+      currentOption: '未登録'
+    },
+    {
+      title: 'UI設計論',
+      contextLabel: '田中 教授',
       dateLabel: '火曜 2限',
-      urgency: 'urgent',
-      statusLabel: '履修確定前',
-      description: '第7回「重回帰分析と多重共線性」の配付および卒業要件上の履修単位区分を確定してください．',
-      settingLabel: '履修登録区分（単位認定）',
-      options: ['仮登録（確定前）', '必修科目として正式履修', '選択単位として履修確定', '聴講のみ（単位認定なし）'],
-      currentOption: '仮登録（確定前）'
+      urgency: 'normal',
+      statusLabel: '履修受付中',
+      description: 'プロトタイピングと評価実験を扱う演習科目です．',
+      settingLabel: '履修登録',
+      options: ['未登録', '履修を登録する', '履修を取り消す', 'お気に入りに追加'],
+      currentOption: '未登録'
     },
     {
-      title: 'インタラクション設計論',
-      contextLabel: '担当：田中 美咲 教授',
+      title: '認知心理学',
+      contextLabel: '山本 教授',
       dateLabel: '水曜 3限',
-      urgency: 'normal',
-      statusLabel: '発表枠調整中',
-      description: 'プロトタイピング手法とヒューリスティック評価に関する最終プレゼン日程・制作形態を登録してください．',
-      settingLabel: '演習発表スロットの選択',
-      options: ['日程未定（調整中）', '12月中旬・グループ発表枠', '1月中旬・グループ発表枠', '個人制作（書面審査）へ変更'],
-      currentOption: '日程未定（調整中）'
-    },
-    {
-      title: '認知心理学概論',
-      contextLabel: '担当：山本 浩二 教授',
-      dateLabel: '木曜 1限',
       urgency: 'urgent',
-      statusLabel: '単位算入未設定',
-      description: '視覚探索と選択的注意に関する実験被験者参加クレジットをどの評価区分へ算入するか指定してください．',
-      settingLabel: '実験クレジット算入区分',
-      options: ['算入先未設定（保留）', '本講義の平常点へ算入', '実験演習科目の必須枠へ充当', '期末加算ボーナス点へ振替'],
-      currentOption: '算入先未設定（保留）'
+      statusLabel: '履修受付中',
+      description: '視覚探索と選択的注意の実験実習を含む講義です．',
+      settingLabel: '履修登録',
+      options: ['未登録', '履修を登録する', '履修を取り消す', 'お気に入りに追加'],
+      currentOption: '未登録'
     },
     {
-      title: '機械学習システム演習',
-      contextLabel: '担当：鈴木 大輔 准教授',
-      dateLabel: '金曜 2限',
+      title: '機械学習演習',
+      contextLabel: '鈴木 准教授',
+      dateLabel: '木曜 1限',
       urgency: 'normal',
-      statusLabel: '環境割当可',
-      description: '第6週の深層モデル検証用ノートブックで利用する演習計算環境の割り当て区分を選択してください．',
-      settingLabel: '計算リソース環境設定',
-      options: ['標準CPUノードのまま利用', 'GPU専有コンテナを割当', '提出前48時間のみ一時確保', '外部クラウド環境と連携'],
-      currentOption: '標準CPUノードのまま利用'
+      statusLabel: '履修受付中',
+      description: 'GPU計算環境を用いたモデル評価の演習科目です．',
+      settingLabel: '履修登録',
+      options: ['未登録', '履修を登録する', '履修を取り消す', 'お気に入りに追加'],
+      currentOption: '未登録'
     },
     {
-      title: '研究倫理・論文執筆法',
-      contextLabel: '担当：高橋 恵子 教授',
-      dateLabel: '月曜 4限',
+      title: '研究倫理特論',
+      contextLabel: '高橋 教授',
+      dateLabel: '金曜 2限',
       urgency: 'done',
-      statusLabel: '履修確認中',
-      description: '被験者実験の同意取得手続きおよび倫理講習受講記録をどの学位審査要件に紐付けるか確定します．',
-      settingLabel: '修了要件との紐付け区分',
-      options: ['要件紐付け未完了', '卒業・修了研究要件へ紐付け', '副専攻・他学科枠として計上', '既得単位による免除を申請'],
-      currentOption: '既得単位による免除を申請'
+      statusLabel: '履修受付中',
+      description: '被験者実験の同意手続きと論文執筆ルールを学びます．',
+      settingLabel: '履修登録',
+      options: ['未登録', '履修を登録する', '履修を取り消す', 'お気に入りに追加'],
+      currentOption: '未登録'
+    },
+    {
+      title: '情報工学ゼミ',
+      contextLabel: '中村 教授',
+      dateLabel: '金曜 4限',
+      urgency: 'normal',
+      statusLabel: '履修受付中',
+      description: '英語論文輪講と卒業研究の中間討論を行うゼミです．',
+      settingLabel: '履修登録',
+      options: ['未登録', '履修を登録する', '履修を取り消す', 'お気に入りに追加'],
+      currentOption: '未登録'
     }
   ],
   submissions: [
     {
       title: '回帰分析レポート',
-      contextLabel: '統計データ解析基礎',
-      dateLabel: '11月24日 18:00締切',
+      contextLabel: '統計データ解析',
+      dateLabel: '明日 18:00',
       urgency: 'urgent',
-      statusLabel: '未提出・締切間近',
-      description: '配布CSVを用いた重回帰モデルと残差診断図について，成績評価対象としての提出区分を確定してください．',
-      settingLabel: '提出ステータスと公開範囲',
-      options: ['下書き保存（採点対象外）', '最終版PDFとして本提出', 'ピアレビュー対象として共有提出', '参考添付（教員閲覧のみ・無採点）'],
-      currentOption: '下書き保存（採点対象外）'
+      statusLabel: '未提出',
+      description: '重回帰モデルと残差診断図のレポート提出ページです．',
+      settingLabel: '提出操作',
+      options: ['未提出', '提出する', 'ファイルを差し替える', '提出を取り消す'],
+      currentOption: '未提出'
     },
     {
-      title: 'ユーザビリティ評価レポート',
-      contextLabel: 'インタラクション設計論',
-      dateLabel: '11月28日 23:59締切',
+      title: 'UI評価シート',
+      contextLabel: 'UI設計論',
+      dateLabel: '2日後',
       urgency: 'urgent',
-      statusLabel: '下書き編集中',
-      description: 'Webアプリの操作問題点5件と重大度評価表について，個人・共同いずれの形式で提出確定するか指定します．',
-      settingLabel: '提出形式と公開先区分',
-      options: ['下書き編集中（未提出）', '教員限定公開で正式提出', '班代表として共同版を確定提出', '発表スライドを同梱して提出'],
-      currentOption: '下書き編集中（未提出）'
+      statusLabel: '未提出',
+      description: '操作問題点5件と重大度評価表の提出ページです．',
+      settingLabel: '提出操作',
+      options: ['未提出', '提出する', 'ファイルを差し替える', '提出を取り消す'],
+      currentOption: '未提出'
     },
     {
-      title: '視覚探索課題の実験考察',
-      contextLabel: '認知心理学概論',
-      dateLabel: '12月02日 17:00締切',
+      title: '探索実験レポート',
+      contextLabel: '認知心理学',
+      dateLabel: '3日後',
       urgency: 'normal',
-      statusLabel: 'データ未添付',
-      description: '集合探索と特徴探索の傾き比較レポートについて，実験生データの同梱および匿名化処理区分を決定してください．',
-      settingLabel: 'データ添付と提出確定区分',
-      options: ['草稿のみ保存（未提出）', '生データCSV同梱で本提出', '匿名加工済みデータのみで提出', '倫理確認保留（再検証待ち）'],
-      currentOption: '草稿のみ保存（未提出）'
+      statusLabel: '下書き',
+      description: '視覚探索の反応時間データと考察レポートの提出ページです．',
+      settingLabel: '提出操作',
+      options: ['未提出', '提出する', 'ファイルを差し替える', '提出を取り消す'],
+      currentOption: '未提出'
     },
     {
-      title: 'モデル比較コーディング課題',
-      contextLabel: '機械学習システム演習',
-      dateLabel: '12月06日 23:59締切',
+      title: 'ML実装課題',
+      contextLabel: '機械学習演習',
+      dateLabel: '5日後',
       urgency: 'normal',
-      statusLabel: '自動検証待ち',
-      description: '混合効果モデルと決定木の予測精度比較スクリプトについて，自動採点テストと提出扱いを確定します．',
-      settingLabel: '採点実行および提出扱い',
-      options: ['ローカル確認中（未提出）', '自動採点キューへ本提出', '遅延事由書を添付して提出', 'テストのみ実行（正式提出しない）'],
-      currentOption: 'ローカル確認中（未提出）'
+      statusLabel: '未提出',
+      description: '予測モデル比較スクリプトと検証ログの提出ページです．',
+      settingLabel: '提出操作',
+      options: ['未提出', '提出する', 'ファイルを差し替える', '提出を取り消す'],
+      currentOption: '未提出'
     },
     {
-      title: '研究倫理チェックリスト提出',
-      contextLabel: '研究倫理・論文執筆法',
-      dateLabel: '11月18日 回付中',
+      title: '倫理チェック表',
+      contextLabel: '研究倫理特論',
+      dateLabel: '7日後',
       urgency: 'done',
-      statusLabel: '指導教員確認待ち',
-      description: '倫理審査申請チェックシートの提出区分です．委員会回付または修正差し替えのステータスを更新してください．',
-      settingLabel: '審査回付ステータス設定',
-      options: ['仮登録（教員確認待ち）', '委員会審査用として正式提出', '改訂版の差し替え申請中', '前年度流用の参考記録（審査外）'],
-      currentOption: '仮登録（教員確認待ち）'
+      statusLabel: '提出確認中',
+      description: '実験計画の倫理確認チェックシートの提出ページです．',
+      settingLabel: '提出操作',
+      options: ['未提出', '提出する', 'ファイルを差し替える', '提出を取り消す'],
+      currentOption: '未提出'
+    },
+    {
+      title: 'ゼミ発表スライド',
+      contextLabel: '情報工学ゼミ',
+      dateLabel: '10日後',
+      urgency: 'normal',
+      statusLabel: '未提出',
+      description: '中間発表会で使用するスライドPDFの提出ページです．',
+      settingLabel: '提出操作',
+      options: ['未提出', '提出する', 'ファイルを差し替える', '提出を取り消す'],
+      currentOption: '未提出'
     }
   ],
   evaluations: [
     {
-      title: '第4回小テスト（分散分析）',
-      contextLabel: '統計データ解析基礎',
-      dateLabel: '得点：78 / 100点',
-      urgency: 'urgent',
-      statusLabel: '成績確定前',
-      description: '交互作用の解釈に関する講評が記載されています．この仮得点での成績確定または再査定申請を選んでください．',
-      settingLabel: '採点承認および再査定申請',
-      options: ['講評未確認（仮得点保留）', '採点内容を承認して成績確定', '設問3の採点基準再査定を申請', 'オフィスアワー質問を予約'],
-      currentOption: '講評未確認（仮得点保留）'
+      title: '分散分析テスト',
+      contextLabel: '統計データ解析',
+      dateLabel: '78点',
+      urgency: 'normal',
+      statusLabel: '採点済',
+      description: '小テストの採点結果と教員コメントが公開されています．',
+      settingLabel: '確認・問い合わせ',
+      options: ['未確認', '講評を確認済みにする', '再提出を申し込む', '採点について質問する'],
+      currentOption: '未確認'
     },
     {
-      title: 'UIワイヤーフレーム課題',
-      contextLabel: 'インタラクション設計論',
-      dateLabel: '得点：91 / 100点',
+      title: 'ワイヤー課題',
+      contextLabel: 'UI設計論',
+      dateLabel: '91点',
       urgency: 'done',
-      statusLabel: '講評確認済み',
-      description: '「階層整理と視線誘導が明快です」との高評価コメントが付与されています．公開および実績登録区分を選びます．',
-      settingLabel: '成果物ポートフォリオ扱い',
-      options: ['個人履歴のみに非公開保管', '学科ポートフォリオへ正式編入', '授業内模範解答として匿名公開', '改訂版のアップロード予約'],
-      currentOption: '個人履歴のみに非公開保管'
+      statusLabel: '採点済',
+      description: '画面設計ワイヤーフレームの評価結果とコメントです．',
+      settingLabel: '確認・問い合わせ',
+      options: ['未確認', '講評を確認済みにする', '再提出を申し込む', '採点について質問する'],
+      currentOption: '未確認'
     },
     {
-      title: '心理物理測定法レポート',
-      contextLabel: '認知心理学概論',
-      dateLabel: '得点：84 / 100点',
+      title: '心理測定レポート',
+      contextLabel: '認知心理学',
+      dateLabel: '84点',
       urgency: 'normal',
-      statusLabel: '補足選択可',
-      description: '外れ値除外基準の記述について補足コメントがあります．現行点数での確定か再提出枠利用かを選択してください．',
-      settingLabel: '評価反映および再提出選択',
-      options: ['保留（方針未確定）', '現行84点のまま成績反映を承認', '上限85点枠での再提出を希望', '統計補助指導室の面談を申込'],
-      currentOption: '現行84点のまま成績反映を承認'
+      statusLabel: '採点済',
+      description: '外れ値処理と統計記述の評価結果とコメントです．',
+      settingLabel: '確認・問い合わせ',
+      options: ['未確認', '講評を確認済みにする', '再提出を申し込む', '採点について質問する'],
+      currentOption: '未確認'
     },
     {
-      title: '前処理パイプライン演習',
-      contextLabel: '機械学習システム演習',
-      dateLabel: '得点：88 / 100点',
+      title: '前処理演習',
+      contextLabel: '機械学習演習',
+      dateLabel: '88点',
       urgency: 'normal',
-      statusLabel: '仮採点公開中',
-      description: '欠損値補完と標準化の順序について講評が付いています．評価内訳の確認確定ステータスを更新してください．',
-      settingLabel: '評価内訳の承認ステータス',
-      options: ['未承認（確認中）', 'コード評価点を確認し承認確定', '追加実験ベンチマーク点数を申請', '採点詳細ログの開示を請求'],
-      currentOption: '未承認（確認中）'
+      statusLabel: '採点済',
+      description: '特徴量前処理パイプラインの評価結果とコメントです．',
+      settingLabel: '確認・問い合わせ',
+      options: ['未確認', '講評を確認済みにする', '再提出を申し込む', '採点について質問する'],
+      currentOption: '未確認'
     },
     {
-      title: '先行研究レビュー課題',
-      contextLabel: '研究倫理・論文執筆法',
-      dateLabel: '得点：64 / 100点',
+      title: '文献レビュー',
+      contextLabel: '研究倫理特論',
+      dateLabel: '64点',
       urgency: 'urgent',
-      statusLabel: '要修正・再提出可',
-      description: '引用文献と実験条件の限界記述に追記が必要です．現状点数で確定するか改訂再提出へ進むか確定してください．',
-      settingLabel: '再提出・追指導アクション確定',
-      options: ['未決定（再提出準備中）', '改訂版再提出にエントリー確定', '参考文献照合の個別指導を申請', '現状64点のまま成績確定を承諾'],
-      currentOption: '未決定（再提出準備中）'
+      statusLabel: '採点済',
+      description: '先行研究まとめと引用チェックの評価結果とコメントです．',
+      settingLabel: '確認・問い合わせ',
+      options: ['未確認', '講評を確認済みにする', '再提出を申し込む', '採点について質問する'],
+      currentOption: '未確認'
+    },
+    {
+      title: '開発振り返り',
+      contextLabel: 'ソフト演習',
+      dateLabel: '95点',
+      urgency: 'done',
+      statusLabel: '採点済',
+      description: 'チームスプリント評価と教員講評の結果です．',
+      settingLabel: '確認・問い合わせ',
+      options: ['未確認', '講評を確認済みにする', '再提出を申し込む', '採点について質問する'],
+      currentOption: '未確認'
     }
   ],
   alerts: [
     {
-      title: '休講・試験室変更の緊急通知',
-      contextLabel: '教務課システム',
-      dateLabel: '重要度：高',
+      title: '休講・教室変更通知',
+      contextLabel: '教務システム',
+      dateLabel: '緊急連絡',
       urgency: 'urgent',
-      statusLabel: '受信経路未見直し',
-      description: '当日の講義休講や試験会場変更など，見落としが単位に影響する緊急連絡の受信・二重化設定です．',
-      settingLabel: '緊急連絡の受信保証ポリシー',
-      options: ['ポータル一覧表示のみ', '大学メールへ即時転送を許可', '未確認時SMS緊急再通知を有効化', '緊急以外の連絡へ一括統合'],
-      currentOption: 'ポータル一覧表示のみ'
+      statusLabel: '設定確認',
+      description: '当日の休講や試験会場変更の通知設定ページです．',
+      settingLabel: '通知の受け取り方',
+      options: ['オフ', 'メールで受け取る', '画面内のみ表示', '重要のみ通知'],
+      currentOption: 'オフ'
     },
     {
-      title: '成績確定・進級判定の重要通知',
-      contextLabel: '学務情報システム',
-      dateLabel: '学期末対象',
+      title: '成績公開アラート',
+      contextLabel: '学務システム',
+      dateLabel: '重要連絡',
       urgency: 'urgent',
-      statusLabel: '要確認セキュリティ設定',
-      description: '成績確定および履修修正期限の公式通知について，到達確認や保護者控えアドレスとの連動を指定します．',
-      settingLabel: '重要学務通知の確認方式',
-      options: ['ポータル標準掲示のみ', '大学メール＋既読確認要求つき', '本人メール＋緊急連絡先へ同時配信', '学期末まとめ一括通知のみ'],
-      currentOption: 'ポータル標準掲示のみ'
+      statusLabel: '設定確認',
+      description: '成績公開や履修修正期限の通知設定ページです．',
+      settingLabel: '通知の受け取り方',
+      options: ['オフ', 'メールで受け取る', '画面内のみ表示', '重要のみ通知'],
+      currentOption: 'オフ'
     },
     {
-      title: '二段階認証・不審アクセス検知通知',
-      contextLabel: '情報セキュリティ室',
-      dateLabel: '常時監視',
+      title: 'ログイン検知アラート',
+      contextLabel: 'セキュリティ室',
+      dateLabel: '安全通知',
+      urgency: 'urgent',
+      statusLabel: '設定確認',
+      description: '学外端末からのログイン検知時の通知設定ページです．',
+      settingLabel: '通知の受け取り方',
+      options: ['オフ', 'メールで受け取る', '画面内のみ表示', '重要のみ通知'],
+      currentOption: 'オフ'
+    },
+    {
+      title: '課題差し戻し通知',
+      contextLabel: '採点モジュール',
+      dateLabel: '課題関連',
       urgency: 'normal',
-      statusLabel: '標準保護',
-      description: '普段と異なる端末からのログインやパスワード試行エラーが発生した際の自動遮断および警告通知設定です．',
-      settingLabel: '不正検知時のセキュリティ動作',
-      options: ['アクセスログ記録のみ', '即座にログイン一時ロック＋SMS警告', '認証アプリ承認＋メール警告', '週1回の履歴ダイジェストで確認'],
-      currentOption: 'アクセスログ記録のみ'
+      statusLabel: '設定確認',
+      description: '提出済み課題への教員コメント通知の設定ページです．',
+      settingLabel: '通知の受け取り方',
+      options: ['オフ', 'メールで受け取る', '画面内のみ表示', '重要のみ通知'],
+      currentOption: 'オフ'
     },
     {
-      title: '課題差し戻し・教員コメント通知',
-      contextLabel: '課題採点モジュール',
-      dateLabel: '提出後対象',
+      title: '単位不足チェック',
+      contextLabel: '履修判定',
+      dateLabel: '履修関連',
       urgency: 'normal',
-      statusLabel: '運用中',
-      description: '提出済みレポートの不備による差し戻しや再提出期限設定を伝える教員コメントの通知経路を指定します．',
-      settingLabel: '差し戻し通知の優先伝達設定',
-      options: ['マイページ受信箱のみ', '大学メールへ即日転送', 'スマホプッシュ＋メール二重通知', '教員メッセージは通知オフ'],
-      currentOption: 'マイページ受信箱のみ'
+      statusLabel: '設定確認',
+      description: '卒業要件の自動判定結果の通知設定ページです．',
+      settingLabel: '通知の受け取り方',
+      options: ['オフ', 'メールで受け取る', '画面内のみ表示', '重要のみ通知'],
+      currentOption: 'オフ'
     },
     {
-      title: '卒業要件・単位不足アラート設定',
-      contextLabel: '履修判定エンジン',
-      dateLabel: '年次チェック',
+      title: 'GPUサーバ利用通知',
+      contextLabel: '施設管理',
+      dateLabel: '予約関連',
       urgency: 'done',
-      statusLabel: '登録済み',
-      description: '必修単位の未修得リスクや卒業研究着手条件の不足が検知された際の警告発報モードを設定します．',
-      settingLabel: '単位判定アラートの発報レベル',
-      options: ['学期開始時のみ表示', '必修単位リスク時に即時警告', '指導教員へも要相談ステータス共有', '自動判定アラートを非表示'],
-      currentOption: '学期開始時のみ表示'
+      statusLabel: '設定確認',
+      description: '計算ノードの予約時間・終了前通知の設定ページです．',
+      settingLabel: '通知の受け取り方',
+      options: ['オフ', 'メールで受け取る', '画面内のみ表示', '重要のみ通知'],
+      currentOption: 'オフ'
     }
   ]
 };
+
+const COMPARE_SCORES_LOW = ['58点', '73点', '80点', '85点', '90点', '96点'];
+const COMPARE_SCORES_HIGH = ['97点', '62点', '71点', '79点', '84点', '89点'];
+const COMPARE_DEADLINES_URGENT = ['明日 18:00', '2日後', '3日後', '5日後', '7日後', '10日後'];
+const COMPARE_DEADLINES_LATEST = ['14日後', '明日 18:00', '2日後', '3日後', '5日後', '7日後'];
+const COURSE_SLOTS = ['月曜 2限', '火曜 2限', '水曜 3限', '木曜 1限', '金曜 2限', '金曜 4限'];
+const ANNOUNCE_SLOTS = ['月曜 13:00', '火曜 10:30', '水曜 15:00', '木曜 11:00', '金曜 14:00', '金曜 16:30'];
 
 function seededRandom(seedStr: string): () => number {
   let h = 2166136261 >>> 0;
@@ -346,33 +408,82 @@ export function buildItemsForDomain(
     currentOption: tpl.currentOption
   }));
 
-  const archiveSource =
-    domain === mission.domain
-      ? activeItems.find(item => item.id === mission.targetItemId) ?? activeItems[0]
-      : activeItems[0];
+  if (domain === mission.domain) {
+    const targetIdx = activeItems.findIndex(i => i.id === mission.targetItemId);
+    const otherIndices = activeItems.map((_, idx) => idx).filter(idx => idx !== targetIdx);
 
-  const archiveItem: WorkItem = {
-    id: `${archiveSource.id}-archive-2025`,
-    domain,
-    title: `${archiveSource.title}（2025年度）`,
-    contextLabel: archiveSource.contextLabel,
-    statusLabel: '2025年度・受付終了',
-    urgency: 'archive',
-    dateLabel: '前年度記録',
-    description:
-      'この項目は2025年度の終了済み記録です．設定の変更や更新はできません．一覧へ戻って2026年度後期の項目を選択してください．',
-    isArchived: true,
-    settingLabel: archiveSource.settingLabel,
-    options: [],
-    currentOption: '変更不可'
-  };
+    if (mission.taskType === 'compare-pick') {
+      if (domain === 'evaluations') {
+        const isLowest = mission.targetOption === '再提出を申し込む';
+        const scoreSet = isLowest ? COMPARE_SCORES_LOW : COMPARE_SCORES_HIGH;
+        const shuffledOthers = shuffleWithRng(scoreSet.slice(1), rng);
+        if (targetIdx >= 0) {
+          activeItems[targetIdx].dateLabel = scoreSet[0];
+          activeItems[targetIdx].urgency = isLowest ? 'urgent' : 'done';
+        }
+        otherIndices.forEach((itemIdx, k) => {
+          activeItems[itemIdx].dateLabel = shuffledOthers[k];
+          activeItems[itemIdx].urgency = 'normal';
+        });
+      } else if (domain === 'submissions') {
+        const isUrgent = mission.targetOption === '提出する';
+        const deadlineSet = isUrgent ? COMPARE_DEADLINES_URGENT : COMPARE_DEADLINES_LATEST;
+        const shuffledOthers = shuffleWithRng(deadlineSet.slice(1), rng);
+        if (targetIdx >= 0) {
+          activeItems[targetIdx].dateLabel = deadlineSet[0];
+          activeItems[targetIdx].urgency = isUrgent ? 'urgent' : 'normal';
+        }
+        otherIndices.forEach((itemIdx, k) => {
+          activeItems[itemIdx].dateLabel = shuffledOthers[k];
+          activeItems[itemIdx].urgency = k === 0 && !isUrgent ? 'urgent' : 'normal';
+        });
+      }
+    } else if (mission.taskType === 'slot-match') {
+      const slotPool = domain === 'courses' ? COURSE_SLOTS : ANNOUNCE_SLOTS;
+      const targetSlot = mission.targetDateLabel ?? slotPool[0];
+      const remainingSlots = shuffleWithRng(
+        slotPool.filter(s => s !== targetSlot),
+        rng
+      );
+      if (targetIdx >= 0) {
+        activeItems[targetIdx].dateLabel = targetSlot;
+      }
+      otherIndices.forEach((itemIdx, k) => {
+        activeItems[itemIdx].dateLabel = remainingSlots[k] ?? slotPool[k];
+      });
+    } else if (mission.taskType === 'open-branch') {
+      const targetVerdict =
+        mission.targetVerdict ??
+        '教員コメント：内容を確認しました．「講評を確認済みにする」を選んで保存してください．';
+      const altVerdict =
+        domain === 'evaluations'
+          ? targetVerdict.includes('再提出')
+            ? '教員コメント：よく書けています．「講評を確認済みにする」を選んで保存してください．'
+            : '教員コメント：一部修正が必要です．「再提出を申し込む」を選んで保存してください．'
+          : domain === 'submissions'
+            ? targetVerdict.includes('差し替える')
+              ? '提出チェック：ファイルを確認しました．「提出する」を選んで保存してください．'
+              : '提出チェック：添付ファイルに不備があります．「ファイルを差し替える」を選んで保存してください．'
+            : targetVerdict.includes('メール')
+              ? '案内：通常のシステム通知です．「画面内のみ表示」を選んで保存してください．'
+              : '案内：見落とし防止のため「メールで受け取る」を選んで保存してください．';
 
-  return shuffleWithRng([...activeItems, archiveItem], rng);
+      activeItems.forEach((item, idx) => {
+        item.statusLabel = 'コメントあり';
+        if (idx === targetIdx) {
+          item.description = targetVerdict;
+        } else {
+          item.description = idx % 2 === 0 ? altVerdict : targetVerdict;
+        }
+      });
+    }
+  }
+
+  return shuffleWithRng(activeItems, rng);
 }
 
 /**
- * バイアス防止ルール：非対象領域を開いているときに「2025年度アーカイブ」を誤って優先強調しないよう，
- * 候補抽出は必ず isArchived === false の現行項目からのみ行う．
+ * バイアス防止ルール：対象領域では Z (Hit/Miss) に従い，非対象領域では通常の緊急項目を優先候補とする．
  */
 export function pickCandidateItem(
   items: WorkItem[],
@@ -393,38 +504,190 @@ export function buildAllItemsSnapshot(mission: TaskMission, seedKey: string): Wo
   return domains.flatMap(domain => buildItemsForDomain(mission, domain, seedKey));
 }
 
-export function buildMissionForSlot(seedKey: string, slotIndex: number): TaskMission {
-  const domains: DomainAreaId[] = ['submissions', 'courses', 'evaluations', 'announcements', 'alerts'];
-  const rng = seededRandom(`${seedKey}-slot-${slotIndex}`);
-  const domain = domains[slotIndex % domains.length];
-  const pool = DOMAIN_POOL[domain];
+const DOMAIN_SHORT_LABEL: Record<DomainAreaId, string> = {
+  announcements: '教務連絡',
+  courses: '受講科目',
+  submissions: '提出物・課題',
+  evaluations: '成績・講評',
+  alerts: '通知受信'
+};
 
-  const candidateIdx = Math.floor(slotIndex / domains.length + rng() * pool.length) % pool.length;
+/**
+ * ミックスA（均等3型セット）：
+ * 1ブロック3試行に「比較判断」「空きコマ照合」「コメント確認」を必ず1問ずつ均等配置する．
+ */
+export function buildMissionForSlot(
+  seedKey: string,
+  slotIndex: number,
+  forcedTaskType?: TaskType
+): TaskMission {
+  const rng = seededRandom(`${seedKey}-mixA-v2-slot-${slotIndex}`);
+  const cycleTypes: TaskType[] = ['compare-pick', 'slot-match', 'open-branch'];
+  const taskType: TaskType = forcedTaskType ?? cycleTypes[slotIndex % 3];
+
+  if (taskType === 'compare-pick') {
+    const useEvaluations = Math.floor(slotIndex / 3) % 2 === 0;
+    const domain: DomainAreaId = useEvaluations ? 'evaluations' : 'submissions';
+    const pool = DOMAIN_POOL[domain];
+    const candidateIdx = Math.floor(rng() * pool.length);
+    const decoyIdx = (candidateIdx + 1 + Math.floor(rng() * (pool.length - 1))) % pool.length;
+    const tpl = pool[candidateIdx];
+    const targetItemId = `${domain}-2026-${candidateIdx}`;
+    const decoyItemId = `${domain}-2026-${decoyIdx}`;
+
+    if (useEvaluations) {
+      const pickLowest = rng() < 0.55;
+      const targetOption = pickLowest ? '再提出を申し込む' : '講評を確認済みにする';
+      const targetDateLabel = pickLowest ? COMPARE_SCORES_LOW[0] : COMPARE_SCORES_HIGH[0];
+      const shortGoal = pickLowest
+        ? '一番点数が低い課題 →「再提出を申し込む」'
+        : '一番点数が高い課題 →「講評を確認済みにする」';
+      return {
+        id: `mission-${slotIndex}-compare-${domain}-${candidateIdx}`,
+        taskType: 'compare-pick',
+        taskTypeLabel: '比較',
+        domain,
+        targetItemId,
+        targetTitle: tpl.title,
+        decoyItemId,
+        settingLabel: tpl.settingLabel,
+        targetOption,
+        targetDateLabel,
+        cueBadge: '点数を見比べて選択',
+        shortGoal,
+        fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
+      };
+    }
+
+    const pickUrgent = rng() < 0.65;
+    const targetOption = pickUrgent ? '提出する' : 'ファイルを差し替える';
+    const targetDateLabel = pickUrgent ? COMPARE_DEADLINES_URGENT[0] : COMPARE_DEADLINES_LATEST[0];
+    const shortGoal = pickUrgent
+      ? '一番締切が近い課題 →「提出する」'
+      : '一番締切が遅い課題 →「ファイルを差し替える」';
+    return {
+      id: `mission-${slotIndex}-compare-${domain}-${candidateIdx}`,
+      taskType: 'compare-pick',
+      taskTypeLabel: '比較',
+      domain,
+      targetItemId,
+      targetTitle: tpl.title,
+      decoyItemId,
+      settingLabel: tpl.settingLabel,
+      targetOption,
+      targetDateLabel,
+      cueBadge: '締切を見比べて選択',
+      shortGoal,
+      fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
+    };
+  }
+
+  if (taskType === 'slot-match') {
+    const useCourses = Math.floor(slotIndex / 3) % 2 === 0;
+    const domain: DomainAreaId = useCourses ? 'courses' : 'announcements';
+    const pool = DOMAIN_POOL[domain];
+    const slotPool = useCourses ? COURSE_SLOTS : ANNOUNCE_SLOTS;
+    const candidateIdx = Math.floor(rng() * pool.length);
+    const decoyIdx = (candidateIdx + 1 + Math.floor(rng() * (pool.length - 1))) % pool.length;
+    const targetSlot = slotPool[Math.floor(rng() * slotPool.length)];
+    const tpl = pool[candidateIdx];
+    const targetItemId = `${domain}-2026-${candidateIdx}`;
+    const decoyItemId = `${domain}-2026-${decoyIdx}`;
+    const targetOption = useCourses ? '履修を登録する' : '参加を申し込む';
+    const shortGoal = `「${targetSlot}」の項目 →「${targetOption}」`;
+
+    return {
+      id: `mission-${slotIndex}-slot-${domain}-${candidateIdx}`,
+      taskType: 'slot-match',
+      taskTypeLabel: '時間割',
+      domain,
+      targetItemId,
+      targetTitle: tpl.title,
+      decoyItemId,
+      settingLabel: tpl.settingLabel,
+      targetOption,
+      targetDateLabel: targetSlot,
+      cueBadge: `空き時間：${targetSlot}`,
+      shortGoal,
+      fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
+    };
+  }
+
+  // open-branch（コメント確認：開いて教員コメント・案内の指示通りに選ぶ）
+  const branchDomains: DomainAreaId[] = ['evaluations', 'submissions', 'alerts'];
+  const domain = branchDomains[Math.floor(slotIndex / 3) % branchDomains.length];
+  const pool = DOMAIN_POOL[domain];
+  const candidateIdx = Math.floor(rng() * pool.length);
+  const decoyIdx = (candidateIdx + 1 + Math.floor(rng() * (pool.length - 1))) % pool.length;
   const tpl = pool[candidateIdx];
   const targetItemId = `${domain}-2026-${candidateIdx}`;
-  const decoyIdx = (candidateIdx + 1) % pool.length;
   const decoyItemId = `${domain}-2026-${decoyIdx}`;
+  const isBranchA = rng() < 0.5;
 
-  const alternatives = tpl.options.filter(opt => opt !== tpl.currentOption);
-  const targetOption = alternatives[Math.floor(rng() * alternatives.length)] ?? tpl.options[1];
+  if (domain === 'evaluations') {
+    const targetOption = isBranchA ? '再提出を申し込む' : '講評を確認済みにする';
+    const targetVerdict = isBranchA
+      ? '教員コメント：一部修正が必要です．「再提出を申し込む」を選んで保存してください．'
+      : '教員コメント：よく書けています．「講評を確認済みにする」を選んで保存してください．';
+    const shortGoal = `「${tpl.title}」を開き，教員コメントの指示通りに保存`;
+    return {
+      id: `mission-${slotIndex}-branch-${domain}-${candidateIdx}`,
+      taskType: 'open-branch',
+      taskTypeLabel: '確認',
+      domain,
+      targetItemId,
+      targetTitle: tpl.title,
+      decoyItemId,
+      settingLabel: tpl.settingLabel,
+      targetOption,
+      targetVerdict,
+      cueBadge: '詳細の教員コメントを確認',
+      shortGoal,
+      fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}の${shortGoal}`
+    };
+  }
 
-  const domainWordMap: Record<DomainAreaId, string> = {
-    announcements: '「教務連絡」',
-    courses: '「受講科目」',
-    submissions: '「提出物・課題」',
-    evaluations: '「成績・講評」',
-    alerts: '「通知受信」'
-  };
+  if (domain === 'submissions') {
+    const targetOption = isBranchA ? 'ファイルを差し替える' : '提出する';
+    const targetVerdict = isBranchA
+      ? '提出チェック：添付ファイルに不備があります．「ファイルを差し替える」を選んで保存してください．'
+      : '提出チェック：ファイルを確認しました．「提出する」を選んで保存してください．';
+    const shortGoal = `「${tpl.title}」を開き，チェック結果の指示通りに保存`;
+    return {
+      id: `mission-${slotIndex}-branch-${domain}-${candidateIdx}`,
+      taskType: 'open-branch',
+      taskTypeLabel: '確認',
+      domain,
+      targetItemId,
+      targetTitle: tpl.title,
+      decoyItemId,
+      settingLabel: tpl.settingLabel,
+      targetOption,
+      targetVerdict,
+      cueBadge: '詳細のチェック結果を確認',
+      shortGoal,
+      fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}の${shortGoal}`
+    };
+  }
 
+  const targetOption = isBranchA ? 'メールで受け取る' : '画面内のみ表示';
+  const targetVerdict = isBranchA
+    ? '案内：見落とし防止のため「メールで受け取る」を選んで保存してください．'
+    : '案内：通常のシステム通知です．「画面内のみ表示」を選んで保存してください．';
+  const shortGoal = `「${tpl.title}」を開き，案内の指示通りに通知設定を保存`;
   return {
-    id: `mission-${slotIndex}-${domain}-${candidateIdx}`,
+    id: `mission-${slotIndex}-branch-${domain}-${candidateIdx}`,
+    taskType: 'open-branch',
+    taskTypeLabel: '確認',
     domain,
     targetItemId,
     targetTitle: tpl.title,
     decoyItemId,
     settingLabel: tpl.settingLabel,
     targetOption,
-    shortGoal: `${tpl.title} → 「${targetOption}」`,
-    fullInstruction: `${domainWordMap[domain]}にある2026年度の「${tpl.title}」を開き，${tpl.settingLabel}を「${targetOption}」へ変更して保存してください．`
+    targetVerdict,
+    cueBadge: '詳細の案内を確認',
+    shortGoal,
+    fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}の${shortGoal}`
   };
 }

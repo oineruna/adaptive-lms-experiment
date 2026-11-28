@@ -8,16 +8,18 @@ import type {
   ExperimentSession,
   InstructionMode,
   PlannedTrial,
+  TaskType,
   TrialRecord,
+  TrialTelemetrySnapshot,
   UiSummaryMetric,
   UiVariantId,
   WorkItem
 } from '../types/experiment';
 
-export const SCHEMA_VERSION = '2026.11-adaptive-studio-v6';
+export const SCHEMA_VERSION = '2026.11-adaptive-studio-v11';
 
 export interface EvaluationQuestion {
-  key: 'easeRating' | 'findabilityRating' | 'controlRating' | 'preferenceRating' | 'naturalnessRating';
+  key: 'easeRating' | 'findabilityRating' | 'naturalnessRating' | 'preferenceRating';
   label: string;
   lowAnchor: string;
   highAnchor: string;
@@ -26,33 +28,27 @@ export interface EvaluationQuestion {
 export const EVALUATION_QUESTIONS: EvaluationQuestion[] = [
   {
     key: 'easeRating',
-    label: '直前の画面構成は，作業を進めるうえで直感的で扱いやすかった',
+    label: '直前の画面構成は，作業を進めやすかった',
     lowAnchor: '扱いにくい (1)',
     highAnchor: '非常に扱いやすい (7)'
   },
   {
     key: 'findabilityRating',
-    label: '目的の項目や設定箇所まで迷わずたどり着けた',
+    label: '目的の項目や設定箇所を迷わず見つけられた',
     lowAnchor: '非常に迷った (1)',
     highAnchor: 'すぐに見つかった (7)'
   },
   {
-    key: 'controlRating',
-    label: '画面の変化や配置が，自分の操作意図・制御感と合っていた',
-    lowAnchor: '思い通りでない (1)',
-    highAnchor: '思い通りだった (7)'
+    key: 'naturalnessRating',
+    label: '画面の見え方や動きが自然で，違和感がなかった',
+    lowAnchor: '強い違和感がある (1)',
+    highAnchor: 'とても自然だった (7)'
   },
   {
     key: 'preferenceRating',
-    label: '普段の履修管理画面として，この表示方式を引き続き使いたい',
+    label: '普段の大学ポータルとして，この表示方式を使いたい',
     lowAnchor: '使いたくない (1)',
     highAnchor: 'ぜひ使いたい (7)'
-  },
-  {
-    key: 'naturalnessRating',
-    label: '画面の見え方や切り替わり方に不自然な違和感（ストレス）を感じなかった',
-    lowAnchor: '強い違和感がある (1)',
-    highAnchor: '違和感はない (7)'
   }
 ];
 
@@ -123,23 +119,30 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
     globalIndex++;
   }
 
+  const mixCycle: TaskType[] = ['compare-pick', 'slot-match', 'open-branch'];
+  const participantOffset = extractNumericSeed(config.participantId);
+
   uiOrder.forEach((uiId, blockIndex) => {
     const spec = UI_CATALOG_MAP[uiId];
     const useHistoryTrigger = config.triggerMode === 'history-triggered' && uiId !== 'u00';
 
-    // Miss はトリガー発動後のUIに配置して前段基準UIで空振りさせない
-    const missIdx =
-      config.includeMissTrials && spec.usesRecommendation && config.trialsPerBlock >= 3
-        ? config.trialsPerBlock >= 4
-          ? config.trialsPerBlock - 2
-          : 1
-        : -1;
+    // Miss 配置：Y切替時は発動後（t>=1），静的固定時はブロックごとに3型へ均等ローテーション
+    let missIdx = -1;
+    if (config.includeMissTrials && spec.usesRecommendation && config.trialsPerBlock >= 2) {
+      if (useHistoryTrigger) {
+        const postCount = config.trialsPerBlock - 1;
+        missIdx = 1 + (blockIndex % Math.max(1, postCount));
+      } else {
+        missIdx = blockIndex % config.trialsPerBlock;
+      }
+    }
 
     for (let t = 0; t < config.trialsPerBlock; t++) {
       const isBaselineTrial = useHistoryTrigger && t === 0;
       const isHit = isBaselineTrial ? true : t !== missIdx;
       const canRevert = uiId !== 'u00' && t === config.trialsPerBlock - 1;
       const missionSlot = config.practiceCount + blockIndex * config.trialsPerBlock + t;
+      const forcedType = mixCycle[(blockIndex + participantOffset + t) % mixCycle.length];
 
       plannedTrials.push({
         globalIndex,
@@ -152,7 +155,7 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
         isPractice: false,
         isHit,
         canRevert,
-        mission: buildMissionForSlot(`${config.seed}-${config.participantId}`, missionSlot)
+        mission: buildMissionForSlot(`${config.seed}-${config.participantId}`, missionSlot, forcedType)
       });
       globalIndex++;
     }
@@ -197,20 +200,87 @@ export function createTrialRecord(
     revertedToBaseline: false,
     revertAtMs: null,
     missionId: trial.mission.id,
+    taskType: trial.mission.taskType,
     targetDomain: trial.mission.domain,
     targetItemId: trial.mission.targetItemId,
     targetOption: trial.mission.targetOption,
+    instructionShownAtMs: nowMs,
+    readTimeMs: null,
     startedAtMs: nowMs,
+    firstActionAtMs: null,
+    firstActionLatencyMs: null,
     firstTargetDomainAtMs: preTargetDomainReady ? nowMs : null,
     firstTargetItemAtMs: null,
     completedAtMs: null,
     totalMs: null,
+    totalMouseClicks: 0,
+    mouseDistancePx: 0,
+    mouseDirectionChanges: 0,
+    scrollEventCount: 0,
+    scrollDistancePx: 0,
+    keyPressCount: 0,
+    hesitationPauseCount: 0,
+    maxPauseMs: 0,
     navClicks: 0,
     itemOpenClicks: 0,
+    backToListClicks: 0,
+    optionChangeClicks: 0,
+    wrongItemSubmits: 0,
+    wrongOptionSubmits: 0,
     archiveErrors: 0,
     decoyClicks: 0,
+    instructionRecheckCount: 0,
     missionToggleCount: 0,
-    usedShortcut: false
+    usedShortcut: false,
+    windowBlurCount: 0,
+    clickIntervalMeanMs: null,
+    viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 0,
+    viewportHeight: typeof window !== 'undefined' ? window.innerHeight : 0,
+    actionTrace: []
+  };
+}
+
+export function markOperationStarted(
+  record: TrialRecord,
+  trial: PlannedTrial,
+  nowMs: number
+): TrialRecord {
+  const preTargetDomainReady =
+    trial.initialDisplayUiId === 'u07' || trial.initialDisplayUiId === 'u22';
+  return {
+    ...record,
+    readTimeMs: Math.max(0, Math.round(nowMs - record.instructionShownAtMs)),
+    startedAtMs: nowMs,
+    firstTargetDomainAtMs: preTargetDomainReady ? nowMs : null
+  };
+}
+
+export function mergeTelemetrySnapshot(
+  record: TrialRecord,
+  snap: TrialTelemetrySnapshot
+): TrialRecord {
+  const firstActionAtMs = record.firstActionAtMs ?? snap.firstActionAtMs;
+  const firstActionLatencyMs =
+    firstActionAtMs !== null
+      ? Math.max(0, Math.round(firstActionAtMs - record.startedAtMs))
+      : record.firstActionLatencyMs;
+
+  return {
+    ...record,
+    firstActionAtMs,
+    firstActionLatencyMs,
+    totalMouseClicks: snap.totalMouseClicks,
+    mouseDistancePx: Math.round(snap.mouseDistancePx),
+    mouseDirectionChanges: snap.mouseDirectionChanges,
+    scrollEventCount: snap.scrollEventCount,
+    scrollDistancePx: Math.round(snap.scrollDistancePx),
+    keyPressCount: snap.keyPressCount,
+    hesitationPauseCount: snap.hesitationPauseCount,
+    maxPauseMs: Math.round(snap.maxPauseMs),
+    optionChangeClicks: snap.optionChangeClicks,
+    windowBlurCount: snap.windowBlurCount ?? record.windowBlurCount ?? 0,
+    clickIntervalMeanMs: snap.clickIntervalMeanMs ?? record.clickIntervalMeanMs ?? null,
+    actionTrace: snap.actionTrace ?? record.actionTrace ?? []
   };
 }
 
@@ -221,9 +291,12 @@ export function logNavClick(
   nowMs: number
 ): TrialRecord {
   const isTarget = domain === trial.mission.domain;
+  const firstActionAtMs = record.firstActionAtMs ?? nowMs;
   return {
     ...record,
     navClicks: record.navClicks + 1,
+    firstActionAtMs,
+    firstActionLatencyMs: Math.max(0, Math.round(firstActionAtMs - record.startedAtMs)),
     firstTargetDomainAtMs:
       isTarget && record.firstTargetDomainAtMs === null ? nowMs : record.firstTargetDomainAtMs
   };
@@ -238,15 +311,33 @@ export function logItemSelect(
 ): TrialRecord {
   const isTarget = !item.isArchived && item.id === trial.mission.targetItemId;
   const isDecoy = !trial.isHit && !item.isArchived && item.id === trial.mission.decoyItemId;
+  const firstActionAtMs = record.firstActionAtMs ?? nowMs;
 
   return {
     ...record,
     itemOpenClicks: record.itemOpenClicks + 1,
+    firstActionAtMs,
+    firstActionLatencyMs: Math.max(0, Math.round(firstActionAtMs - record.startedAtMs)),
     archiveErrors: item.isArchived ? record.archiveErrors + 1 : record.archiveErrors,
     decoyClicks: isDecoy ? record.decoyClicks + 1 : record.decoyClicks,
     usedShortcut: record.usedShortcut || Boolean(options?.shortcut),
     firstTargetItemAtMs:
       isTarget && record.firstTargetItemAtMs === null ? nowMs : record.firstTargetItemAtMs
+  };
+}
+
+export function logBackToList(record: TrialRecord): TrialRecord {
+  return {
+    ...record,
+    backToListClicks: record.backToListClicks + 1
+  };
+}
+
+export function logInstructionRecheck(record: TrialRecord): TrialRecord {
+  return {
+    ...record,
+    instructionRecheckCount: record.instructionRecheckCount + 1,
+    missionToggleCount: record.missionToggleCount + 1
   };
 }
 
@@ -280,25 +371,39 @@ export function evaluateOptionSubmit(
   chosenOption: string,
   nowMs: number
 ): SubmitOutcome {
+  const firstActionAtMs = record.firstActionAtMs ?? nowMs;
+  const baseWithFirst: TrialRecord = {
+    ...record,
+    firstActionAtMs,
+    firstActionLatencyMs: Math.max(0, Math.round(firstActionAtMs - record.startedAtMs))
+  };
+
   if (item.isArchived) {
     return {
       correct: false,
       reason: 'archived_item',
-      updatedRecord: { ...record, archiveErrors: record.archiveErrors + 1 }
+      updatedRecord: { ...baseWithFirst, archiveErrors: baseWithFirst.archiveErrors + 1 }
     };
   }
   if (item.id !== trial.mission.targetItemId) {
     return {
       correct: false,
       reason: 'wrong_item',
-      updatedRecord: { ...record, decoyClicks: record.decoyClicks + 1 }
+      updatedRecord: {
+        ...baseWithFirst,
+        wrongItemSubmits: baseWithFirst.wrongItemSubmits + 1,
+        decoyClicks: baseWithFirst.decoyClicks + 1
+      }
     };
   }
   if (chosenOption !== trial.mission.targetOption) {
     return {
       correct: false,
       reason: 'wrong_option',
-      updatedRecord: record
+      updatedRecord: {
+        ...baseWithFirst,
+        wrongOptionSubmits: baseWithFirst.wrongOptionSubmits + 1
+      }
     };
   }
 
@@ -306,11 +411,11 @@ export function evaluateOptionSubmit(
     correct: true,
     reason: 'success',
     updatedRecord: {
-      ...record,
-      firstTargetItemAtMs: record.firstTargetItemAtMs ?? nowMs,
-      itemOpenClicks: Math.max(1, record.itemOpenClicks),
+      ...baseWithFirst,
+      firstTargetItemAtMs: baseWithFirst.firstTargetItemAtMs ?? nowMs,
+      itemOpenClicks: Math.max(1, baseWithFirst.itemOpenClicks),
       completedAtMs: nowMs,
-      totalMs: Math.max(0, Math.round(nowMs - record.startedAtMs))
+      totalMs: Math.max(0, Math.round(nowMs - baseWithFirst.startedAtMs))
     }
   };
 }
@@ -330,6 +435,7 @@ export function exportTrialsCsv(session: ExperimentSession): string {
     'block_index',
     'within_block_index',
     'target_ui_id',
+    'uses_recommendation',
     'displayed_ui_id',
     'completed_ui_id',
     'is_post_trigger',
@@ -337,22 +443,57 @@ export function exportTrialsCsv(session: ExperimentSession): string {
     'is_hit',
     'can_revert',
     'reverted_to_baseline',
+    'revert_elapsed_ms',
+    'task_type',
     'target_domain',
     'target_item_id',
     'target_option',
+    'read_time_ms',
+    'first_action_latency_ms',
+    'first_domain_latency_ms',
     'decision_latency_ms',
+    'detail_operation_ms',
     'total_ms',
+    'total_mouse_clicks',
+    'click_interval_mean_ms',
+    'mouse_distance_px',
+    'mouse_avg_speed_px_s',
+    'mouse_direction_changes',
+    'scroll_events',
+    'scroll_distance_px',
+    'key_press_count',
+    'hesitation_pause_count',
+    'max_pause_ms',
+    'window_blur_count',
+    'viewport_width',
+    'viewport_height',
     'nav_clicks',
     'item_open_clicks',
+    'back_to_list_clicks',
+    'option_change_clicks',
+    'wrong_item_submits',
+    'wrong_option_submits',
     'archive_errors',
     'decoy_clicks',
+    'instruction_rechecks',
     'mission_toggles',
     'used_shortcut'
   ];
 
   const rows = session.trialRecords.map(r => {
+    const firstDomainLatencyMs =
+      r.firstTargetDomainAtMs !== null ? Math.max(0, Math.round(r.firstTargetDomainAtMs - r.startedAtMs)) : '';
     const decisionLatencyMs =
-      r.firstTargetItemAtMs !== null ? Math.round(r.firstTargetItemAtMs - r.startedAtMs) : '';
+      r.firstTargetItemAtMs !== null ? Math.max(0, Math.round(r.firstTargetItemAtMs - r.startedAtMs)) : '';
+    const detailOperationMs =
+      r.completedAtMs !== null && r.firstTargetItemAtMs !== null
+        ? Math.max(0, Math.round(r.completedAtMs - r.firstTargetItemAtMs))
+        : '';
+    const mouseAvgSpeedPxS =
+      r.totalMs && r.totalMs > 0 ? Math.round(((r.mouseDistancePx ?? 0) / r.totalMs) * 1000) : 0;
+    const revertElapsedMs =
+      r.revertAtMs !== null ? Math.max(0, Math.round(r.revertAtMs - r.startedAtMs)) : '';
+    const usesRec = UI_CATALOG_MAP[r.targetUiId]?.usesRecommendation ? 1 : 0;
     return [
       session.config.participantId,
       r.triggerMode,
@@ -362,6 +503,7 @@ export function exportTrialsCsv(session: ExperimentSession): string {
       r.blockIndex,
       r.withinBlockIndex,
       r.targetUiId,
+      usesRec,
       r.displayedUiId,
       r.completedUiId,
       r.isPostTrigger ? 1 : 0,
@@ -369,15 +511,39 @@ export function exportTrialsCsv(session: ExperimentSession): string {
       r.isHit ? 1 : 0,
       r.canRevert ? 1 : 0,
       r.revertedToBaseline ? 1 : 0,
+      revertElapsedMs,
+      r.taskType,
       r.targetDomain,
       r.targetItemId,
       r.targetOption,
+      r.readTimeMs ?? '',
+      r.firstActionLatencyMs ?? '',
+      firstDomainLatencyMs,
       decisionLatencyMs,
+      detailOperationMs,
       r.totalMs ?? '',
+      r.totalMouseClicks ?? 0,
+      r.clickIntervalMeanMs ?? '',
+      r.mouseDistancePx ?? 0,
+      mouseAvgSpeedPxS,
+      r.mouseDirectionChanges ?? 0,
+      r.scrollEventCount ?? 0,
+      r.scrollDistancePx ?? 0,
+      r.keyPressCount ?? 0,
+      r.hesitationPauseCount ?? 0,
+      r.maxPauseMs ?? 0,
+      r.windowBlurCount ?? 0,
+      r.viewportWidth ?? 0,
+      r.viewportHeight ?? 0,
       r.navClicks,
       r.itemOpenClicks,
+      r.backToListClicks ?? 0,
+      r.optionChangeClicks ?? 0,
+      r.wrongItemSubmits ?? 0,
+      r.wrongOptionSubmits ?? 0,
       r.archiveErrors,
       r.decoyClicks,
+      r.instructionRecheckCount ?? 0,
       r.missionToggleCount,
       r.usedShortcut ? 1 : 0
     ]
@@ -451,13 +617,55 @@ export function computeSummaryMetrics(session: ExperimentSession): UiSummaryMetr
         : null;
 
     // 適応UIそのものを実際に操作した試行（t=0 の u00 事前試行や Revert 後の u00 試行を除外）
-    const pureAdaptedTimes = logs
-      .filter(r => r.displayedUiId === uiId && !r.revertedToBaseline && r.totalMs !== null)
-      .map(r => r.totalMs as number);
+    const pureAdaptedLogs = logs.filter(
+      r => r.displayedUiId === uiId && !r.revertedToBaseline && r.totalMs !== null
+    );
+    const pureAdaptedTimes = pureAdaptedLogs.map(r => r.totalMs as number);
     const pureAdaptedMeanMs =
       pureAdaptedTimes.length > 0
         ? Math.round(pureAdaptedTimes.reduce((a, b) => a + b, 0) / pureAdaptedTimes.length)
         : null;
+
+    const firstActionValues = pureAdaptedLogs
+      .map(r => r.firstActionLatencyMs)
+      .filter((v): v is number => v !== null && v !== undefined);
+    const meanFirstActionMs =
+      firstActionValues.length > 0
+        ? Math.round(firstActionValues.reduce((a, b) => a + b, 0) / firstActionValues.length)
+        : null;
+
+    const readTimeValues = logs
+      .map(r => r.readTimeMs)
+      .filter((v): v is number => v !== null && v !== undefined);
+    const meanReadTimeMs =
+      readTimeValues.length > 0
+        ? Math.round(readTimeValues.reduce((a, b) => a + b, 0) / readTimeValues.length)
+        : null;
+
+    const meanMouseClicks =
+      pureAdaptedLogs.length > 0
+        ? Number(
+            (
+              pureAdaptedLogs.reduce(
+                (acc, r) => acc + Math.max(r.totalMouseClicks ?? 0, r.navClicks + r.itemOpenClicks),
+                0
+              ) / pureAdaptedLogs.length
+            ).toFixed(1)
+          )
+        : null;
+
+    const meanMouseDistancePx =
+      pureAdaptedLogs.length > 0
+        ? Math.round(
+            pureAdaptedLogs.reduce((acc, r) => acc + (r.mouseDistancePx ?? 0), 0) /
+              pureAdaptedLogs.length
+          )
+        : null;
+
+    const totalInstructionRechecks = logs.reduce(
+      (acc, r) => acc + (r.instructionRecheckCount ?? 0),
+      0
+    );
 
     // 切替直後（t=1） vs 定着後（t>=2）
     const transitionTimes = logs
@@ -547,13 +755,26 @@ export function computeSummaryMetrics(session: ExperimentSession): UiSummaryMetr
       trialCount: logs.length,
       meanTotalMs,
       pureAdaptedMeanMs,
+      meanFirstActionMs,
+      meanReadTimeMs,
+      meanMouseClicks,
+      meanMouseDistancePx,
+      totalInstructionRechecks,
       transitionTrialMs,
       settledMeanMs,
       deltaVsU00Ms,
       postTriggerMeanMs,
       preTriggerMeanMs,
       missPenaltyMs,
-      totalErrors: logs.reduce((acc, r) => acc + r.archiveErrors + r.decoyClicks, 0),
+      totalErrors: logs.reduce(
+        (acc, r) =>
+          acc +
+          r.archiveErrors +
+          r.decoyClicks +
+          (r.wrongItemSubmits ?? 0) +
+          (r.wrongOptionSubmits ?? 0),
+        0
+      ),
       reverted: logs.some(r => r.revertedToBaseline),
       meanSubjective,
       naturalnessScore: ev ? ev.naturalnessRating : null,
@@ -570,7 +791,7 @@ export function buildEvaluationRecord(
   ratings: {
     easeRating: number;
     findabilityRating: number;
-    controlRating: number;
+    controlRating?: number;
     preferenceRating: number;
     naturalnessRating: number;
   },
@@ -580,17 +801,20 @@ export function buildEvaluationRecord(
   const meanScore =
     (ratings.easeRating +
       ratings.findabilityRating +
-      ratings.controlRating +
       ratings.preferenceRating +
       ratings.naturalnessRating) /
-    5;
+    4;
 
   return {
     blockIndex,
     uiId,
     triggerMode,
     revertedInBlock,
-    ...ratings,
+    easeRating: ratings.easeRating,
+    findabilityRating: ratings.findabilityRating,
+    controlRating: ratings.controlRating ?? ratings.naturalnessRating,
+    preferenceRating: ratings.preferenceRating,
+    naturalnessRating: ratings.naturalnessRating,
     meanScore,
     triggerPerceptionNote,
     comment,

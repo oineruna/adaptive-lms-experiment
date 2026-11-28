@@ -41,7 +41,6 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
         {
           easeRating: scores.easeRating,
           findabilityRating: scores.findabilityRating,
-          controlRating: scores.controlRating,
           preferenceRating: scores.preferenceRating,
           naturalnessRating: scores.naturalnessRating
         },
@@ -148,7 +147,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
 
         <div className="flex items-center justify-between gap-4 border-t border-zinc-200 pt-3">
           <span className="text-sm text-zinc-600">
-            {allAnswered ? 'すべて選択済みです' : '5問すべてに1〜7を選択してください'}
+            {allAnswered ? 'すべて選択済みです' : '4問すべてに1〜7を選択してください'}
           </span>
           <button
             type="submit"

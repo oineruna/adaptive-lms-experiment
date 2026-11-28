@@ -62,7 +62,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
 
     return (
       <div className="font-lms-standard animate-stage-enter flex min-h-screen bg-[#f6f6f5] text-zinc-900">
-        <aside className="w-60 shrink-0 bg-slate-900 text-slate-100 flex flex-col justify-between p-5">
+        <aside data-ui-role="nav-container" className="w-60 shrink-0 bg-slate-900 text-slate-100 flex flex-col justify-between p-5">
           <div className="space-y-6">
             <div className="border-b border-slate-700 pb-4">
               <div className="text-lg font-bold tracking-tight text-white">Academic Desk</div>
@@ -75,6 +75,8 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                   <button
                     key={area.id}
                     type="button"
+                    data-ui-role="nav-item"
+                    data-ui-key={area.id}
                     onClick={() => onSelectDomain(area.id)}
                     className={`ui-control flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-base font-medium whitespace-nowrap cursor-pointer ${
                       active
@@ -92,7 +94,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
           <div className="text-sm text-slate-500 border-t border-slate-800 pt-4">標準レイアウト</div>
         </aside>
 
-        <main className="flex-1 px-7 py-6 pb-36">
+        <main className="flex-1 px-7 py-4 pb-20">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200 pb-3">
             <div>
               <div className="text-sm font-medium text-zinc-500">
@@ -118,11 +120,13 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
               />
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            <div data-ui-role="list-container" className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
               {items.map(item => (
                 <button
                   key={item.id}
                   type="button"
+                  data-ui-role="work-item"
+                  data-ui-key={item.id}
                   onClick={() => onOpenItem(item)}
                   className={`ui-control group flex flex-col justify-between rounded-lg border p-4 text-left cursor-pointer ${
                     item.isArchived
@@ -184,13 +188,13 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
     const rootFont = isNeutral ? 'font-lms-standard' : 'font-ui-rounded';
 
     return (
-      <div className={`animate-stage-enter min-h-screen bg-white text-zinc-900 pb-28 ${rootFont}`}>
-        <header className="border-b border-[#dadce0] bg-white">
+      <div className={`animate-stage-enter min-h-screen bg-white text-zinc-900 pb-20 ${rootFont}`}>
+        <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b border-[#dadce0] bg-white">
           <div className={`px-6 py-3.5 text-white flex flex-wrap items-center justify-between gap-4 ${accentBg}`}>
             <div className="flex items-center gap-3">
               <LayoutGrid className="h-5 w-5" aria-hidden="true" />
               <span className="text-lg font-bold whitespace-nowrap">
-                {isNeutral ? 'Academic Desk' : 'Classroom Stream'}
+                {isNeutral ? 'StreamDesk' : 'Classroom Stream'}
               </span>
             </div>
             <span className="text-sm text-white/90 whitespace-nowrap">2026年度 クラス課題・連絡</span>
@@ -202,6 +206,8 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                 <button
                   key={area.id}
                   type="button"
+                  data-ui-role="nav-item"
+                  data-ui-key={area.id}
                   onClick={() => {
                     setStreamFilter('all');
                     onSelectDomain(area.id);
@@ -218,7 +224,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
           </nav>
         </header>
 
-        <main className="mx-auto max-w-4xl px-6 py-7 space-y-5">
+        <main className="mx-auto max-w-4xl px-6 py-4 space-y-3.5">
           {!isNeutral && !selectedItem && (
             <div className="rounded-xl bg-[#137333] px-6 py-5 text-white flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -284,11 +290,13 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                 ))}
               </div>
 
-              <div className="space-y-2.5">
+              <div data-ui-role="list-container" className="space-y-2.5">
                 {filtered.map(item => (
                   <button
                     key={item.id}
                     type="button"
+                    data-ui-role="work-item"
+                    data-ui-key={item.id}
                     onClick={() => onOpenItem(item)}
                     className={`ui-control flex w-full flex-wrap items-center justify-between gap-4 rounded-lg border border-[#dadce0] bg-white px-5 py-4 text-left cursor-pointer ${
                       isNeutral
@@ -374,12 +382,12 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
     const rootFont = isNeutral ? 'font-lms-standard' : 'font-ui-modern';
 
     return (
-      <div className={`animate-stage-enter min-h-screen text-zinc-900 pb-28 ${boardBg} ${rootFont}`}>
-        <header className={`border-b px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 ${headerColor}`}>
+      <div className={`animate-stage-enter min-h-screen text-zinc-900 pb-20 ${boardBg} ${rootFont}`}>
+        <header className={`sticky top-0 z-30 border-b px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 ${headerColor}`}>
           <div className="flex items-center gap-2.5">
             <Columns3 className="h-5 w-5" aria-hidden="true" />
             <span className="text-lg font-bold whitespace-nowrap">
-              {isNeutral ? 'Academic Desk' : 'StageBoard'}
+              StageBoard
             </span>
             <span className="text-sm text-white/80">／ {areaDef.heading}</span>
           </div>
@@ -497,11 +505,11 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
 
   return (
     <div
-      className={`animate-stage-enter min-h-screen pb-28 ${
+      className={`animate-stage-enter min-h-screen pb-20 ${
         isNeutral ? 'font-lms-standard bg-[#f6f6f5] text-zinc-900' : 'font-ui-modern bg-[#f8f9fa] text-[#3c4043]'
       }`}
     >
-      <header className="border-b border-[#dadce0] bg-white px-6 py-3.5">
+      <header className={`sticky top-0 z-30 border-b px-6 py-3.5 ${isNeutral ? 'border-zinc-300 bg-zinc-50' : 'border-[#dadce0] bg-white'}`}>
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div
@@ -513,7 +521,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
             </div>
             <div>
               <span className="text-lg font-bold text-[#202124]">
-                {isNeutral ? 'Academic Desk' : 'CalendarPlan'}
+                CalendarPlan
               </span>
               <span className="ml-2.5 text-sm text-[#5f6368]">スケジュール一覧ビュー</span>
             </div>
@@ -543,7 +551,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-7 space-y-5">
+      <main className="mx-auto max-w-5xl px-6 py-4 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-[#202124]">{areaDef.heading}</h1>

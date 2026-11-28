@@ -9,7 +9,7 @@ import { DOMAIN_AREAS, UI_CATALOG, UI_CATALOG_MAP } from './uiCatalog';
 import type { DomainAreaId, UiVariantId } from '../types/experiment';
 
 describe('UI Catalog & Domain Tasks', () => {
-  it('defines 21 non-duplicate platform-authentic & AI-original UIs and 5 domain areas', () => {
+  it('defines 27 non-duplicate platform-authentic & AI-original UIs and 5 domain areas', () => {
     expect(DOMAIN_AREAS).toHaveLength(5);
     const expected: UiVariantId[] = [
       'u00',
@@ -32,10 +32,16 @@ describe('UI Catalog & Domain Tasks', () => {
       'u20',
       'u22',
       'u24',
-      'u25'
+      'u25',
+      'u26',
+      'u27',
+      'u28',
+      'u29',
+      'u30',
+      'u31'
     ];
 
-    expect(UI_CATALOG).toHaveLength(21);
+    expect(UI_CATALOG).toHaveLength(27);
     expect(UI_CATALOG.map(u => u.id)).toEqual(expected);
 
     for (const spec of UI_CATALOG) {
@@ -47,26 +53,34 @@ describe('UI Catalog & Domain Tasks', () => {
     }
   });
 
-  it('builds 5 active + 1 archived items and guarantees targetOption !== currentOption', () => {
+  it('builds Mix-A 3-type tasks (compare-pick, slot-match, open-branch) with 6 distinct active items and unique judgment cues', () => {
     for (let slot = 0; slot < 30; slot++) {
       const mission = buildMissionForSlot('repro-seed', slot);
       expect(mission.targetItemId).not.toBe(mission.decoyItemId);
+      expect(mission.fullInstruction).not.toContain('2025年度');
+      expect(mission.fullInstruction).not.toContain('2026年度');
+      expect(['compare-pick', 'slot-match', 'open-branch']).toContain(mission.taskType);
 
       const items = buildItemsForDomain(mission, mission.domain, `items-${slot}`);
       expect(items).toHaveLength(6);
-      const archived = items.filter(i => i.isArchived);
-      const active = items.filter(i => !i.isArchived);
-      expect(archived).toHaveLength(1);
-      expect(active).toHaveLength(5);
+      expect(items.filter(i => i.isArchived)).toHaveLength(0);
+      expect(new Set(items.map(i => i.title)).size).toBe(6);
 
-      const targetItem = active.find(i => i.id === mission.targetItemId);
+      const targetItem = items.find(i => i.id === mission.targetItemId);
       expect(targetItem).toBeDefined();
       expect(targetItem?.options).toContain(mission.targetOption);
       expect(mission.targetOption).not.toBe(targetItem?.currentOption);
+
+      if (mission.taskType === 'compare-pick' || mission.taskType === 'slot-match') {
+        expect(new Set(items.map(i => i.dateLabel)).size).toBe(6);
+        expect(targetItem?.dateLabel).toBe(mission.targetDateLabel);
+      } else if (mission.taskType === 'open-branch') {
+        expect(targetItem?.description).toContain(mission.targetVerdict);
+      }
     }
   });
 
-  it('never recommends an archived 2025 item during off-target browsing or Miss trials', () => {
+  it('picks target on Hit and distinct decoy on Miss cleanly across all domains', () => {
     const domains: DomainAreaId[] = [
       'announcements',
       'courses',

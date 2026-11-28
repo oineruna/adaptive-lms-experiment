@@ -1,33 +1,43 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Layers,
   RefreshCw,
-  SlidersHorizontal
+  Ruler
 } from 'lucide-react';
 import { AnalyticsView } from './components/AnalyticsView';
 import { CornerMissionWidget } from './components/CornerMissionWidget';
+import { DomDiffInspector } from './components/DomDiffInspector';
 import { EvaluationSheet } from './components/EvaluationSheet';
 import { StudioWorkbench } from './components/StudioWorkbench';
 import { AdaptiveStageRouter } from './components/uis/AdaptiveStageRouter';
 import {
+  captureDomSnapshot,
+  computeDomDiff,
+  type DomLayoutSnapshot
+} from './core/domMetrics';
+import {
   SCHEMA_VERSION,
+  buildEvaluationRecord,
   createExperimentSession,
   createTrialRecord,
   evaluateOptionSubmit,
+  logBackToList,
+  logInstructionRecheck,
   logItemSelect,
   logMissionToggle,
   logNavClick,
-  logRevertBaseline
+  logRevertBaseline,
+  mergeTelemetrySnapshot
 } from './core/sessionEngine';
 import {
   buildAllItemsSnapshot,
   buildItemsForDomain,
   buildMissionForSlot
 } from './data/domainTasks';
-import { UI_CATALOG, UI_CATALOG_MAP } from './data/uiCatalog';
+import { DOMAIN_AREAS, UI_CATALOG, UI_CATALOG_MAP } from './data/uiCatalog';
 import type {
   BlockEvaluation,
   ChromeMode,
@@ -35,27 +45,86 @@ import type {
   ExperimentConfig,
   ExperimentSession,
   TrialRecord,
+  TrialTelemetrySnapshot,
   UiVariantId,
   WorkItem
 } from './types/experiment';
 
 type AppStage = 'workbench' | 'gallery' | 'experiment' | 'evaluation' | 'analytics';
 
-const STORAGE_KEY = 'adaptive-ui-studio-session-v6';
-const CONFIG_STORAGE_KEY = 'adaptive-ui-studio-draft-config-v5';
+const STORAGE_KEY = 'adaptive-ui-studio-session-v11';
+const CONFIG_STORAGE_KEY = 'adaptive-ui-studio-draft-config-v8';
+
+export const MAIN_12_SET: UiVariantId[] = [
+  'u00',
+  'u01',
+  'u02',
+  'u03',
+  'u05',
+  'u19',
+  'u07',
+  'u08',
+  'u09',
+  'u11',
+  'u13',
+  'u25'
+];
 
 const DEFAULT_CONFIG: ExperimentConfig = {
   participantId: 'P01',
   seed: 'study3-dissertation-2026',
-  enabledUiIds: UI_CATALOG.map(spec => spec.id),
-  trialsPerBlock: 4,
-  practiceCount: 2,
+  enabledUiIds: MAIN_12_SET,
+  trialsPerBlock: 3,
+  practiceCount: 0,
   includeMissTrials: true,
-  triggerMode: 'history-triggered',
-  chromeMode: 'controlled-neutral',
+  triggerMode: 'static',
+  chromeMode: 'distinct-identities',
   instructionMode: 'accuracy-priority',
   baselineOrderMode: 'balanced-random'
 };
+
+interface MutableTelemetry extends TrialTelemetrySnapshot {
+  trialStartAtMs: number;
+  lastPointerX: number | null;
+  lastPointerY: number | null;
+  lastVecX: number;
+  lastVecY: number;
+  lastScrollY: number;
+  lastScrollX: number;
+  lastActivityAtMs: number;
+  lastClickAtMs: number | null;
+  clickIntervalSumMs: number;
+  clickIntervalCount: number;
+}
+
+function createEmptyTelemetry(nowMs: number): MutableTelemetry {
+  return {
+    trialStartAtMs: nowMs,
+    totalMouseClicks: 0,
+    mouseDistancePx: 0,
+    mouseDirectionChanges: 0,
+    scrollEventCount: 0,
+    scrollDistancePx: 0,
+    keyPressCount: 0,
+    hesitationPauseCount: 0,
+    maxPauseMs: 0,
+    optionChangeClicks: 0,
+    firstActionAtMs: null,
+    windowBlurCount: 0,
+    clickIntervalMeanMs: null,
+    actionTrace: [],
+    lastPointerX: null,
+    lastPointerY: null,
+    lastVecX: 0,
+    lastVecY: 0,
+    lastScrollY: typeof window !== 'undefined' ? window.scrollY : 0,
+    lastScrollX: typeof window !== 'undefined' ? window.scrollX : 0,
+    lastActivityAtMs: nowMs,
+    lastClickAtMs: null,
+    clickIntervalSumMs: 0,
+    clickIntervalCount: 0
+  };
+}
 
 function loadSavedDraftConfig(): ExperimentConfig {
   try {
@@ -74,7 +143,7 @@ function loadSavedDraftConfig(): ExperimentConfig {
           : DEFAULT_CONFIG.participantId,
       seed: DEFAULT_CONFIG.seed,
       enabledUiIds: filteredIds,
-      trialsPerBlock: [3, 4, 5].includes(Number(parsed.trialsPerBlock))
+      trialsPerBlock: [2, 3, 4].includes(Number(parsed.trialsPerBlock))
         ? Number(parsed.trialsPerBlock)
         : DEFAULT_CONFIG.trialsPerBlock,
       practiceCount: [0, 1, 2].includes(Number(parsed.practiceCount))
@@ -88,10 +157,7 @@ function loadSavedDraftConfig(): ExperimentConfig {
         parsed.triggerMode === 'static' || parsed.triggerMode === 'history-triggered'
           ? parsed.triggerMode
           : DEFAULT_CONFIG.triggerMode,
-      chromeMode:
-        parsed.chromeMode === 'controlled-neutral' || parsed.chromeMode === 'distinct-identities'
-          ? parsed.chromeMode
-          : DEFAULT_CONFIG.chromeMode,
+      chromeMode: 'distinct-identities',
       instructionMode:
         parsed.instructionMode === 'accuracy-priority' || parsed.instructionMode === 'standard-pace'
           ? parsed.instructionMode
@@ -142,7 +208,7 @@ export default function App() {
 
   // ギャラリーモード状態
   const [galleryUi, setGalleryUi] = useState<UiVariantId>('u00');
-  const [galleryChrome, setGalleryChrome] = useState<ChromeMode>('distinct-identities');
+  const galleryChrome: ChromeMode = 'distinct-identities';
   const [gallerySlot, setGallerySlot] = useState<number>(0);
   const [galleryHit, setGalleryHit] = useState<boolean>(true);
   const [galleryDomain, setGalleryDomain] = useState<DomainAreaId>('submissions');
@@ -150,6 +216,10 @@ export default function App() {
   const [galleryFeedback, setGalleryFeedback] = useState<string>('');
   const [galleryNotice, setGalleryNotice] = useState<string>('');
   const [galleryPickerOpen, setGalleryPickerOpen] = useState<boolean>(false);
+  const [galleryDomOpen, setGalleryDomOpen] = useState<boolean>(false);
+  const [galleryDomBaseline, setGalleryDomBaseline] = useState<DomLayoutSnapshot | null>(null);
+  const [galleryDomCurrent, setGalleryDomCurrent] = useState<DomLayoutSnapshot | null>(null);
+  const galleryStageRef = useRef<HTMLDivElement | null>(null);
 
   // 本番実験状態
   const [session, setSession] = useState<ExperimentSession | null>(null);
@@ -157,9 +227,19 @@ export default function App() {
   const [expDomain, setExpDomain] = useState<DomainAreaId>('announcements');
   const [expSelectedItem, setExpSelectedItem] = useState<WorkItem | null>(null);
   const [expFeedback, setExpFeedback] = useState<string>('');
-  const [lastCompletionText, setLastCompletionText] = useState<string>('');
+  const telemetryRef = useRef<MutableTelemetry>(createEmptyTelemetry(0));
+  const expStageRef = useRef<HTMLDivElement | null>(null);
 
   const activeTrial = session?.plannedTrials[session.currentTrialIndex] ?? null;
+
+  // HMR 等で旧スキーマのセッションがメモリに残っていた場合は自動で選定画面へリセット
+  useEffect(() => {
+    if (session && session.schemaVersion !== SCHEMA_VERSION) {
+      setSession(null);
+      setActiveRecord(null);
+      setStage('workbench');
+    }
+  }, [session]);
 
   useEffect(() => {
     try {
@@ -171,17 +251,163 @@ export default function App() {
 
   useEffect(() => {
     if (stage !== 'experiment' || !session || !activeTrial) return;
+    const now = performance.now();
     const initialRecord = createTrialRecord(
       activeTrial,
       session.config.chromeMode,
-      performance.now(),
+      now,
       session.config.instructionMode ?? 'accuracy-priority'
     );
+    telemetryRef.current = createEmptyTelemetry(now);
     setActiveRecord(initialRecord);
-    setExpDomain('announcements');
+    const targetDomainIdx = DOMAIN_AREAS.findIndex(a => a.id === activeTrial.mission.domain);
+    const nonTargetStart =
+      DOMAIN_AREAS[(Math.max(0, targetDomainIdx) + 1) % DOMAIN_AREAS.length]?.id ?? 'announcements';
+    setExpDomain(nonTargetStart);
     setExpSelectedItem(null);
     setExpFeedback('');
   }, [stage, session?.currentTrialIndex]);
+
+  // 操作中の全客観行動ログ（クリック数・マウス移動距離・方向転換・スクロール・キー入力・迷い停止）を収集
+  useEffect(() => {
+    if (stage !== 'experiment' || !activeTrial) return;
+
+    const recordActivity = (now: number) => {
+      const t = telemetryRef.current;
+      const pauseMs = now - t.lastActivityAtMs;
+      if (pauseMs > t.maxPauseMs) {
+        t.maxPauseMs = pauseMs;
+      }
+      if (pauseMs >= 1500) {
+        t.hesitationPauseCount += 1;
+      }
+      t.lastActivityAtMs = now;
+    };
+
+    const pushTrace = (
+      type: NonNullable<TrialTelemetrySnapshot['actionTrace']>[number]['type'],
+      now: number,
+      detail?: string
+    ) => {
+      const trace = telemetryRef.current.actionTrace;
+      if (trace && trace.length < 200) {
+        trace.push({ tMs: Math.max(0, Math.round(now - telemetryRef.current.trialStartAtMs)), type, detail });
+      }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      const stageEl = expStageRef.current;
+      if (stageEl && !stageEl.contains(e.target as Node)) return;
+      const now = performance.now();
+      const t = telemetryRef.current;
+      recordActivity(now);
+      if (t.firstActionAtMs === null) {
+        t.firstActionAtMs = now;
+      }
+      if (t.lastClickAtMs !== null) {
+        t.clickIntervalSumMs += now - t.lastClickAtMs;
+        t.clickIntervalCount += 1;
+        t.clickIntervalMeanMs = Math.round(t.clickIntervalSumMs / t.clickIntervalCount);
+      }
+      t.lastClickAtMs = now;
+      t.totalMouseClicks += 1;
+
+      const el = e.target as HTMLElement | null;
+      const isOptionControl = Boolean(
+        el?.closest('[role="radiogroup"] button, [role="radio"], input[type="radio"], select')
+      );
+      if (isOptionControl) {
+        t.optionChangeClicks += 1;
+        pushTrace('option', now, el?.innerText?.trim().slice(0, 24));
+      } else {
+        pushTrace('click', now, el?.closest('button')?.innerText?.trim().slice(0, 24));
+      }
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const now = performance.now();
+      const t = telemetryRef.current;
+      if (t.lastPointerX !== null && t.lastPointerY !== null) {
+        const dx = e.clientX - t.lastPointerX;
+        const dy = e.clientY - t.lastPointerY;
+        const dist = Math.hypot(dx, dy);
+        if (dist >= 2) {
+          t.mouseDistancePx += dist;
+          recordActivity(now);
+          if (dist >= 6) {
+            if (t.lastVecX !== 0 || t.lastVecY !== 0) {
+              const dot = dx * t.lastVecX + dy * t.lastVecY;
+              if (dot < 0) {
+                t.mouseDirectionChanges += 1;
+              }
+            }
+            t.lastVecX = dx;
+            t.lastVecY = dy;
+          }
+        }
+      }
+      t.lastPointerX = e.clientX;
+      t.lastPointerY = e.clientY;
+    };
+
+    const handleScroll = () => {
+      const now = performance.now();
+      const t = telemetryRef.current;
+      const dy = Math.abs(window.scrollY - t.lastScrollY);
+      const dx = Math.abs(window.scrollX - t.lastScrollX);
+      if (dx + dy > 0) {
+        t.scrollEventCount += 1;
+        t.scrollDistancePx += dx + dy;
+        t.lastScrollY = window.scrollY;
+        t.lastScrollX = window.scrollX;
+        recordActivity(now);
+      }
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      const now = performance.now();
+      const t = telemetryRef.current;
+      const delta = Math.abs(e.deltaY) + Math.abs(e.deltaX);
+      if (delta > 0) {
+        t.scrollEventCount += 1;
+        t.scrollDistancePx += delta;
+        recordActivity(now);
+      }
+    };
+
+    const handleKeyDown = () => {
+      const now = performance.now();
+      const t = telemetryRef.current;
+      recordActivity(now);
+      if (t.firstActionAtMs === null) {
+        t.firstActionAtMs = now;
+      }
+      t.keyPressCount += 1;
+    };
+
+    const handleBlur = () => {
+      const now = performance.now();
+      const t = telemetryRef.current;
+      t.windowBlurCount = (t.windowBlurCount ?? 0) + 1;
+      pushTrace('blur', now);
+    };
+
+    window.addEventListener('pointerdown', handlePointerDown, true);
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('wheel', handleWheel, { passive: true });
+    window.addEventListener('keydown', handleKeyDown, true);
+    window.addEventListener('blur', handleBlur);
+
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown, true);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('keydown', handleKeyDown, true);
+      window.removeEventListener('blur', handleBlur);
+    };
+  }, [stage, activeTrial?.globalIndex]);
 
   useEffect(() => {
     if (!session) return;
@@ -207,6 +433,39 @@ export default function App() {
     [galleryMission, gallerySlot]
   );
 
+  const galleryItemTitleMap = useMemo(
+    () => Object.fromEntries(galleryItems.map(i => [i.id, i.title])),
+    [galleryItems]
+  );
+
+  const galleryDomDiff = useMemo(() => {
+    if (!galleryDomBaseline || !galleryDomCurrent) return null;
+    return computeDomDiff(galleryDomBaseline, galleryDomCurrent);
+  }, [galleryDomBaseline, galleryDomCurrent]);
+
+  // ギャラリー画面のDOMスナップショットをアニメーション着地後に自動計測
+  useEffect(() => {
+    if (stage !== 'gallery' || gallerySelectedItem !== null) return;
+    if (!galleryDomOpen && galleryUi !== 'u00') return;
+
+    const timer = window.setTimeout(() => {
+      const root = galleryStageRef.current;
+      if (!root) return;
+      const snap = captureDomSnapshot(
+        root,
+        galleryUi,
+        galleryDomain,
+        galleryItems.map(i => i.id)
+      );
+      setGalleryDomCurrent(snap);
+      if (galleryUi === 'u00') {
+        setGalleryDomBaseline(prev => (prev === null || prev.uiId === 'u00' ? snap : prev));
+      }
+    }, 280);
+
+    return () => window.clearTimeout(timer);
+  }, [stage, galleryUi, galleryChrome, galleryDomain, gallerySlot, galleryHit, gallerySelectedItem, galleryDomOpen, galleryItems]);
+
   const expItems = useMemo(() => {
     if (!activeTrial) return [];
     return buildItemsForDomain(
@@ -227,13 +486,11 @@ export default function App() {
   const handleStartExperiment = (config: ExperimentConfig) => {
     const newSession = createExperimentSession(config);
     setSession(newSession);
-    setLastCompletionText('');
     setStage('experiment');
   };
 
-  const handleOpenGallery = (startUiId: UiVariantId, chromeMode: ChromeMode) => {
+  const handleOpenGallery = (startUiId: UiVariantId) => {
     setGalleryUi(startUiId);
-    setGalleryChrome(chromeMode);
     setGallerySelectedItem(null);
     setGalleryFeedback('');
     setGalleryNotice('');
@@ -306,29 +563,39 @@ export default function App() {
   };
 
   const handleExpRevert = () => {
-    setActiveRecord(prev => (prev ? logRevertBaseline(prev, performance.now()) : prev));
+    const now = performance.now();
+    setActiveRecord(prev =>
+      prev ? logRevertBaseline(mergeTelemetrySnapshot(prev, telemetryRef.current), now) : prev
+    );
     setExpSelectedItem(null);
     setExpFeedback('');
   };
 
   const handleExpSubmitOption = (item: WorkItem, chosenOption: string) => {
     if (!session || !activeTrial || !activeRecord) return;
+    const now = performance.now();
+    const t = telemetryRef.current;
+    const finalPause = now - t.lastActivityAtMs;
+    if (finalPause > t.maxPauseMs) {
+      t.maxPauseMs = finalPause;
+    }
+    const enrichedRecord = mergeTelemetrySnapshot(activeRecord, t);
     const outcome = evaluateOptionSubmit(
-      activeRecord,
+      enrichedRecord,
       activeTrial,
       item,
       chosenOption,
-      performance.now()
+      now
     );
 
     if (!outcome.correct) {
       setActiveRecord(outcome.updatedRecord);
       if (outcome.reason === 'archived_item') {
-        setExpFeedback('前年度（2025年度）の終了記録です．一覧から2026年度項目を選択してください．');
+        setExpFeedback('受付終了の記録です．一覧から現行項目を選択してください．');
       } else if (outcome.reason === 'wrong_item') {
-        setExpFeedback(`指定外の項目です．目標：「${activeTrial.mission.targetTitle}」を開いてください．`);
+        setExpFeedback('条件に一致する別の項目です．下の課題バーを確認して選び直してください．');
       } else {
-        setExpFeedback(`設定が一致しません．「${activeTrial.mission.targetOption}」を選択してください．`);
+        setExpFeedback('選択肢が条件と一致しません．詳細の判定や課題バーを確認してください．');
       }
       return;
     }
@@ -336,8 +603,6 @@ export default function App() {
     const completedRecords = [...session.trialRecords, outcome.updatedRecord];
     const nextIndex = session.currentTrialIndex + 1;
     const nextTrial = session.plannedTrials[nextIndex] ?? null;
-
-    setLastCompletionText(activeTrial.mission.shortGoal);
 
     const isEndOfRealBlock =
       !activeTrial.isPractice && (!nextTrial || nextTrial.blockIndex !== activeTrial.blockIndex);
@@ -380,6 +645,117 @@ export default function App() {
     }
   };
 
+  // デバッグ用ショートカット（画面を汚さず高速検証）：
+  // F9（または Alt + Shift + N） : 現在の1問を即スキップして次へ（評価画面なら次UIへ）
+  // F10（または Alt + Shift + B）: 現在のUIブロック残りをまるごとスキップ（評価画面なら次UIへ）
+  useEffect(() => {
+    const handleDebugHotkey = (e: KeyboardEvent) => {
+      const isSkipOne = e.key === 'F9' || (e.altKey && e.shiftKey && e.key.toLowerCase() === 'n');
+      const isSkipBlock = e.key === 'F10' || (e.altKey && e.shiftKey && e.key.toLowerCase() === 'b');
+      if (!isSkipOne && !isSkipBlock) return;
+
+      if (stage === 'experiment' && session && activeTrial && activeRecord) {
+        if (isSkipOne) {
+          e.preventDefault();
+          const now = performance.now();
+          const skippedRecord: TrialRecord = {
+            ...mergeTelemetrySnapshot(activeRecord, telemetryRef.current),
+            completedAtMs: now,
+            totalMs: Math.max(0, Math.round(now - activeRecord.startedAtMs))
+          };
+          const completedRecords = [...session.trialRecords, skippedRecord];
+          const nextIndex = session.currentTrialIndex + 1;
+          const nextTrial = session.plannedTrials[nextIndex] ?? null;
+          const isEndOfRealBlock =
+            !activeTrial.isPractice && (!nextTrial || nextTrial.blockIndex !== activeTrial.blockIndex);
+
+          if (isEndOfRealBlock) {
+            setSession({
+              ...session,
+              trialRecords: completedRecords,
+              currentTrialIndex: nextIndex,
+              pendingEvaluationBlockIndex: activeTrial.blockIndex
+            });
+            setStage('evaluation');
+          } else {
+            setSession({
+              ...session,
+              trialRecords: completedRecords,
+              currentTrialIndex: nextIndex
+            });
+          }
+        } else if (isSkipBlock) {
+          e.preventDefault();
+          const now = performance.now();
+          const blockIdx = activeTrial.blockIndex;
+          const skipped: TrialRecord[] = [];
+          let nextIndex = session.currentTrialIndex;
+          while (
+            nextIndex < session.plannedTrials.length &&
+            session.plannedTrials[nextIndex].blockIndex === blockIdx
+          ) {
+            const tr = session.plannedTrials[nextIndex];
+            const baseRec =
+              nextIndex === session.currentTrialIndex
+                ? mergeTelemetrySnapshot(activeRecord, telemetryRef.current)
+                : createTrialRecord(
+                    tr,
+                    session.config.chromeMode,
+                    now,
+                    session.config.instructionMode ?? 'accuracy-priority'
+                  );
+            skipped.push({
+              ...baseRec,
+              completedAtMs: now,
+              totalMs: Math.max(0, Math.round(now - baseRec.startedAtMs))
+            });
+            nextIndex++;
+          }
+          const completedRecords = [...session.trialRecords, ...skipped];
+          if (activeTrial.isPractice) {
+            setSession({
+              ...session,
+              trialRecords: completedRecords,
+              currentTrialIndex: nextIndex
+            });
+          } else {
+            setSession({
+              ...session,
+              trialRecords: completedRecords,
+              currentTrialIndex: nextIndex,
+              pendingEvaluationBlockIndex: blockIdx
+            });
+            setStage('evaluation');
+          }
+        }
+      } else if (
+        stage === 'evaluation' &&
+        session &&
+        session.pendingEvaluationBlockIndex !== null &&
+        (isSkipOne || isSkipBlock)
+      ) {
+        e.preventDefault();
+        const blockIdx = session.pendingEvaluationBlockIndex;
+        const blockUiId = session.uiOrder[blockIdx];
+        const revertedInBlock = session.trialRecords.some(
+          r => !r.isPractice && r.blockIndex === blockIdx && r.revertedToBaseline
+        );
+        const debugEval = buildEvaluationRecord(
+          blockIdx,
+          blockUiId,
+          blockUiId === 'u00' ? 'static' : session.config.triggerMode,
+          revertedInBlock,
+          { easeRating: 4, findabilityRating: 4, preferenceRating: 4, naturalnessRating: 4 },
+          '[DEBUG_SKIP]'
+        );
+        handleEvaluationSubmit(debugEval);
+      }
+    };
+
+    window.addEventListener('keydown', handleDebugHotkey);
+    return () => window.removeEventListener('keydown', handleDebugHotkey);
+  }, [stage, session, activeTrial, activeRecord]);
+
   if (stage === 'workbench') {
     return (
       <StudioWorkbench
@@ -401,32 +777,34 @@ export default function App() {
 
     return (
       <div className="relative min-h-screen">
-        <AdaptiveStageRouter
-          key={`gallery-${galleryUi}-${galleryChrome}`}
-          uiId={galleryUi}
-          chromeMode={galleryChrome}
-          activeDomain={galleryDomain}
-          items={galleryItems}
-          allItems={galleryAllItems}
-          mission={galleryMission}
-          isHit={galleryHit}
-          selectedItem={gallerySelectedItem}
-          errorFeedback={galleryFeedback}
-          onSelectDomain={d => {
-            setGalleryDomain(d);
-            setGallerySelectedItem(null);
-            setGalleryFeedback('');
-          }}
-          onOpenItem={item => {
-            setGallerySelectedItem(item);
-            setGalleryFeedback('');
-          }}
-          onBackToList={() => {
-            setGallerySelectedItem(null);
-            setGalleryFeedback('');
-          }}
-          onSubmitOption={handleGallerySubmit}
-        />
+        <div ref={galleryStageRef}>
+          <AdaptiveStageRouter
+            key={`gallery-${galleryUi}-${galleryChrome}`}
+            uiId={galleryUi}
+            chromeMode={galleryChrome}
+            activeDomain={galleryDomain}
+            items={galleryItems}
+            allItems={galleryAllItems}
+            mission={galleryMission}
+            isHit={galleryHit}
+            selectedItem={gallerySelectedItem}
+            errorFeedback={galleryFeedback}
+            onSelectDomain={d => {
+              setGalleryDomain(d);
+              setGallerySelectedItem(null);
+              setGalleryFeedback('');
+            }}
+            onOpenItem={item => {
+              setGallerySelectedItem(item);
+              setGalleryFeedback('');
+            }}
+            onBackToList={() => {
+              setGallerySelectedItem(null);
+              setGalleryFeedback('');
+            }}
+            onSubmitOption={handleGallerySubmit}
+          />
+        </div>
 
         <div className="fixed left-5 bottom-5 z-50 w-[440px] max-w-[calc(100vw-2.5rem)]">
           {galleryPickerOpen && (
@@ -502,19 +880,11 @@ export default function App() {
               </button>
             </div>
 
-            <div className="text-sm text-zinc-800">
-              <strong className="text-zinc-950">試し課題：</strong>
-              {galleryMission.shortGoal}（領域：
-              {galleryMission.domain === 'submissions'
-                ? '提出物'
-                : galleryMission.domain === 'courses'
-                  ? '受講科目'
-                  : galleryMission.domain === 'evaluations'
-                    ? '成績'
-                    : galleryMission.domain === 'announcements'
-                      ? '教務連絡'
-                      : '通知'}
-              ）
+            <div className="text-sm text-zinc-800 flex items-center gap-2 flex-wrap">
+              <span className="rounded bg-zinc-900 px-2 py-0.5 text-xs font-bold text-white">
+                {galleryMission.taskTypeLabel}
+              </span>
+              <span className="font-semibold text-zinc-950">{galleryMission.fullInstruction}</span>
             </div>
 
             {galleryNotice && (
@@ -537,18 +907,6 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  setGalleryChrome(prev =>
-                    prev === 'distinct-identities' ? 'controlled-neutral' : 'distinct-identities'
-                  )
-                }
-                className="ui-control inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-3 py-1 font-semibold text-zinc-800 hover:bg-zinc-100 whitespace-nowrap cursor-pointer"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{galleryChrome === 'distinct-identities' ? '他サイト模倣外観' : '同一LMS統一外観'}</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => {
                   setGallerySlot(prev => prev + 1);
                   setGallerySelectedItem(null);
@@ -559,9 +917,48 @@ export default function App() {
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>課題入替</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setGalleryDomOpen(prev => !prev)}
+                className={`ui-control inline-flex items-center gap-1 rounded-md border px-3 py-1 font-semibold whitespace-nowrap cursor-pointer ${
+                  galleryDomOpen
+                    ? 'border-zinc-900 bg-zinc-900 text-white'
+                    : 'border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100'
+                }`}
+              >
+                <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>DOM差分計測</span>
+              </button>
             </div>
           </aside>
         </div>
+
+        {galleryDomOpen && (
+          <DomDiffInspector
+            currentUiId={galleryUi}
+            baselineSnapshot={galleryDomBaseline}
+            currentSnapshot={galleryDomCurrent}
+            diff={galleryDomDiff}
+            itemTitleMap={galleryItemTitleMap}
+            onCaptureBaselineHere={() => {
+              const root = galleryStageRef.current;
+              if (!root) return;
+              const snap = captureDomSnapshot(
+                root,
+                galleryUi,
+                galleryDomain,
+                galleryItems.map(i => i.id)
+              );
+              setGalleryDomBaseline(snap);
+              setGalleryDomCurrent(snap);
+            }}
+            onJumpToU00Baseline={() => {
+              setGalleryDomBaseline(null);
+              switchGalleryUi('u00');
+            }}
+            onClose={() => setGalleryDomOpen(false)}
+          />
+        )}
       </div>
     );
   }
@@ -575,37 +972,43 @@ export default function App() {
       ? session.config.practiceCount
       : session.config.trialsPerBlock;
     const progressLabel = `${activeTrial.withinBlockIndex + 1} / ${totalInBlock}`;
+    const instructionMode = session.config.instructionMode ?? 'accuracy-priority';
 
     return (
       <div className="relative min-h-screen">
-        <AdaptiveStageRouter
-          key={`exp-${activeTrial.globalIndex}-${displayedUiId}`}
-          uiId={displayedUiId}
-          chromeMode={session.config.chromeMode}
-          activeDomain={expDomain}
-          items={expItems}
-          allItems={expAllItems}
-          mission={activeTrial.mission}
-          isHit={activeTrial.isHit}
-          selectedItem={expSelectedItem}
-          errorFeedback={expFeedback}
-          onSelectDomain={handleExpNav}
-          onOpenItem={handleExpOpenItem}
-          onBackToList={() => {
-            setExpSelectedItem(null);
-            setExpFeedback('');
-          }}
-          onSubmitOption={handleExpSubmitOption}
-        />
+        <div ref={expStageRef}>
+          <AdaptiveStageRouter
+            key={`exp-${activeTrial.globalIndex}-${displayedUiId}`}
+            uiId={displayedUiId}
+            chromeMode={session.config.chromeMode}
+            activeDomain={expDomain}
+            items={expItems}
+            allItems={expAllItems}
+            mission={activeTrial.mission}
+            isHit={activeTrial.isHit}
+            selectedItem={expSelectedItem}
+            errorFeedback={expFeedback}
+            onSelectDomain={handleExpNav}
+            onOpenItem={handleExpOpenItem}
+            onBackToList={() => {
+              setExpSelectedItem(null);
+              setExpFeedback('');
+              setActiveRecord(prev => (prev ? logBackToList(prev) : prev));
+            }}
+            onSubmitOption={handleExpSubmitOption}
+          />
+        </div>
 
         <CornerMissionWidget
           trial={activeTrial}
           record={activeRecord}
-          instructionMode={session.config.instructionMode ?? 'accuracy-priority'}
+          instructionMode={instructionMode}
           blockProgressLabel={progressLabel}
-          lastCompletionText={lastCompletionText}
           onToggleCollapseCount={() =>
             setActiveRecord(prev => (prev ? logMissionToggle(prev) : prev))
+          }
+          onInstructionRecheck={() =>
+            setActiveRecord(prev => (prev ? logInstructionRecheck(prev) : prev))
           }
           onRevertToBaseline={handleExpRevert}
           onAbortExperiment={() => setStage('workbench')}

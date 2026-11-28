@@ -49,19 +49,19 @@ export const BifocalLensUi: React.FC<AdaptiveUiViewProps> = ({
 
   return (
     <div
-      className={`animate-stage-enter min-h-screen bg-[#f6f6f5] text-zinc-900 pb-32 ${
+      className={`animate-stage-enter min-h-screen bg-[#f4f6fb] text-zinc-900 pb-20 ${
         isNeutral ? 'font-lms-standard' : 'font-ui-modern'
       }`}
     >
-      <header className="border-b border-zinc-200 bg-white px-6 py-3.5">
+      <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b-2 border-[#1e3a8a] bg-white px-6 py-2.5">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <Layers className="h-5 w-5 text-zinc-900" aria-hidden="true" />
+            <Layers className="h-5 w-5 text-[#1e3a8a]" aria-hidden="true" />
             <div>
-              <span className="text-lg font-bold tracking-tight text-zinc-950">
-                {isNeutral ? 'Academic Desk' : 'BifocalLens'}
+              <span className="text-lg font-bold tracking-tight text-[#1e3a8a]">
+                BifocalLens
               </span>
-              <span className="ml-2.5 text-sm text-zinc-500">双焦点フォーカス＆全件コンテキスト棚</span>
+              <span className="ml-2.5 text-sm text-slate-500">双焦点フォーカス＆全件コンテキスト棚</span>
             </div>
           </div>
 
@@ -72,11 +72,13 @@ export const BifocalLensUi: React.FC<AdaptiveUiViewProps> = ({
                 <button
                   key={area.id}
                   type="button"
+                  data-ui-role="nav-item"
+                  data-ui-key={area.id}
                   onClick={() => onSelectDomain(area.id)}
                   className={`ui-control inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-zinc-900 text-white'
-                      : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'
+                      ? 'bg-[#1e3a8a] text-white'
+                      : 'text-slate-600 hover:bg-blue-50 hover:text-[#1e3a8a]'
                   }`}
                 >
                   {domainIcon(area.id, 'h-4 w-4 shrink-0')}
@@ -88,13 +90,12 @@ export const BifocalLensUi: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-6 space-y-5">
+      <main className="mx-auto max-w-6xl px-6 py-4 space-y-3.5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <h1 className="text-xl font-bold text-zinc-950">{areaDef.heading}</h1>
-            <p className="text-sm text-zinc-600">{areaDef.subtitle}</p>
+            <h1 className="text-lg font-bold text-zinc-950">{areaDef.heading}</h1>
           </div>
-          <span className="font-ui-mono text-sm text-zinc-500 tabular-nums">
+          <span className="font-ui-mono text-xs text-zinc-500 tabular-nums">
             上段レンズ即時編集 ＋ 下段 {items.length}件常時表示
           </span>
         </div>
@@ -102,7 +103,8 @@ export const BifocalLensUi: React.FC<AdaptiveUiViewProps> = ({
         {/* 上段：双焦点フォーカスレンズ（選択中の1件または推論候補を即編集可能な状態で拡大） */}
         <section
           aria-label="双焦点フォーカスレンズ"
-          className="animate-panel-reveal rounded-xl border-2 border-zinc-900 bg-white p-6"
+          data-ui-role="banner-insert"
+          className="animate-panel-reveal rounded-xl border-2 border-[#1e3a8a] bg-white p-4"
         >
           {lensItem.isArchived ? (
             <div className="space-y-4">
@@ -132,7 +134,7 @@ export const BifocalLensUi: React.FC<AdaptiveUiViewProps> = ({
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr] items-start">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="rounded bg-zinc-900 px-2.5 py-0.5 font-semibold text-white whitespace-nowrap">
+                  <span className="rounded bg-[#1e3a8a] px-2.5 py-0.5 font-semibold text-white whitespace-nowrap">
                     {isRecommendedView ? 'レンズ注視候補' : '手動呼出し中'}
                   </span>
                   <span className="rounded bg-zinc-100 px-2.5 py-0.5 font-semibold text-zinc-800 whitespace-nowrap">
@@ -201,7 +203,7 @@ export const BifocalLensUi: React.FC<AdaptiveUiViewProps> = ({
                 <button
                   type="button"
                   onClick={handleLensCommit}
-                  className="ui-control w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 cursor-pointer"
+                  className="ui-control w-full rounded-lg bg-[#1e3a8a] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#172554] cursor-pointer"
                 >
                   この内容で確定する
                 </button>
@@ -213,6 +215,7 @@ export const BifocalLensUi: React.FC<AdaptiveUiViewProps> = ({
         {/* 下段：1px区切りの1行コンテキスト棚（省略・折りたたみ一切なし） */}
         <section
           aria-label="全件コンテキスト棚"
+          data-ui-role="list-container"
           className="overflow-hidden rounded-xl border border-zinc-200 bg-white"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50 px-5 py-2.5 text-sm">
@@ -229,8 +232,11 @@ export const BifocalLensUi: React.FC<AdaptiveUiViewProps> = ({
                 <button
                   key={item.id}
                   type="button"
+                  data-ui-role="work-item"
+                  data-ui-key={item.id}
+                  data-ui-spot={inLens ? 'true' : undefined}
                   onClick={() => onOpenItem(item)}
-                  className={`ui-control flex w-full items-center justify-between gap-4 px-5 py-2.5 text-left cursor-pointer ${
+                  className={`ui-control flex w-full items-center justify-between gap-4 px-4 py-2 text-left cursor-pointer ${
                     inLens
                       ? 'bg-zinc-100'
                       : item.isArchived

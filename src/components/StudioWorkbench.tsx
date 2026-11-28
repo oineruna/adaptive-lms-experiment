@@ -11,7 +11,6 @@ import { generateBalancedUiOrder } from '../core/sessionEngine';
 import { UI_CATALOG, UI_CATALOG_MAP } from '../data/uiCatalog';
 import type {
   BaselineOrderMode,
-  ChromeMode,
   ExperimentConfig,
   ExperimentSession,
   InstructionMode,
@@ -25,10 +24,25 @@ interface StudioWorkbenchProps {
   onUpdateConfig: (updater: (prev: ExperimentConfig) => ExperimentConfig) => void;
   savedSession: ExperimentSession | null;
   onStartExperiment: (config: ExperimentConfig) => void;
-  onOpenGallery: (startUiId: UiVariantId, chromeMode: ChromeMode) => void;
+  onOpenGallery: (startUiId: UiVariantId) => void;
   onResumeSession: () => void;
   onDiscardSaved: () => void;
 }
+
+const MAIN_12_SET: UiVariantId[] = [
+  'u00',
+  'u01',
+  'u02',
+  'u03',
+  'u05',
+  'u19',
+  'u07',
+  'u08',
+  'u09',
+  'u11',
+  'u13',
+  'u25'
+];
 
 const CORE_8_SKELETONS: UiVariantId[] = [
   'u00',
@@ -60,6 +74,42 @@ const INTERVENTION_9_SET: UiVariantId[] = [
   'u17',
   'u24',
   'u25'
+];
+
+const LOW_BIAS_8_SET: UiVariantId[] = [
+  'u00',
+  'u09',
+  'u24',
+  'u11',
+  'u13',
+  'u19',
+  'u25',
+  'u26'
+];
+
+const BIPOLAR_10_SET: UiVariantId[] = [
+  'u00',
+  'u15',
+  'u26',
+  'u27',
+  'u28',
+  'u29',
+  'u06',
+  'u20',
+  'u30',
+  'u09'
+];
+
+const PURE_A_9_SET: UiVariantId[] = [
+  'u00',
+  'u15',
+  'u26',
+  'u27',
+  'u28',
+  'u29',
+  'u06',
+  'u20',
+  'u30'
 ];
 
 const CATEGORIES: UiGroupCategory[] = [
@@ -341,6 +391,109 @@ const UiSilhouettePreview: React.FC<{ uiId: UiVariantId; accentHex: string }> = 
           </div>
         </div>
       );
+    case 'u26':
+      return (
+        <div className="flex h-16 w-full flex-col justify-between rounded-lg border border-sky-200/80 bg-gradient-to-br from-sky-100 via-teal-50 to-slate-100 p-1.5 space-y-1">
+          <div className="h-3 rounded-md border border-white/90 bg-white/65 px-1 flex items-center gap-1">
+            <div className="h-1.5 w-4 rounded-sm bg-sky-900/80" />
+            <div className="h-1.5 w-4 rounded-sm bg-slate-400/50" />
+            <div className="h-1.5 w-4 rounded-sm bg-slate-400/50" />
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-1">
+            <div className="rounded-md border border-white/90 bg-white/60" />
+            <div className="rounded-md border border-white/90 bg-white/60" />
+          </div>
+        </div>
+      );
+    case 'u27':
+      return (
+        <div className="flex h-16 w-full flex-col justify-between border-2 border-[#111111] bg-[#fdf6e3] p-1.5 space-y-1">
+          <div className="flex gap-1">
+            <div className="h-2.5 w-7 border border-[#111111] bg-[#facc15]" />
+            <div className="h-2.5 w-6 border border-[#111111] bg-white" />
+            <div className="h-2.5 w-5 border border-[#111111] bg-[#e11d48] ml-auto" />
+          </div>
+          <div className="grid flex-1 grid-cols-3 gap-1">
+            <div className="border border-[#111111] bg-white shadow-[2px_2px_0_#111111]" />
+            <div className="border border-[#111111] bg-white shadow-[2px_2px_0_#111111]" />
+            <div className="border border-[#111111] bg-white shadow-[2px_2px_0_#111111]" />
+          </div>
+        </div>
+      );
+    case 'u28':
+      return (
+        <div className="flex h-16 w-full flex-col overflow-hidden rounded-lg border border-[#30363d] bg-[#0d1117] p-1.5 space-y-1">
+          <div className="h-2.5 rounded-sm bg-[#161b22] border border-[#30363d] px-1 flex items-center gap-1">
+            <div className="h-1.5 w-5 rounded-sm bg-[#1f6feb]" />
+            <div className="h-1.5 w-4 rounded-sm bg-[#30363d]" />
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-1">
+            <div className="rounded-sm border border-[#30363d] bg-[#161b22] p-1 space-y-1">
+              <div className="h-1.5 w-full bg-[#1f6feb]/50" />
+              <div className="h-1.5 w-3/4 bg-[#30363d]" />
+            </div>
+            <div className="rounded-sm border border-[#30363d] bg-[#161b22] p-1 flex flex-col justify-between">
+              <div className="h-1.5 w-2/3 bg-[#8b949e]/60" />
+              <div className="h-2 w-full rounded-sm bg-[#238636]" />
+            </div>
+          </div>
+        </div>
+      );
+    case 'u29':
+      return (
+        <div className="flex h-16 w-full flex-col justify-between rounded-lg bg-[#e8edf3] p-1.5 space-y-1">
+          <div className="h-3 rounded-md bg-[#e8edf3] shadow-[2px_2px_4px_#c5cdd8,-2px_-2px_4px_#ffffff] px-1 flex items-center gap-1">
+            <div className="h-1.5 w-5 rounded-sm bg-[#1d4ed8]/80" />
+            <div className="h-1.5 w-4 rounded-sm bg-slate-400/50" />
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-1.5">
+            <div className="rounded-md bg-[#e8edf3] shadow-[2px_2px_4px_#c5cdd8,-2px_-2px_4px_#ffffff]" />
+            <div className="rounded-md bg-[#e3e9f0] shadow-[inset_2px_2px_4px_#c5cdd8,inset_-2px_-2px_4px_#ffffff]" />
+          </div>
+        </div>
+      );
+    case 'u30':
+      return (
+        <div className="flex h-16 w-full flex-col overflow-hidden rounded-lg border border-zinc-200 bg-[#f4f7f8]">
+          <div className="h-3 bg-[#0f4c5c]" />
+          <div className="flex flex-1">
+            <div className="flex-1 p-1.5 space-y-1">
+              <div className="h-2 w-full rounded-sm bg-[#e6f2f5] border-l-2 border-[#0f4c5c]" />
+              <div className="h-2 w-full rounded-sm bg-white" />
+              <div className="h-2 w-full rounded-sm bg-white" />
+            </div>
+            <div className="w-12 border-l border-slate-300 bg-white p-1 space-y-1">
+              <div className="h-2 w-full bg-slate-200" />
+              <div className="h-3 w-full rounded-sm bg-[#0f4c5c]" />
+            </div>
+          </div>
+        </div>
+      );
+    case 'u31':
+      return (
+        <div className="flex h-16 w-full flex-col overflow-hidden rounded-lg border border-zinc-200 bg-[#f5f7fb] p-1.5 space-y-1">
+          <div className="grid flex-1 grid-cols-2 gap-1">
+            <div className="flex overflow-hidden rounded border border-slate-200 bg-white">
+              <div className="w-5 bg-[#eff6ff] border-r border-slate-200 flex items-center justify-center">
+                <div className="h-2 w-3 rounded-sm bg-[#1d4ed8]" />
+              </div>
+              <div className="flex-1 p-1 space-y-1">
+                <div className="h-1.5 w-3/4 bg-slate-300" />
+                <div className="h-1 w-1/2 bg-slate-200" />
+              </div>
+            </div>
+            <div className="flex overflow-hidden rounded border border-slate-200 bg-white">
+              <div className="w-5 bg-[#eff6ff] border-r border-slate-200 flex items-center justify-center">
+                <div className="h-2 w-3 rounded-sm bg-[#1d4ed8]" />
+              </div>
+              <div className="flex-1 p-1 space-y-1">
+                <div className="h-1.5 w-3/4 bg-slate-300" />
+                <div className="h-1 w-1/2 bg-slate-200" />
+              </div>
+            </div>
+          </div>
+        </div>
+      );
   }
 };
 
@@ -361,7 +514,6 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
     practiceCount,
     includeMissTrials,
     triggerMode,
-    chromeMode,
     instructionMode = 'accuracy-priority',
     baselineOrderMode = 'balanced-random',
     enabledUiIds
@@ -423,14 +575,14 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
               適応型UI形態検証コンソール
             </h1>
             <p className="text-sm text-zinc-600">
-              {UI_CATALOG.length}種の画面構造と推薦トリガー・教示条件を組み合わせて実験構成を選定します．
+              {UI_CATALOG.length}種の画面構造と推薦トリガー・教示条件を組み合わせて実験構成を選定します（デバッグ用ショートカット：実験中に F9 で1問スキップ，F10 でブロック／評価スキップ）．
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => onOpenGallery(enabledUiIds[0] ?? 'u00', 'distinct-identities')}
+              onClick={() => onOpenGallery(enabledUiIds[0] ?? 'u00')}
               className="ui-control inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
             >
               <Eye className="h-4 w-4 text-zinc-700" aria-hidden="true" />
@@ -523,7 +675,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold text-zinc-700 whitespace-nowrap">試行／UI</span>
                 <div className="inline-flex rounded-lg bg-zinc-100 p-1 tabular-nums">
-                  {[3, 4, 5].map(val => (
+                  {[2, 3, 4].map(val => (
                     <button
                       key={val}
                       type="button"
@@ -599,7 +751,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
 
           <div className="lg:col-span-7 rounded-xl border border-zinc-200 bg-white p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
-              <h2 className="text-sm font-bold text-zinc-900">実験介入条件（Y・Z・外観統制・教示方針）</h2>
+              <h2 className="text-sm font-bold text-zinc-900">実験介入条件（Y・Z・教示方針）</h2>
               <button
                 type="button"
                 role="switch"
@@ -627,12 +779,12 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
+              <div className="sm:col-span-2 space-y-1.5">
                 <span className="block text-sm font-semibold text-zinc-700">Y案：トリガー方式</span>
                 <div className="inline-flex w-full rounded-lg bg-zinc-100 p-1">
                   {[
-                    { id: 'history-triggered' as TriggerMode, label: '試行1基準から動的切替' },
-                    { id: 'static' as TriggerMode, label: '静的固定' }
+                    { id: 'static' as TriggerMode, label: '静的固定（1問目から別UI）' },
+                    { id: 'history-triggered' as TriggerMode, label: '試行1基準→2問目切替' }
                   ].map(opt => (
                     <button
                       key={opt.id}
@@ -642,31 +794,6 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                       }
                       className={`ui-control flex-1 rounded-md px-3 py-1.5 text-sm whitespace-nowrap cursor-pointer ${
                         triggerMode === opt.id
-                          ? 'bg-white text-zinc-950 font-semibold shadow-xs ring-1 ring-zinc-200/90'
-                          : 'text-zinc-600 font-medium hover:text-zinc-950'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <span className="block text-sm font-semibold text-zinc-700">実験中の外観統制</span>
-                <div className="inline-flex w-full rounded-lg bg-zinc-100 p-1">
-                  {[
-                    { id: 'controlled-neutral' as ChromeMode, label: '同一LMS統一（推奨）' },
-                    { id: 'distinct-identities' as ChromeMode, label: '他サイト模倣' }
-                  ].map(opt => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() =>
-                        onUpdateConfig(prev => ({ ...prev, chromeMode: opt.id }))
-                      }
-                      className={`ui-control flex-1 rounded-md px-3 py-1.5 text-sm whitespace-nowrap cursor-pointer ${
-                        chromeMode === opt.id
                           ? 'bg-white text-zinc-950 font-semibold shadow-xs ring-1 ring-zinc-200/90'
                           : 'text-zinc-600 font-medium hover:text-zinc-950'
                       }`}
@@ -717,6 +844,34 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-zinc-600" aria-hidden="true" />
             <span className="text-sm font-bold text-zinc-800">プリセット：</span>
+            <button
+              type="button"
+              onClick={() => applyPreset(PURE_A_9_SET)}
+              className="ui-control rounded-md border border-zinc-900 bg-zinc-900 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
+            >
+              純粋A群9種（新UI込）
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset(BIPOLAR_10_SET)}
+              className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
+            >
+              対極10種（新UI込・U31除く）
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset(LOW_BIAS_8_SET)}
+              className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
+            >
+              低バイアス8種
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset(MAIN_12_SET)}
+              className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
+            >
+              仮セット12系統
+            </button>
             <button
               type="button"
               onClick={() => applyPreset(UI_CATALOG.map(u => u.id))}
@@ -778,9 +933,15 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
           </div>
         )}
 
-        {enabledUiIds.length > 8 && (
+        {enabledUiIds.length > 12 && (
           <div className="rounded-xl border border-amber-300 bg-amber-50/80 px-5 py-3 text-sm font-medium text-amber-950">
-            現在 {enabledUiIds.length} 条件を選択中です（ギャラリー比較には全選択のまま利用できますが，本番被験者実験では疲労バイアス抑制のため 6〜8 条件程度への絞り込みを推奨します）．
+            現在 {enabledUiIds.length} 条件を選択中です（ギャラリー比較には全選択のまま利用できますが，本番被験者実験では疲労バイアス抑制のため 12 条件以内への絞り込みを推奨します）．
+          </div>
+        )}
+
+        {enabledUiIds.length === 12 && (
+          <div className="rounded-xl border border-zinc-200 bg-white px-5 py-3 text-sm font-medium text-zinc-700">
+            現在 12 条件を選択中です（全{UI_CATALOG.length}種からいつでも入替可能・ミックスA均等3型：比較判断×空きコマ照合×開いて分岐）．
           </div>
         )}
 
@@ -828,7 +989,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                   </span>
                   <button
                     type="button"
-                    onClick={() => onOpenGallery(spec.id, 'distinct-identities')}
+                    onClick={() => onOpenGallery(spec.id)}
                     className="ui-control rounded-md px-3 py-1 font-semibold text-zinc-900 hover:bg-zinc-100 whitespace-nowrap cursor-pointer"
                   >
                     このUIを実画面で見る

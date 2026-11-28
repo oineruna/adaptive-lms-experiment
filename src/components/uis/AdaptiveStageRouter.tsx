@@ -4,7 +4,9 @@ import { CoreNavUis } from './CoreNavUis';
 import { DensityPaneUis } from './DensityPaneUis';
 import { ExtendedPlatformUis } from './ExtendedPlatformUis';
 import { FocusAdaptationUis } from './FocusAdaptationUis';
+import { GlassmorphismUi } from './GlassmorphismUi';
 import { GuidedSafeUis } from './GuidedSafeUis';
+import { ModernParadigmUis } from './ModernParadigmUis';
 import { SpotlightAgentUis } from './SpotlightAgentUis';
 import type { AdaptiveUiViewProps } from './types';
 
@@ -12,6 +14,12 @@ export const AdaptiveStageRouter: React.FC<AdaptiveUiViewProps> = props => {
   const { uiId } = props;
   if (uiId === 'u25') {
     return <BifocalLensUi {...props} />;
+  }
+  if (uiId === 'u26') {
+    return <GlassmorphismUi {...props} />;
+  }
+  if (uiId === 'u27' || uiId === 'u28' || uiId === 'u29' || uiId === 'u30' || uiId === 'u31') {
+    return <ModernParadigmUis {...props} />;
   }
   if (uiId === 'u00' || uiId === 'u01' || uiId === 'u02' || uiId === 'u03') {
     return <CoreNavUis {...props} />;

@@ -52,8 +52,8 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
       : 'border-b-4 border-green-900 bg-green-600 hover:bg-green-700';
 
     return (
-      <div className={`animate-stage-enter min-h-screen text-zinc-900 pb-28 ${bgStage}`}>
-        <header className="border-b border-zinc-200 bg-white px-6 py-3.5">
+      <div className={`animate-stage-enter min-h-screen text-zinc-900 pb-20 ${bgStage}`}>
+        <header className="sticky top-0 z-30 border-b-2 border-green-700 bg-white px-6 py-3.5">
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
               <Compass
@@ -61,7 +61,7 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
                 aria-hidden="true"
               />
               <span className="text-base font-bold text-zinc-950">
-                {isNeutral ? 'Academic Desk' : 'FocusStep'}
+                FocusStep
               </span>
             </div>
             <button
@@ -210,19 +210,21 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
   // ------------------------------------------------------------------
   if (uiId === 'u09' || uiId === 'u24') {
     const isDimMode = uiId === 'u24';
-    const activeRailClass = isNeutral
-      ? 'bg-zinc-950 text-white font-semibold border border-zinc-700'
-      : isDimMode
-        ? 'bg-slate-700 text-white font-semibold'
-        : 'bg-[#0369a1] text-white font-semibold';
+    const railBg = isDimMode ? 'bg-[#27201c] text-stone-100' : 'bg-[#0c4a6e] text-sky-50';
+    const stageBg = isDimMode ? 'bg-[#f7f4ef]' : 'bg-[#f0f7fc]';
+    const activeRailClass = isDimMode
+      ? 'bg-[#b45309] text-white font-semibold'
+      : 'bg-[#0284c7] text-white font-semibold';
 
     return (
-      <div className="font-lms-standard animate-stage-enter flex min-h-screen bg-[#f6f6f5] text-zinc-900">
-        <aside className="w-60 shrink-0 bg-slate-900 text-slate-100 flex flex-col justify-between p-5">
+      <div className={`font-lms-standard animate-stage-enter flex min-h-screen ${stageBg} text-zinc-900`}>
+        <aside data-ui-role="nav-container" className={`w-60 shrink-0 ${railBg} flex flex-col justify-between p-5`}>
           <div className="space-y-6">
-            <div className="border-b border-slate-700 pb-4">
-              <div className="text-lg font-bold tracking-tight text-white">Academic Desk</div>
-              <div className="text-sm text-slate-400">2026年度後期 履修管理</div>
+            <div className={`border-b pb-4 ${isDimMode ? 'border-stone-700' : 'border-sky-800'}`}>
+              <div className="text-lg font-bold tracking-tight text-white">
+                {isDimMode ? 'FocusDim Desk' : 'Highlight Desk'}
+              </div>
+              <div className={`text-sm ${isDimMode ? 'text-stone-400' : 'text-sky-200'}`}>2026年度後期 履修管理</div>
             </div>
             <nav aria-label="主要メニュー" className="space-y-1.5">
               {DOMAIN_AREAS.map(area => {
@@ -231,9 +233,15 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
                   <button
                     key={area.id}
                     type="button"
+                    data-ui-role="nav-item"
+                    data-ui-key={area.id}
                     onClick={() => onSelectDomain(area.id)}
                     className={`ui-control flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-base font-medium whitespace-nowrap cursor-pointer ${
-                      active ? activeRailClass : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                      active
+                        ? activeRailClass
+                        : isDimMode
+                          ? 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                          : 'text-sky-100 hover:bg-sky-900/70 hover:text-white'
                     }`}
                   >
                     {domainIcon(area.id, 'h-4 w-4 shrink-0')}
@@ -243,16 +251,16 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
               })}
             </nav>
           </div>
-          <div className="text-sm text-slate-500 border-t border-slate-800 pt-4">
+          <div className={`text-sm border-t pt-4 ${isDimMode ? 'border-stone-800 text-stone-400' : 'border-sky-800 text-sky-200'}`}>
             {isDimMode ? '座標維持・周辺減光' : '座標維持・注視補助'}
           </div>
         </aside>
 
-        <main className="flex-1 px-7 py-6 pb-36">
+        <main className="flex-1 px-7 py-4 pb-20">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200 pb-3">
             <div>
               <div className="text-sm font-medium text-zinc-500">
-                Academic Desk ／ {areaDef.label}
+                {isDimMode ? 'FocusDim Desk' : 'Highlight Desk'} ／ {areaDef.label}
               </div>
               <h1 className="mt-1 text-2xl font-bold text-zinc-950">{areaDef.heading}</h1>
               <p className="mt-0.5 text-sm text-zinc-600">{areaDef.subtitle}</p>
@@ -274,7 +282,7 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
               />
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            <div data-ui-role="list-container" className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
               {items.map(item => {
                 const isSpot = item.id === domainCandidate.id;
 
@@ -285,18 +293,19 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
 
                 if (isDimMode) {
                   cardStyle = isSpot
-                    ? 'border-2 border-zinc-800 bg-white shadow-xs opacity-100'
+                    ? 'border-2 border-[#b45309] bg-white shadow-xs opacity-100'
                     : `${cardStyle} opacity-45 hover:opacity-100`;
                 } else if (isSpot) {
-                  cardStyle = isNeutral
-                    ? 'border-2 border-zinc-900 bg-zinc-50'
-                    : 'border-2 border-[#0369a1] bg-sky-50/75';
+                  cardStyle = 'border-2 border-[#0284c7] bg-sky-50/75';
                 }
 
                 return (
                   <button
                     key={item.id}
                     type="button"
+                    data-ui-role="work-item"
+                    data-ui-key={item.id}
+                    data-ui-spot={isSpot ? 'true' : undefined}
                     onClick={() => onOpenItem(item, isSpot ? { shortcut: true } : undefined)}
                     className={`ui-control flex flex-col justify-between rounded-lg border p-4 text-left cursor-pointer ${cardStyle}`}
                   >
@@ -359,19 +368,19 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
     ? 'border-zinc-300 bg-white'
     : 'border-amber-300 bg-amber-50/70';
   const headerBarClass = isNeutral
-    ? 'border-b border-zinc-200 bg-white text-zinc-900'
+    ? 'border-b border-zinc-300 bg-zinc-100 text-zinc-950'
     : 'border-b border-slate-800 bg-[#131921] text-white';
 
   return (
     <div
-      className={`animate-stage-enter min-h-screen bg-[#f5f6f8] text-zinc-900 pb-28 ${
+      className={`animate-stage-enter min-h-screen bg-[#f5f6f8] text-zinc-900 pb-20 ${
         isNeutral ? 'font-lms-standard' : 'font-ui-modern'
       }`}
     >
-      <header className={headerBarClass}>
+      <header data-ui-role="nav-container" className={`sticky top-0 z-30 ${headerBarClass}`}>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
           <div className="text-lg font-bold whitespace-nowrap">
-            {isNeutral ? 'Academic Desk' : 'Campus Commerce'}
+            {isNeutral ? 'PickDesk' : 'Campus Commerce'}
           </div>
           <div
             className={`flex flex-1 max-w-md items-center gap-2 rounded-lg px-4 py-1.5 text-sm ${
@@ -390,6 +399,8 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
                 <button
                   key={area.id}
                   type="button"
+                  data-ui-role="nav-item"
+                  data-ui-key={area.id}
                   onClick={() => onSelectDomain(area.id)}
                   className={`ui-control rounded-full px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                     active
@@ -407,7 +418,7 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-7 space-y-6">
+      <main className="mx-auto max-w-6xl px-6 py-4 space-y-4">
         {selectedItem ? (
           <SharedDetailPanel
             item={selectedItem}
@@ -421,6 +432,7 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
           <>
             <section
               aria-label="優先案内バナー"
+              data-ui-role="banner-insert"
               className={`animate-panel-reveal rounded-lg border p-5 flex flex-wrap items-center justify-between gap-4 ${bannerSurface}`}
             >
               <div className="space-y-1">
@@ -446,11 +458,13 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
               <span className="font-ui-mono text-sm text-zinc-600 tabular-nums">{items.length}件</span>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div data-ui-role="list-container" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {items.map(item => (
                 <button
                   key={item.id}
                   type="button"
+                  data-ui-role="work-item"
+                  data-ui-key={item.id}
                   onClick={() => onOpenItem(item)}
                   className={`ui-control flex flex-col justify-between rounded-lg border p-5 text-left cursor-pointer ${
                     item.isArchived

@@ -35,27 +35,27 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
   }, [uiId, activeDomain, mission.id]);
 
   // ------------------------------------------------------------------
-  // U12：Notion / Linear Monochrome 非対称Bento（墨色モノトーン完全統一）
+  // U12：Editorial Burgundy 非対称Bento（温かみのある紙面×バーガンディ）
   // ------------------------------------------------------------------
   if (uiId === 'u12') {
     const secondary = items.filter(i => i.id !== candidate.id);
-    const heroClasses = 'bg-white border border-zinc-200 border-t-2 border-t-zinc-900 text-zinc-950';
-    const badgeClasses = 'bg-zinc-900 text-white';
-    const ctaClasses = 'bg-zinc-900 text-white hover:bg-zinc-800';
+    const heroClasses = 'bg-white border border-stone-200 border-t-4 border-t-[#881337] text-stone-950 shadow-xs';
+    const badgeClasses = 'bg-[#881337] text-white';
+    const ctaClasses = 'bg-[#881337] text-white hover:bg-[#9f1239]';
 
     return (
       <div
-        className={`animate-stage-enter min-h-screen bg-[#f6f6f5] text-zinc-900 pb-28 ${
+        className={`animate-stage-enter min-h-screen bg-[#f7f3ed] text-stone-900 pb-20 ${
           isNeutral ? 'font-lms-standard' : 'font-ui-modern'
         }`}
       >
-        <header className="border-b border-zinc-200 bg-white px-6 py-4">
+        <header className="sticky top-0 z-30 border-t-4 border-t-[#881337] border-b border-stone-200 bg-[#fffdf9] px-6 py-4">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
             <div className="flex items-baseline gap-3">
-              <span className="text-xl font-bold tracking-tight text-zinc-950">
-                {isNeutral ? 'Academic Desk' : 'Campus Digest'}
+              <span className="text-xl font-bold tracking-tight text-[#881337]">
+                Campus Digest
               </span>
-              <span className="text-sm text-zinc-500">{areaDef.label} ビュー</span>
+              <span className="text-sm text-stone-500">{areaDef.label} ビュー</span>
             </div>
             <nav aria-label="ダイジェストメニュー" className="flex flex-wrap gap-1.5">
               {DOMAIN_AREAS.map(area => {
@@ -68,7 +68,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
                     className={`ui-control rounded-md px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                       active
                         ? ctaClasses
-                        : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100'
+                        : 'border border-stone-200 bg-white text-stone-700 hover:bg-rose-50 hover:text-[#881337]'
                     }`}
                   >
                     {area.label}
@@ -79,7 +79,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-8">
+        <main className="mx-auto max-w-6xl px-6 py-4">
           {selectedItem ? (
             <SharedDetailPanel
               item={selectedItem}
@@ -173,14 +173,14 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
 
     return (
       <div
-        className={`animate-stage-enter min-h-screen bg-[#f6f8fc] text-zinc-900 pb-28 ${
+        className={`animate-stage-enter min-h-screen bg-[#f6f8fc] text-zinc-900 pb-20 ${
           isNeutral ? 'font-lms-standard' : 'font-ui-modern'
         }`}
       >
-        <header className="border-b border-slate-200 bg-white px-6 py-3.5">
+        <header data-ui-role="nav-container" className={`sticky top-0 z-30 border-b px-6 py-3.5 ${isNeutral ? 'border-zinc-300 bg-zinc-50' : 'border-slate-200 bg-white'}`}>
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
             <span className="text-lg font-bold text-zinc-950">
-              {isNeutral ? 'Academic Desk' : 'ClearInbox'}
+              {isNeutral ? 'PriorityInbox' : 'ClearInbox'}
             </span>
             <nav aria-label="受信トレイフォルダ" className="flex flex-wrap gap-2">
               {DOMAIN_AREAS.map(area => {
@@ -189,6 +189,8 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
                   <button
                     key={area.id}
                     type="button"
+                    data-ui-role="nav-item"
+                    data-ui-key={area.id}
                     onClick={() => onSelectDomain(area.id)}
                     className={`ui-control rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                       active
@@ -204,7 +206,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-6 py-8 space-y-6">
+        <main className="mx-auto max-w-5xl px-6 py-4 space-y-4">
           <div>
             <h1 className="text-2xl font-bold text-zinc-950">{areaDef.heading}</h1>
             <p className="text-sm text-zinc-600">{areaDef.subtitle}</p>
@@ -220,8 +222,13 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
               onSubmitOption={onSubmitOption}
             />
           ) : (
-            <div className="space-y-4">
-              <section className={`rounded-2xl bg-white p-6 ${cardFrame}`}>
+            <div data-ui-role="list-container" className="space-y-4">
+              <section
+                data-ui-role="work-item"
+                data-ui-key={candidate.id}
+                data-ui-spot="true"
+                className={`rounded-2xl bg-white p-6 ${cardFrame}`}
+              >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <span className={`rounded-full px-3 py-0.5 text-sm font-semibold whitespace-nowrap ${activePill}`}>
                     優先項目・{candidate.statusLabel}
@@ -271,6 +278,8 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
                       <button
                         key={item.id}
                         type="button"
+                        data-ui-role="work-item"
+                        data-ui-key={item.id}
                         onClick={() => onOpenItem(item)}
                         className="ui-control flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left hover:bg-slate-50 cursor-pointer"
                       >
@@ -300,39 +309,41 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
   }
 
   // ------------------------------------------------------------------
-  // U15：GOV.UK / 公的アクセシビリティ要約リスト（ClearRead Campus）
+  // U15：GOV.UK / 公的アクセシビリティ要約リスト（ClearRead Campus：アイボリー×濃紺×オーカー）
   // ------------------------------------------------------------------
-  const largeHeaderBorder = 'border-b-4 border-slate-950 bg-white';
-  const largeActiveBtn = 'border-slate-950 bg-slate-950 text-white';
-  const largeCtaBg = 'bg-slate-950 text-white';
+  const largeHeaderBorder = 'border-b-4 border-[#b45309] bg-[#1e293b] text-white';
+  const largeActiveBtn = 'border-[#f59e0b] bg-[#f59e0b] text-slate-950';
+  const largeCtaBg = 'bg-[#1e293b] text-white hover:bg-[#0f172a]';
 
   return (
-    <div className="font-lms-standard animate-stage-enter min-h-screen bg-white text-slate-950 pb-28">
-      <header className={`${largeHeaderBorder} px-6 py-5`}>
-        <div className="mx-auto max-w-4xl space-y-4">
+    <div className="font-lms-standard animate-stage-enter min-h-screen bg-[#fffdf7] text-slate-950 pb-20">
+      <header data-ui-role="nav-container" className={`sticky top-0 z-30 ${largeHeaderBorder} px-6 py-4`}>
+        <div className="mx-auto max-w-4xl space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Type className="h-6 w-6 text-slate-950" aria-hidden="true" />
-              <span className="text-xl font-bold text-slate-950">
-                {isNeutral ? 'Academic Desk（拡大要約）' : 'ClearRead Campus'}
+              <Type className="h-6 w-6 text-amber-400" aria-hidden="true" />
+              <span className="text-xl font-bold text-white">
+                ClearRead Campus
               </span>
             </div>
-            <span className="border border-slate-900 bg-amber-100 px-3 py-1 text-sm font-bold text-slate-950">
+            <span className="border border-amber-400 bg-amber-100 px-3 py-1 text-sm font-bold text-slate-950">
               高可読・誤読防止モード
             </span>
           </div>
-          <nav aria-label="領域選択タブ" className="flex flex-wrap gap-2.5">
+          <nav aria-label="領域選択タブ" className="flex flex-wrap gap-2">
             {DOMAIN_AREAS.map(area => {
               const active = area.id === activeDomain;
               return (
                 <button
                   key={area.id}
                   type="button"
+                  data-ui-role="nav-item"
+                  data-ui-key={area.id}
                   onClick={() => onSelectDomain(area.id)}
-                  className={`ui-control rounded-none border-2 px-5 py-2.5 text-base font-bold whitespace-nowrap cursor-pointer ${
+                  className={`ui-control rounded-none border-2 px-4 py-2 text-base font-bold whitespace-nowrap cursor-pointer ${
                     active
                       ? largeActiveBtn
-                      : 'border-slate-500 bg-white text-slate-950 hover:border-slate-950'
+                      : 'border-slate-500 bg-slate-800 text-white hover:border-amber-300'
                   }`}
                 >
                   {area.label}
@@ -343,7 +354,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-6 py-8 space-y-6">
+      <main className="mx-auto max-w-4xl px-6 py-4 space-y-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-slate-950">{areaDef.heading}</h1>
           <p className="text-base text-slate-700">{areaDef.subtitle}</p>
@@ -360,11 +371,13 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
             onSubmitOption={onSubmitOption}
           />
         ) : (
-          <div className="border-y-2 border-slate-950 divide-y-2 divide-slate-300">
+          <div data-ui-role="list-container" className="border-y-2 border-slate-950 divide-y-2 divide-slate-300">
             {items.map(item => (
               <button
                 key={item.id}
                 type="button"
+                data-ui-role="work-item"
+                data-ui-key={item.id}
                 onClick={() => onOpenItem(item)}
                 className={`ui-control group flex w-full flex-wrap items-center justify-between gap-4 py-5 px-3 text-left cursor-pointer ${
                   item.isArchived ? 'bg-slate-100 hover:bg-slate-200/70' : 'bg-white hover:bg-amber-50/40'

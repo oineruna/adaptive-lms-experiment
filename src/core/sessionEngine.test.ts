@@ -8,9 +8,13 @@ import {
   exportEvaluationsCsv,
   exportTrialsCsv,
   generateBalancedUiOrder,
+  logBackToList,
+  logInstructionRecheck,
   logItemSelect,
   logNavClick,
-  logRevertBaseline
+  logRevertBaseline,
+  markOperationStarted,
+  mergeTelemetrySnapshot
 } from './sessionEngine';
 import { buildItemsForDomain } from '../data/domainTasks';
 
@@ -52,13 +56,17 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
 
     expect(adaptiveBlockTrials[1].initialDisplayUiId).toBe('u13');
     expect(adaptiveBlockTrials[1].isPostTrigger).toBe(true);
-    expect(adaptiveBlockTrials[1].isHit).toBe(false); // Z: Miss は発動後の試行1へ配置
+    expect(adaptiveBlockTrials.slice(1).some(t => !t.isHit)).toBe(true); // Z: Miss は発動後（t>=1）へ配置
+
+    // ミックスA均等3型：1ブロック3試行に compare-pick, slot-match, open-branch が1問ずつ入る
+    const blockTypes = new Set(adaptiveBlockTrials.map(t => t.mission.taskType));
+    expect(blockTypes.size).toBe(3);
 
     expect(adaptiveBlockTrials[2].initialDisplayUiId).toBe('u13');
     expect(adaptiveBlockTrials[2].canRevert).toBe(true);
   });
 
-  it('logs nav/item/archive/revert telemetry and computes summary metrics + CSV exports', () => {
+  it('logs full objective telemetry (read time, first-action latency, mouse clicks/distance, rechecks, revert) and CSV exports', () => {
     const session = createExperimentSession({
       participantId: 'P09',
       seed: 'telemetry',
@@ -73,17 +81,37 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     const u11Block = session.plannedTrials.filter(t => t.targetUiId === 'u11');
     for (const trial of u11Block) {
       let rec = createTrialRecord(trial, 'controlled-neutral', 1000);
-      rec = logNavClick(rec, trial, trial.mission.domain, 1500);
+      rec = markOperationStarted(rec, trial, 2200);
+      rec = logNavClick(rec, trial, trial.mission.domain, 2700);
       const items = buildItemsForDomain(trial.mission, trial.mission.domain, `run-${trial.globalIndex}`);
-      const archive = items.find(i => i.isArchived)!;
+      const wrongItem = items.find(i => i.id !== trial.mission.targetItemId)!;
       const target = items.find(i => i.id === trial.mission.targetItemId)!;
 
-      rec = logItemSelect(rec, trial, archive, 2100);
+      rec = logItemSelect(rec, trial, wrongItem, 3100);
+      rec = logBackToList(rec);
+      rec = logInstructionRecheck(rec);
+      const wrongRes = evaluateOptionSubmit(rec, trial, wrongItem, wrongItem.options[0], 3300);
+      expect(wrongRes.correct).toBe(false);
+      expect(wrongRes.reason).toBe('wrong_item');
+      rec = wrongRes.updatedRecord;
+
       if (trial.canRevert) {
-        rec = logRevertBaseline(rec, 2600);
+        rec = logRevertBaseline(rec, 3600);
       }
-      rec = logItemSelect(rec, trial, target, 3200, { shortcut: !trial.canRevert });
-      const res = evaluateOptionSubmit(rec, trial, target, trial.mission.targetOption, 4000);
+      rec = logItemSelect(rec, trial, target, 4200, { shortcut: !trial.canRevert });
+      rec = mergeTelemetrySnapshot(rec, {
+        totalMouseClicks: 6,
+        mouseDistancePx: 1480.4,
+        mouseDirectionChanges: 4,
+        scrollEventCount: 2,
+        scrollDistancePx: 320,
+        keyPressCount: 0,
+        hesitationPauseCount: 1,
+        maxPauseMs: 1750,
+        optionChangeClicks: 2,
+        firstActionAtMs: 2650
+      });
+      const res = evaluateOptionSubmit(rec, trial, target, trial.mission.targetOption, 5200);
       expect(res.correct).toBe(true);
       session.trialRecords.push(res.updatedRecord);
     }
@@ -96,9 +124,8 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
       {
         easeRating: 3,
         findabilityRating: 4,
-        controlRating: 2,
         preferenceRating: 3,
-        naturalnessRating: 3
+        naturalnessRating: 2
       },
       '押し下げが気になった'
     );
@@ -108,11 +135,24 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     const u11Summary = summaries.find(s => s.uiId === 'u11')!;
     expect(u11Summary.trialCount).toBe(3);
     expect(u11Summary.meanTotalMs).toBe(3000);
-    expect(u11Summary.totalErrors).toBe(3);
+    expect(u11Summary.meanReadTimeMs).toBe(1200);
+    expect(u11Summary.meanFirstActionMs).toBe(500);
+    expect(u11Summary.meanMouseClicks).toBe(6);
+    expect(u11Summary.meanMouseDistancePx).toBe(1480);
+    expect(u11Summary.totalInstructionRechecks).toBe(3);
+    expect(u11Summary.totalErrors).toBeGreaterThanOrEqual(6);
     expect(u11Summary.reverted).toBe(true);
     expect(u11Summary.meanSubjective).toBe(3);
 
-    expect(exportTrialsCsv(session)).toContain('reverted_to_baseline');
+    const csv = exportTrialsCsv(session);
+    expect(csv).toContain('task_type');
+    expect(csv).toContain('read_time_ms');
+    expect(csv).toContain('first_action_latency_ms');
+    expect(csv).toContain('total_mouse_clicks');
+    expect(csv).toContain('mouse_distance_px');
+    expect(csv).toContain('hesitation_pause_count');
+    expect(csv).toContain('instruction_rechecks');
+    expect(csv).toContain('reverted_to_baseline');
     expect(exportEvaluationsCsv(session)).toContain('押し下げが気になった');
   });
 

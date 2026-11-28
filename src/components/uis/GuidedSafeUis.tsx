@@ -47,7 +47,9 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
       if (
         normalizedFacet &&
         !item.title.toLowerCase().includes(normalizedFacet) &&
-        !item.contextLabel.toLowerCase().includes(normalizedFacet)
+        !item.contextLabel.toLowerCase().includes(normalizedFacet) &&
+        !item.dateLabel.toLowerCase().includes(normalizedFacet) &&
+        !item.statusLabel.toLowerCase().includes(normalizedFacet)
       ) {
         return false;
       }
@@ -56,20 +58,20 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
   }, [allItems, facetDomain, hideArchived, normalizedFacet]);
 
   // ------------------------------------------------------------------
-  // U20：段階3ステップ誘導＋変更前後確認ガード（SafeStep・モノトーン統一）
+  // U20：段階3ステップ誘導＋変更前後確認ガード（SafeStep：ディープフォレスト固有色）
   // ------------------------------------------------------------------
   if (uiId === 'u20') {
     const activeStep = selectedItem ? 3 : wizardStep;
-    const brandName = isNeutral ? 'Academic Desk' : 'SafeStep';
+    const brandName = 'SafeStep';
     const rootFont = isNeutral ? 'font-lms-standard' : 'font-ui-modern';
 
     return (
-      <div className={`animate-stage-enter min-h-screen bg-[#f6f6f5] text-zinc-900 pb-28 ${rootFont}`}>
-        <header className="border-b border-zinc-200 bg-white px-6 py-4">
+      <div className={`animate-stage-enter min-h-screen bg-[#f2f7f4] text-zinc-900 pb-20 ${rootFont}`}>
+        <header className="sticky top-0 z-30 border-b-2 border-[#14532d] bg-white px-6 py-4">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <Lock className="h-4 w-4 text-zinc-900" aria-hidden="true" />
-              <span className="text-lg font-bold text-zinc-950">{brandName}</span>
+              <Lock className="h-4 w-4 text-[#14532d]" aria-hidden="true" />
+              <span className="text-lg font-bold text-[#14532d]">{brandName}</span>
             </div>
             <nav aria-label="進捗ステップ" className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
               {[
@@ -95,9 +97,9 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
                     }}
                     className={`ui-control rounded-md px-3.5 py-1 font-semibold whitespace-nowrap cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                       current
-                        ? 'bg-zinc-900 text-white'
+                        ? 'bg-[#14532d] text-white'
                         : done
-                          ? 'border border-zinc-300 bg-zinc-100 text-zinc-900'
+                          ? 'border border-green-300 bg-green-50 text-[#14532d]'
                           : 'border border-zinc-200 bg-white text-zinc-500'
                     }`}
                   >
@@ -109,7 +111,7 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-4xl px-6 py-8">
+        <main className="mx-auto max-w-4xl px-6 py-4">
           {selectedItem ? (
             <SharedDetailPanel
               item={selectedItem}
@@ -140,10 +142,10 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
                       onSelectDomain(area.id);
                       setWizardStep(2);
                     }}
-                    className="ui-control flex items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-5 text-left hover:border-zinc-900 cursor-pointer"
+                    className="ui-control flex items-center justify-between gap-4 rounded-xl border border-green-200/80 bg-white p-5 text-left hover:border-[#14532d] cursor-pointer"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="mt-0.5 rounded-lg bg-zinc-100 p-2.5 text-zinc-900">
+                      <span className="mt-0.5 rounded-lg bg-green-50 p-2.5 text-[#14532d]">
                         {domainIcon(area.id, 'h-5 w-5')}
                       </span>
                       <div>
@@ -225,26 +227,26 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
 
   return (
     <div
-      className={`animate-stage-enter min-h-screen bg-[#f6f6f5] text-zinc-900 pb-28 ${
+      className={`animate-stage-enter min-h-screen bg-[#fdf6f5] text-stone-900 pb-20 ${
         isNeutral ? 'font-lms-standard' : 'font-ui-modern'
       }`}
     >
-      <header className="border-b border-zinc-200 bg-white px-6 py-4">
+      <header className="sticky top-0 z-30 border-b-2 border-[#be123c] bg-white px-6 py-4">
         <div className="mx-auto max-w-6xl space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
-              <Filter className="h-5 w-5 text-zinc-800" aria-hidden="true" />
-              <span className="text-lg font-bold text-zinc-950">
-                {isNeutral ? 'Academic Desk（統合検索ハブ）' : 'FacetHub'}
+              <Filter className="h-5 w-5 text-[#be123c]" aria-hidden="true" />
+              <span className="text-lg font-bold text-[#be123c]">
+                {isNeutral ? 'SearchHub' : 'FacetHub'}
               </span>
-              <span className="text-sm text-zinc-500">
+              <span className="text-sm text-stone-500">
                 階層レス横断ビュー（{allItems.length}件フラット表示）
               </span>
             </div>
             <button
               type="button"
               onClick={() => onOpenItem(allCandidate, { shortcut: true })}
-              className="ui-control inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-zinc-100 px-4 py-1.5 text-sm font-bold text-zinc-900 hover:border-zinc-700 whitespace-nowrap cursor-pointer"
+              className="ui-control inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-4 py-1.5 text-sm font-bold text-[#9f1239] hover:border-[#be123c] whitespace-nowrap cursor-pointer"
             >
               <span>注目候補：{allCandidate.title}</span>
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -253,14 +255,14 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
 
           {!selectedItem && (
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <div className="flex flex-1 min-w-[240px] items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2">
-                <Search className="h-4 w-4 text-zinc-500 shrink-0" aria-hidden="true" />
+              <div className="flex flex-1 min-w-[240px] items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/40 px-3.5 py-2">
+                <Search className="h-4 w-4 text-[#be123c] shrink-0" aria-hidden="true" />
                 <input
                   type="search"
                   value={facetQuery}
                   onChange={e => setFacetQuery(e.target.value)}
                   placeholder="キーワードで全30件を絞り込み..."
-                  className="w-full bg-transparent text-sm text-zinc-900 focus:outline-none"
+                  className="w-full bg-transparent text-sm text-stone-900 focus:outline-none"
                 />
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -268,7 +270,7 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
                   type="button"
                   onClick={() => setFacetDomain('all')}
                   className={`ui-control rounded-md px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
-                    facetDomain === 'all' ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                    facetDomain === 'all' ? 'bg-[#be123c] text-white' : 'bg-stone-100 text-stone-700 hover:bg-rose-50'
                   }`}
                 >
                   すべて ({allItems.length})
@@ -282,7 +284,7 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
                       onSelectDomain(area.id);
                     }}
                     className={`ui-control rounded-md px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
-                      facetDomain === area.id ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                      facetDomain === area.id ? 'bg-[#be123c] text-white' : 'bg-stone-100 text-stone-700 hover:bg-rose-50'
                     }`}
                   >
                     {area.label}
@@ -293,8 +295,8 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
                   onClick={() => setHideArchived(prev => !prev)}
                   className={`ui-control rounded-md border px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                     hideArchived
-                      ? 'border-zinc-900 bg-zinc-900 text-white'
-                      : 'border-zinc-300 bg-white text-zinc-700'
+                      ? 'border-[#be123c] bg-[#be123c] text-white'
+                      : 'border-stone-300 bg-white text-stone-700'
                   }`}
                 >
                   {hideArchived ? '2026年度のみ表示中' : '過年度を隠す'}
@@ -305,7 +307,7 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-7 space-y-4">
+      <main className="mx-auto max-w-6xl px-6 py-4 space-y-3">
         {selectedItem ? (
           <div className="max-w-3xl">
             <SharedDetailPanel
