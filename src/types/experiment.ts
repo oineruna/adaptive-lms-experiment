@@ -47,6 +47,27 @@ export type UiGroupCategory =
   | '探索・単一集中'
   | '強調・順序・介入';
 
+export type UiChangeAxis =
+  | 'baseline'
+  | 'visual-surface'
+  | 'interaction-structure'
+  | 'hybrid'
+  | 'prediction';
+
+export interface BlockDomSummary {
+  uiId: UiVariantId;
+  blockIndex: number;
+  navToListRelation: string;
+  visibleItemCount: number;
+  minItemOpacity: number;
+  maxBackdropBlurPx: number;
+  navShiftDistPx: number | null;
+  meanItemShiftPx: number | null;
+  alignmentChangeRatio: number | null;
+  hiddenItemRatio: number | null;
+  capturedAtIso: string;
+}
+
 export type TriggerMode = 'static' | 'history-triggered';
 
 export type ChromeMode = 'distinct-identities' | 'controlled-neutral';
@@ -71,6 +92,7 @@ export interface UiCatalogSpec {
   rationale: string;
   addedReason: string;
   usesRecommendation: boolean;
+  changeAxis: UiChangeAxis;
   traits: {
     navTopology:
       | 'left-rail'
@@ -260,6 +282,9 @@ export interface ExperimentSession {
   pendingEvaluationBlockIndex: number | null;
   trialRecords: TrialRecord[];
   evaluations: BlockEvaluation[];
+  consentedAtIso?: string | null;
+  postExperimentNote?: string;
+  blockDomSummaries?: Record<string, BlockDomSummary>;
   startedAtIso: string;
   finishedAtIso: string | null;
 }

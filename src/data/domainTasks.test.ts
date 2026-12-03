@@ -105,4 +105,33 @@ describe('UI Catalog & Domain Tasks', () => {
       expect(buildAllItemsSnapshot(mission, `snap-${slot}`)).toHaveLength(30);
     }
   });
+
+  it('balances all 5 domains evenly across 12 blocks (36 trials) with 3 distinct domains per block and uniform 6-char titles', () => {
+    const counts: Record<DomainAreaId, number> = {
+      announcements: 0,
+      courses: 0,
+      submissions: 0,
+      evaluations: 0,
+      alerts: 0
+    };
+    for (let block = 0; block < 12; block++) {
+      const blockDomains = new Set<DomainAreaId>();
+      for (let t = 0; t < 3; t++) {
+        const m = buildMissionForSlot('balance-test', block * 3 + t);
+        counts[m.domain] += 1;
+        blockDomains.add(m.domain);
+      }
+      expect(blockDomains.size).toBe(3);
+    }
+    expect(counts.announcements).toBe(7);
+    expect(counts.courses).toBe(7);
+    expect(counts.submissions).toBe(7);
+    expect(counts.evaluations).toBe(7);
+    expect(counts.alerts).toBe(8);
+
+    const sampleAll = buildAllItemsSnapshot(buildMissionForSlot('len-check', 0), 'len-check');
+    for (const item of sampleAll) {
+      expect(item.title.length).toBe(6);
+    }
+  });
 });

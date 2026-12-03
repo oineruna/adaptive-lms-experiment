@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send } from 'lucide-react';
+import { ClipboardList, Send } from 'lucide-react';
 import { EVALUATION_QUESTIONS, buildEvaluationRecord } from '../core/sessionEngine';
 import { UI_CATALOG_MAP } from '../data/uiCatalog';
 import type { BlockEvaluation, TriggerMode, UiVariantId } from '../types/experiment';
@@ -51,22 +51,25 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f6f5] px-4 py-5">
+    <div className="min-h-screen bg-[#f4f6f9] px-6 py-6 text-slate-900 flex items-center justify-center">
       <form
         onSubmit={handleSubmit}
-        className="mx-auto max-w-4xl rounded-xl border border-zinc-300 bg-white p-6 space-y-4 animate-stage-enter"
+        className="animate-stage-enter w-full max-w-3xl rounded-2xl border border-slate-300 bg-white p-7 shadow-sm space-y-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3">
-          <div>
-            <div className="text-sm font-semibold text-zinc-600 tabular-nums">
-              ブロック評価（{blockIndex + 1} / {totalBlocks}）
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#1d4ed8] tabular-nums">
+              <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                画面アンケート（{blockIndex + 1} / {totalBlocks}）
+              </span>
             </div>
-            <h1 className="text-xl font-bold text-zinc-950">
-              直前の表示方式についての主観評価（{spec.shortLabel}）
+            <h1 className="text-2xl font-bold tracking-tight text-slate-950">
+              直前の画面（{spec.brandTitle}）についてのアンケート
             </h1>
           </div>
           {revertedInBlock && (
-            <span className="rounded-md border border-zinc-300 bg-zinc-100 px-3 py-1 text-sm font-semibold text-zinc-800 whitespace-nowrap">
+            <span className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-900 whitespace-nowrap">
               標準表示へ戻し済み
             </span>
           )}
@@ -74,27 +77,36 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
 
         <div className="space-y-3">
           {EVALUATION_QUESTIONS.map((q, idx) => (
-            <fieldset key={q.key} className="rounded-lg border border-zinc-200 bg-zinc-50/70 px-4 py-3 space-y-2">
+            <fieldset
+              key={q.key}
+              className="rounded-xl border border-slate-200 bg-[#fafbfc] px-4 py-3.5 space-y-2.5"
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-sm font-bold text-zinc-950">
+                <span className="text-sm font-bold text-slate-950">
                   Q{idx + 1}. {q.label}
                 </span>
-                <span className="text-sm text-zinc-600 whitespace-nowrap">
+                <span className="text-sm text-slate-600 whitespace-nowrap">
                   {q.lowAnchor} 〜 {q.highAnchor}
                 </span>
               </div>
-              <div className="grid grid-cols-7 gap-2 tabular-nums">
+              <div
+                role="radiogroup"
+                aria-label={q.label}
+                className="grid grid-cols-7 gap-2 tabular-nums"
+              >
                 {[1, 2, 3, 4, 5, 6, 7].map(val => {
                   const active = scores[q.key] === val;
                   return (
                     <button
                       key={val}
                       type="button"
+                      role="radio"
+                      aria-checked={active}
                       onClick={() => setScores(prev => ({ ...prev, [q.key]: val }))}
-                      className={`ui-control rounded-md border py-1.5 text-base font-bold transition-colors cursor-pointer ${
+                      className={`ui-control rounded-lg border py-1.5 text-base font-bold cursor-pointer ${
                         active
-                          ? 'border-zinc-900 bg-zinc-900 text-white'
-                          : 'border-zinc-300 bg-white text-zinc-900 hover:border-zinc-500'
+                          ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                          : 'border-slate-300 bg-white text-slate-900 hover:border-[#1d4ed8]'
                       }`}
                     >
                       {val}
@@ -108,8 +120,8 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {askTriggerNotice && (
-            <div className="space-y-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2.5">
-              <label className="block text-sm font-bold text-zinc-900">
+            <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <label className="block text-sm font-bold text-slate-900">
                 途中の画面切替（試行1から2）の印象（任意）
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -118,10 +130,10 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                     key={tag}
                     type="button"
                     onClick={() => setTriggerNote(tag)}
-                    className={`ui-control rounded-md border px-3 py-1 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`ui-control rounded-lg border px-3 py-1 text-sm font-medium whitespace-nowrap cursor-pointer ${
                       triggerNote === tag
-                        ? 'border-zinc-900 bg-zinc-900 text-white'
-                        : 'border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100'
+                        ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                        : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
                     }`}
                   >
                     {tag}
@@ -131,8 +143,8 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
             </div>
           )}
 
-          <label className={`block space-y-1 ${askTriggerNotice ? '' : 'md:col-span-2'}`}>
-            <span className="block text-sm font-bold text-zinc-900">
+          <label className={`block space-y-1.5 ${askTriggerNotice ? '' : 'md:col-span-2'}`}>
+            <span className="block text-sm font-bold text-slate-900">
               気になった操作感・理由メモ（任意）
             </span>
             <input
@@ -140,22 +152,26 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
               value={comment}
               onChange={e => setComment(e.target.value)}
               placeholder="例：一覧は見やすいが右に目線を動かすのが気になった，など"
-              className="w-full rounded-md border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#1d4ed8] focus:outline-none"
             />
           </label>
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-t border-zinc-200 pt-3">
-          <span className="text-sm text-zinc-600">
-            {allAnswered ? 'すべて選択済みです' : '4問すべてに1〜7を選択してください'}
+        <div className="flex items-center justify-between gap-4 border-t border-slate-200 pt-4">
+          <span className="text-sm text-slate-600">
+            {allAnswered ? 'すべて選択済みです．' : '4問すべてに 1〜7 を選択してください．'}
           </span>
           <button
             type="submit"
             disabled={!allAnswered}
-            className="ui-control inline-flex items-center gap-2 rounded-md bg-zinc-900 px-6 py-2.5 text-base font-bold text-white transition-colors hover:bg-zinc-800 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
+            className="ui-control inline-flex items-center gap-2 rounded-lg bg-[#1d4ed8] px-6 py-2.5 text-base font-bold text-white hover:bg-[#1e40af] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
-            <span>評価を保存して次へ進む</span>
+            <span>
+              {blockIndex + 1 >= totalBlocks
+                ? '評価を保存して完了画面へ'
+                : '評価を保存して次へ進む'}
+            </span>
           </button>
         </div>
       </form>

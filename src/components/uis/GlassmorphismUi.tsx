@@ -197,7 +197,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={`${selectedItem.title} の設定`}
-          className="fixed inset-0 z-40 flex items-start justify-center bg-slate-900/20 px-4 pt-12 pb-24 backdrop-blur-sm overflow-y-auto"
+          className="animate-backdrop-fade fixed inset-0 z-40 flex items-start justify-center bg-slate-900/20 px-4 pt-12 pb-24 backdrop-blur-sm overflow-y-auto"
           onClick={e => {
             if (e.target === e.currentTarget) {
               onBackToList();

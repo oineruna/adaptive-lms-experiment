@@ -45,7 +45,6 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
   onSubmitOption
 }) => {
   const [streamFilter, setStreamFilter] = useState<'all' | 'pending' | 'done' | 'archive'>('all');
-  const [agendaFilter, setAgendaFilter] = useState<'all' | 'urgent' | 'normal' | 'done'>('all');
 
   const areaDef = DOMAIN_AREAS.find(a => a.id === activeDomain) ?? DOMAIN_AREAS[0];
   const isNeutral = chromeMode === 'controlled-neutral';
@@ -351,27 +350,39 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
   }
 
   // ------------------------------------------------------------------
-  // U02：Trello / Jira Board 風 3列レーン＋カード詳細モーダル（統一ブルー系）
+  // U02：Trello / Jira Board 風 3列レーン＋カード詳細モーダル（中立分類・ネタバレ防止）
   // ------------------------------------------------------------------
   if (uiId === 'u02') {
+    const laneTitlesByDomain: Record<DomainAreaId, [string, string, string]> = {
+      announcements: ['教務・履修系', '施設・IT系', '学生支援系'],
+      courses: ['データ・解析系', '設計・心理系', '演習・ゼミ系'],
+      submissions: ['データ・解析系', '設計・心理系', '演習・ゼミ系'],
+      evaluations: ['データ・解析系', '設計・心理系', '演習・ゼミ系'],
+      alerts: ['教務・成績系', '課題・履修系', '設備・安全系']
+    };
+    const [laneTitle0, laneTitle1, laneTitle2] = laneTitlesByDomain[activeDomain];
+    const getNeutralLaneIdx = (item: WorkItem): number => {
+      const suffix = Number.parseInt(item.id.split('-').pop() ?? '0', 10);
+      return Number.isFinite(suffix) ? suffix % 3 : 0;
+    };
     const lanes: { key: string; title: string; dotColor: string; list: WorkItem[] }[] = [
       {
-        key: 'urgent',
-        title: '優先対応・期限間近',
+        key: 'group-0',
+        title: laneTitle0,
         dotColor: 'bg-[#0c66e4]',
-        list: items.filter(i => !i.isArchived && i.urgency === 'urgent')
+        list: items.filter(i => getNeutralLaneIdx(i) === 0)
       },
       {
-        key: 'normal',
-        title: '進行中・通常項目',
+        key: 'group-1',
+        title: laneTitle1,
+        dotColor: 'bg-[#0284c7]',
+        list: items.filter(i => getNeutralLaneIdx(i) === 1)
+      },
+      {
+        key: 'group-2',
+        title: laneTitle2,
         dotColor: 'bg-[#5e6c84]',
-        list: items.filter(i => !i.isArchived && i.urgency === 'normal')
-      },
-      {
-        key: 'closed',
-        title: '完了・過去記録',
-        dotColor: 'bg-slate-400',
-        list: items.filter(i => i.isArchived || i.urgency === 'done')
+        list: items.filter(i => getNeutralLaneIdx(i) === 2)
       }
     ];
 
@@ -383,7 +394,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
 
     return (
       <div className={`animate-stage-enter min-h-screen text-zinc-900 pb-20 ${boardBg} ${rootFont}`}>
-        <header className={`sticky top-0 z-30 border-b px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 ${headerColor}`}>
+        <header data-ui-role="nav-container" className={`sticky top-0 z-30 border-b px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 ${headerColor}`}>
           <div className="flex items-center gap-2.5">
             <Columns3 className="h-5 w-5" aria-hidden="true" />
             <span className="text-lg font-bold whitespace-nowrap">
@@ -398,6 +409,8 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                 <button
                   key={area.id}
                   type="button"
+                  data-ui-role="nav-item"
+                  data-ui-key={area.id}
                   onClick={() => onSelectDomain(area.id)}
                   className={`ui-control rounded-md px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                     active
@@ -415,7 +428,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
         </header>
 
         <main className="p-6">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <div data-ui-role="list-container" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {lanes.map(lane => (
               <section
                 key={lane.key}
@@ -435,6 +448,8 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                     <button
                       key={item.id}
                       type="button"
+                      data-ui-role="work-item"
+                      data-ui-key={item.id}
                       onClick={() => onOpenItem(item)}
                       className={`ui-control w-full rounded-lg border p-3.5 text-left shadow-[0_1px_1px_rgba(9,30,66,0.22)] cursor-pointer ${
                         selectedItem?.id === item.id
@@ -464,7 +479,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
         {selectedItem && (
           <div
             onClick={onBackToList}
-            className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-950/40 p-4 pt-12 sm:p-8"
+            className="animate-backdrop-fade fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-950/40 p-4 pt-12 sm:p-8"
           >
             <div
               onClick={e => e.stopPropagation()}
@@ -494,14 +509,9 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
   }
 
   // ------------------------------------------------------------------
-  // U03：Google Calendar Schedule View（サンセリフ＋統一ブルー系指標ドット）
+  // U03：Google Calendar Schedule View（サンセリフ＋統一ブルー系指標ドット・バイアスフィルタ排除）
   // ------------------------------------------------------------------
-  const agendaItems = items.filter(i => {
-    if (agendaFilter === 'urgent') return !i.isArchived && i.urgency === 'urgent';
-    if (agendaFilter === 'normal') return !i.isArchived && i.urgency === 'normal';
-    if (agendaFilter === 'done') return i.isArchived || i.urgency === 'done';
-    return true;
-  });
+  const agendaItems = items;
 
   return (
     <div
@@ -509,7 +519,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
         isNeutral ? 'font-lms-standard bg-[#f6f6f5] text-zinc-900' : 'font-ui-modern bg-[#f8f9fa] text-[#3c4043]'
       }`}
     >
-      <header className={`sticky top-0 z-30 border-b px-6 py-3.5 ${isNeutral ? 'border-zinc-300 bg-zinc-50' : 'border-[#dadce0] bg-white'}`}>
+      <header data-ui-role="nav-container" className={`sticky top-0 z-30 border-b px-6 py-3.5 ${isNeutral ? 'border-zinc-300 bg-zinc-50' : 'border-[#dadce0] bg-white'}`}>
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div
@@ -534,6 +544,8 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                 <button
                   key={area.id}
                   type="button"
+                  data-ui-role="nav-item"
+                  data-ui-key={area.id}
                   onClick={() => onSelectDomain(area.id)}
                   className={`ui-control rounded-md px-3.5 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
                     active
@@ -552,34 +564,14 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
       </header>
 
       <main className="mx-auto max-w-5xl px-6 py-4 space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-[#202124]">{areaDef.heading}</h1>
             <p className="text-sm text-[#5f6368]">期限・実施日順のスケジュールリスト</p>
           </div>
-          <div className="inline-flex rounded-lg border border-[#dadce0] bg-white p-1">
-            {[
-              { id: 'all' as const, label: 'すべて' },
-              { id: 'urgent' as const, label: '優先・期限間近' },
-              { id: 'normal' as const, label: '通常予定' },
-              { id: 'done' as const, label: '完了・アーカイブ' }
-            ].map(f => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setAgendaFilter(f.id)}
-                className={`ui-control rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
-                  agendaFilter === f.id
-                    ? isNeutral
-                      ? 'bg-zinc-900 text-white'
-                      : 'bg-[#1a73e8] text-white'
-                    : 'text-[#5f6368] hover:bg-[#f1f3f4]'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+          <span className="font-ui-mono text-sm font-medium text-[#5f6368] tabular-nums whitespace-nowrap">
+            全 {agendaItems.length} 件
+          </span>
         </div>
 
         {selectedItem ? (
@@ -592,7 +584,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
             onSubmitOption={onSubmitOption}
           />
         ) : (
-          <div className="overflow-hidden rounded-xl border border-[#dadce0] bg-white divide-y divide-[#e8eaed]">
+          <div data-ui-role="list-container" className="overflow-hidden rounded-xl border border-[#dadce0] bg-white divide-y divide-[#e8eaed]">
             {agendaItems.map(item => {
               const dotClass = item.isArchived
                 ? 'bg-[#9aa0a6]'
@@ -609,6 +601,8 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
               return (
                 <div
                   key={item.id}
+                  data-ui-role="work-item"
+                  data-ui-key={item.id}
                   className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-5 py-3 hover:bg-[#f8f9fa]"
                 >
                   <div className="w-40 shrink-0 text-sm font-semibold text-[#5f6368] tabular-nums">

@@ -77,7 +77,7 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
               {[
                 { step: 1, label: '1. 領域を選ぶ' },
                 { step: 2, label: '2. 項目を選ぶ' },
-                { step: 3, label: '3. 比較確認・確定' }
+                { step: 3, label: '3. 詳細設定・保存' }
               ].map(s => {
                 const current = activeStep === s.step;
                 const done = activeStep > s.step;
@@ -117,7 +117,7 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
               item={selectedItem}
               uiId={uiId}
               chromeMode={chromeMode}
-              requireSafeConfirm={true}
+              requireSafeConfirm={false}
               errorFeedback={errorFeedback}
               onBack={() => {
                 onBackToList();
@@ -130,14 +130,16 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
               <div>
                 <h1 className="text-2xl font-bold text-zinc-950">Step 1：確認したい領域を選択してください</h1>
                 <p className="text-sm text-zinc-600">
-                  誤操作を防ぐため，領域選択から対象特定，変更前後比較確定まで3段階で進みます．
+                  領域選択・項目選択・詳細設定の3ステップで順番に進めます．
                 </p>
               </div>
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div data-ui-role="nav-container" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 {DOMAIN_AREAS.map(area => (
                   <button
                     key={area.id}
                     type="button"
+                    data-ui-role="nav-item"
+                    data-ui-key={area.id}
                     onClick={() => {
                       onSelectDomain(area.id);
                       setWizardStep(2);
@@ -177,11 +179,13 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
                   Step 1（領域選択）へ戻る
                 </button>
               </div>
-              <div className="space-y-2.5">
+              <div data-ui-role="list-container" className="space-y-2.5">
                 {items.map(item => (
                   <button
                     key={item.id}
                     type="button"
+                    data-ui-role="work-item"
+                    data-ui-key={item.id}
                     onClick={() => onOpenItem(item)}
                     className={`ui-control flex w-full items-center justify-between gap-4 rounded-xl border p-4 text-left cursor-pointer ${
                       item.isArchived

@@ -8,9 +8,11 @@ import {
   Ruler
 } from 'lucide-react';
 import { AnalyticsView } from './components/AnalyticsView';
+import { ConsentGate } from './components/ConsentGate';
 import { CornerMissionWidget } from './components/CornerMissionWidget';
 import { DomDiffInspector } from './components/DomDiffInspector';
 import { EvaluationSheet } from './components/EvaluationSheet';
+import { ParticipantCompleteView } from './components/ParticipantCompleteView';
 import { StudioWorkbench } from './components/StudioWorkbench';
 import { AdaptiveStageRouter } from './components/uis/AdaptiveStageRouter';
 import {
@@ -18,6 +20,15 @@ import {
   computeDomDiff,
   type DomLayoutSnapshot
 } from './core/domMetrics';
+import {
+  generateParticipantCode,
+  parseRuntimeUrlContext,
+  syncParticipantIdToUrl
+} from './core/participantUrl';
+import {
+  uploadSessionResult,
+  type UploadResult
+} from './core/resultUploader';
 import {
   SCHEMA_VERSION,
   buildEvaluationRecord,
@@ -39,6 +50,7 @@ import {
 } from './data/domainTasks';
 import { DOMAIN_AREAS, UI_CATALOG, UI_CATALOG_MAP } from './data/uiCatalog';
 import type {
+  BlockDomSummary,
   BlockEvaluation,
   ChromeMode,
   DomainAreaId,
@@ -50,38 +62,128 @@ import type {
   WorkItem
 } from './types/experiment';
 
-type AppStage = 'workbench' | 'gallery' | 'experiment' | 'evaluation' | 'analytics';
+type AppStage =
+  | 'workbench'
+  | 'consent'
+  | 'gallery'
+  | 'experiment'
+  | 'evaluation'
+  | 'complete'
+  | 'analytics';
 
-const STORAGE_KEY = 'adaptive-ui-studio-session-v11';
-const CONFIG_STORAGE_KEY = 'adaptive-ui-studio-draft-config-v8';
+const STORAGE_KEY = 'adaptive-ui-studio-session-v12';
+const CONFIG_STORAGE_KEY = 'adaptive-ui-studio-draft-config-v9';
 
+// 4×4×4 均等12種（軸C 予測系なし）：左ナビ/分割4種・上部タブ4種・独立/視覚/安全4種
 export const MAIN_12_SET: UiVariantId[] = [
   'u00',
+  'u05',
+  'u16',
+  'u28',
   'u01',
   'u02',
-  'u03',
-  'u05',
+  'u06',
+  'u30',
+  'u15',
   'u19',
-  'u07',
-  'u08',
-  'u09',
-  'u11',
-  'u13',
-  'u25'
+  'u20',
+  'u26'
 ];
 
 const DEFAULT_CONFIG: ExperimentConfig = {
-  participantId: 'P01',
+  participantId: generateParticipantCode(),
   seed: 'study3-dissertation-2026',
   enabledUiIds: MAIN_12_SET,
   trialsPerBlock: 3,
   practiceCount: 0,
-  includeMissTrials: true,
+  includeMissTrials: false,
   triggerMode: 'static',
   chromeMode: 'distinct-identities',
   instructionMode: 'accuracy-priority',
   baselineOrderMode: 'balanced-random'
 };
+
+function normalizeSnapshotBySlot(snap: DomLayoutSnapshot): DomLayoutSnapshot {
+  const idToSlot = new Map<string, string>();
+  const orderedIds =
+    snap.expectedItemIds.length > 0 ? snap.expectedItemIds : Object.keys(snap.workItems);
+  orderedIds.forEach((id, idx) => idToSlot.set(id, `slot-${idx}`));
+  Object.keys(snap.workItems).forEach(id => {
+    if (!idToSlot.has(id)) {
+      idToSlot.set(id, `slot-${idToSlot.size}`);
+    }
+  });
+
+  const normalizedWorkItems: Record<string, DomLayoutSnapshot['workItems'][string]> = {};
+  for (const [origId, box] of Object.entries(snap.workItems)) {
+    const slotKey = idToSlot.get(origId) ?? origId;
+    normalizedWorkItems[slotKey] = { ...box, key: slotKey };
+  }
+
+  const normalizedEdges = snap.itemAlignmentEdges.map(edge => ({
+    ...edge,
+    from: idToSlot.get(edge.from) ?? edge.from,
+    to: idToSlot.get(edge.to) ?? edge.to
+  }));
+
+  return {
+    ...snap,
+    expectedItemIds: orderedIds.map((_, idx) => `slot-${idx}`),
+    workItems: normalizedWorkItems,
+    itemAlignmentEdges: normalizedEdges
+  };
+}
+
+function buildBlockDomSummary(
+  uiId: UiVariantId,
+  blockIndex: number,
+  snap: DomLayoutSnapshot,
+  baselineSnap: DomLayoutSnapshot | null
+): BlockDomSummary {
+  const ownHiddenRatio =
+    snap.expectedItemIds.length > 0
+      ? Number(
+          (
+            Math.max(0, snap.expectedItemIds.length - snap.visibleItemCount) /
+            snap.expectedItemIds.length
+          ).toFixed(3)
+        )
+      : 0;
+
+  if (!baselineSnap) {
+    return {
+      uiId,
+      blockIndex,
+      navToListRelation: snap.navToListRelation,
+      visibleItemCount: snap.visibleItemCount,
+      minItemOpacity: snap.minItemOpacity,
+      maxBackdropBlurPx: snap.maxBackdropBlurPx,
+      navShiftDistPx: uiId === 'u00' ? 0 : null,
+      meanItemShiftPx: uiId === 'u00' ? 0 : null,
+      alignmentChangeRatio: uiId === 'u00' ? 0 : null,
+      hiddenItemRatio: ownHiddenRatio,
+      capturedAtIso: snap.capturedAtIso
+    };
+  }
+
+  const diff = computeDomDiff(
+    normalizeSnapshotBySlot(baselineSnap),
+    normalizeSnapshotBySlot(snap)
+  );
+  return {
+    uiId,
+    blockIndex,
+    navToListRelation: snap.navToListRelation,
+    visibleItemCount: snap.visibleItemCount,
+    minItemOpacity: snap.minItemOpacity,
+    maxBackdropBlurPx: snap.maxBackdropBlurPx,
+    navShiftDistPx: diff.navShiftDistPx,
+    meanItemShiftPx: diff.meanItemShiftPx,
+    alignmentChangeRatio: diff.alignmentChangeRatio,
+    hiddenItemRatio: ownHiddenRatio,
+    capturedAtIso: snap.capturedAtIso
+  };
+}
 
 interface MutableTelemetry extends TrialTelemetrySnapshot {
   trialStartAtMs: number;
@@ -199,12 +301,35 @@ function saveSessionState(session: ExperimentSession | null) {
 }
 
 export default function App() {
-  const [stage, setStage] = useState<AppStage>('workbench');
-  const [draftConfig, setDraftConfig] = useState<ExperimentConfig>(() => loadSavedDraftConfig());
+  const runtimeCtx = useMemo(() => parseRuntimeUrlContext(), []);
+  const initialDirectPid = useMemo(() => {
+    if (!runtimeCtx.isParticipantDirectMode) return null;
+    return runtimeCtx.urlPid || generateParticipantCode();
+  }, [runtimeCtx]);
+
+  const [stage, setStage] = useState<AppStage>(() =>
+    runtimeCtx.isParticipantDirectMode ? 'consent' : 'workbench'
+  );
+  const [draftConfig, setDraftConfig] = useState<ExperimentConfig>(() => {
+    const loaded = loadSavedDraftConfig();
+    if (initialDirectPid) {
+      return { ...DEFAULT_CONFIG, participantId: initialDirectPid };
+    }
+    return loaded;
+  });
   const [savedSession, setSavedSession] = useState<ExperimentSession | null>(() => {
     const loaded = loadSavedSession();
     return loaded && !loaded.finishedAtIso ? loaded : null;
   });
+
+  useEffect(() => {
+    if (initialDirectPid) {
+      syncParticipantIdToUrl(initialDirectPid);
+    }
+  }, [initialDirectPid]);
+
+  const isResearcherView =
+    runtimeCtx.adminMode || runtimeCtx.devMode || !runtimeCtx.isParticipantDirectMode;
 
   // ギャラリーモード状態
   const [galleryUi, setGalleryUi] = useState<UiVariantId>('u00');
@@ -222,13 +347,37 @@ export default function App() {
   const galleryStageRef = useRef<HTMLDivElement | null>(null);
 
   // 本番実験状態
+  const [pendingConfig, setPendingConfig] = useState<ExperimentConfig | null>(() =>
+    initialDirectPid ? { ...DEFAULT_CONFIG, participantId: initialDirectPid } : null
+  );
   const [session, setSession] = useState<ExperimentSession | null>(null);
   const [activeRecord, setActiveRecord] = useState<TrialRecord | null>(null);
   const [expDomain, setExpDomain] = useState<DomainAreaId>('announcements');
   const [expSelectedItem, setExpSelectedItem] = useState<WorkItem | null>(null);
   const [expFeedback, setExpFeedback] = useState<string>('');
+  const [trialTransitionNotice, setTrialTransitionNotice] = useState<string | null>(null);
+  const [uploadResult, setUploadResult] = useState<UploadResult>({
+    state: 'idle',
+    target: 'local',
+    message: ''
+  });
   const telemetryRef = useRef<MutableTelemetry>(createEmptyTelemetry(0));
   const expStageRef = useRef<HTMLDivElement | null>(null);
+  const transitionTimerRef = useRef<number | null>(null);
+  const expDomSnapshotsRef = useRef<
+    Record<string, { blockIndex: number; snap: DomLayoutSnapshot }>
+  >({});
+
+  const flashTrialTransition = (msg: string) => {
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
+    }
+    setTrialTransitionNotice(msg);
+    transitionTimerRef.current = window.setTimeout(() => {
+      setTrialTransitionNotice(null);
+      transitionTimerRef.current = null;
+    }, 1500);
+  };
 
   const activeTrial = session?.plannedTrials[session.currentTrialIndex] ?? null;
 
@@ -483,9 +632,74 @@ export default function App() {
     );
   }, [activeTrial, session?.config.participantId]);
 
+  // 本番実験中のDOM実測スナップショットを被験者の邪魔にならないようバックグラウンドで自動記録
+  useEffect(() => {
+    if (stage !== 'experiment' || !session || !activeTrial || !activeRecord) return;
+    if (expSelectedItem !== null) return;
+    const displayedUiId = activeRecord.revertedToBaseline
+      ? 'u00'
+      : activeTrial.initialDisplayUiId;
+    if (expDomSnapshotsRef.current[displayedUiId]) return;
+
+    const timer = window.setTimeout(() => {
+      const root = expStageRef.current;
+      if (!root) return;
+      const snap = captureDomSnapshot(
+        root,
+        displayedUiId,
+        expDomain,
+        expItems.map(i => i.id)
+      );
+      expDomSnapshotsRef.current[displayedUiId] = {
+        blockIndex: activeTrial.blockIndex,
+        snap
+      };
+      const baseSnap = expDomSnapshotsRef.current.u00?.snap ?? null;
+      const summaries: Record<string, BlockDomSummary> = {};
+      for (const [id, entry] of Object.entries(expDomSnapshotsRef.current)) {
+        summaries[id] = buildBlockDomSummary(
+          id as UiVariantId,
+          entry.blockIndex,
+          entry.snap,
+          baseSnap
+        );
+      }
+      setSession(prev => (prev ? { ...prev, blockDomSummaries: summaries } : prev));
+    }, 180);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    stage,
+    session?.currentTrialIndex,
+    activeTrial,
+    activeRecord?.revertedToBaseline,
+    expDomain,
+    expItems,
+    expSelectedItem
+  ]);
+
   const handleStartExperiment = (config: ExperimentConfig) => {
-    const newSession = createExperimentSession(config);
+    const cleanPid = config.participantId.trim() || generateParticipantCode();
+    syncParticipantIdToUrl(cleanPid);
+    setPendingConfig({ ...config, participantId: cleanPid });
+    setStage('consent');
+  };
+
+  const handleConsentAndStart = (consentedAtIso: string) => {
+    const baseCfg = pendingConfig ?? draftConfig;
+    const resolvedPid = baseCfg.participantId.trim() || generateParticipantCode();
+    syncParticipantIdToUrl(resolvedPid);
+    const cfg = { ...baseCfg, participantId: resolvedPid };
+    const newSession: ExperimentSession = {
+      ...createExperimentSession(cfg),
+      consentedAtIso,
+      startedAtIso: consentedAtIso,
+      blockDomSummaries: {}
+    };
+    expDomSnapshotsRef.current = {};
+    setTrialTransitionNotice(null);
     setSession(newSession);
+    setPendingConfig(null);
     setStage('experiment');
   };
 
@@ -623,6 +837,25 @@ export default function App() {
       trialRecords: completedRecords,
       currentTrialIndex: nextIndex
     });
+    if (nextTrial) {
+      const totalInBlock = nextTrial.isPractice
+        ? session.config.practiceCount
+        : session.config.trialsPerBlock;
+      flashTrialTransition(
+        `保存しました → 次の課題（${nextTrial.withinBlockIndex + 1} / ${totalInBlock}）へ切り替わりました`
+      );
+    }
+  };
+
+  const triggerAutoUpload = (targetSession: ExperimentSession) => {
+    setUploadResult({
+      state: 'uploading',
+      target: 'local',
+      message: '回答データをサーバへ自動送信しています...'
+    });
+    uploadSessionResult(targetSession).then(res => {
+      setUploadResult(res);
+    });
   };
 
   const handleEvaluationSubmit = (evaluation: BlockEvaluation) => {
@@ -639,19 +872,33 @@ export default function App() {
 
     setSession(updatedSession);
     if (allFinished) {
-      setStage('analytics');
+      setStage('complete');
+      triggerAutoUpload(updatedSession);
     } else {
       setStage('experiment');
     }
   };
 
-  // デバッグ用ショートカット（画面を汚さず高速検証）：
-  // F9（または Alt + Shift + N） : 現在の1問を即スキップして次へ（評価画面なら次UIへ）
-  // F10（または Alt + Shift + B）: 現在のUIブロック残りをまるごとスキップ（評価画面なら次UIへ）
+  // 開発者用スキップ（入力欄フォーカス中のみ除外して常時利用可）：
+  // C（または F9）       : 現在の1問を即スキップ（評価画面なら次UIへ）
+  // Shift + C（または F10）: 現在のUIブロック残りをまるごとスキップ（評価画面なら次UIへ）
   useEffect(() => {
     const handleDebugHotkey = (e: KeyboardEvent) => {
-      const isSkipOne = e.key === 'F9' || (e.altKey && e.shiftKey && e.key.toLowerCase() === 'n');
-      const isSkipBlock = e.key === 'F10' || (e.altKey && e.shiftKey && e.key.toLowerCase() === 'b');
+      const targetEl = e.target as HTMLElement | null;
+      if (
+        targetEl &&
+        (targetEl.tagName === 'INPUT' ||
+          targetEl.tagName === 'TEXTAREA' ||
+          targetEl.tagName === 'SELECT' ||
+          targetEl.isContentEditable)
+      ) {
+        return;
+      }
+      const noCtrlMetaAlt = !e.ctrlKey && !e.metaKey && !e.altKey;
+      const isSkipOne =
+        e.key === 'F9' || (noCtrlMetaAlt && !e.shiftKey && e.key.toLowerCase() === 'c');
+      const isSkipBlock =
+        e.key === 'F10' || (noCtrlMetaAlt && e.shiftKey && e.key.toLowerCase() === 'c');
       if (!isSkipOne && !isSkipBlock) return;
 
       if (stage === 'experiment' && session && activeTrial && activeRecord) {
@@ -754,7 +1001,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleDebugHotkey);
     return () => window.removeEventListener('keydown', handleDebugHotkey);
-  }, [stage, session, activeTrial, activeRecord]);
+  }, [runtimeCtx.devMode, stage, session, activeTrial, activeRecord]);
 
   if (stage === 'workbench') {
     return (
@@ -766,6 +1013,28 @@ export default function App() {
         onOpenGallery={handleOpenGallery}
         onResumeSession={handleResumeSession}
         onDiscardSaved={handleDiscardSaved}
+      />
+    );
+  }
+
+  if (stage === 'consent') {
+    const cfg = pendingConfig ?? draftConfig;
+    const totalTrials = cfg.practiceCount + cfg.enabledUiIds.length * cfg.trialsPerBlock;
+    const estMinutes = Math.max(
+      2,
+      Math.round(totalTrials * 0.45 + cfg.enabledUiIds.length * 0.7)
+    );
+    return (
+      <ConsentGate
+        config={cfg}
+        totalTrials={totalTrials}
+        estMinutes={estMinutes}
+        showAdminBack={isResearcherView}
+        onConsentAndStart={handleConsentAndStart}
+        onBackToWorkbench={() => {
+          setPendingConfig(null);
+          setStage('workbench');
+        }}
       />
     );
   }
@@ -975,8 +1244,31 @@ export default function App() {
     const instructionMode = session.config.instructionMode ?? 'accuracy-priority';
 
     return (
-      <div className="relative min-h-screen">
-        <div ref={expStageRef}>
+      <div className="relative flex h-screen flex-col overflow-hidden bg-[#e8edf5] pt-[98px]">
+        <CornerMissionWidget
+          trial={activeTrial}
+          record={activeRecord}
+          instructionMode={instructionMode}
+          blockProgressLabel={progressLabel}
+          devMode={runtimeCtx.devMode}
+          canAbort={isResearcherView}
+          transitionNotice={trialTransitionNotice}
+          onToggleCollapseCount={() =>
+            setActiveRecord(prev => (prev ? logMissionToggle(prev) : prev))
+          }
+          onInstructionRecheck={() =>
+            setActiveRecord(prev => (prev ? logInstructionRecheck(prev) : prev))
+          }
+          onRevertToBaseline={handleExpRevert}
+          onAbortExperiment={() => setStage('workbench')}
+        />
+
+        {/* 最前面フローティング課題ウィンドウの下にステージを配置（モーダル・ドロワーも背面 z-40 に収まる） */}
+        <div
+          ref={expStageRef}
+          className="exp-stage-host relative z-10 flex-1 overflow-y-auto border-t border-slate-300/80"
+          style={{ transform: 'translateZ(0)' }}
+        >
           <AdaptiveStageRouter
             key={`exp-${activeTrial.globalIndex}-${displayedUiId}`}
             uiId={displayedUiId}
@@ -998,21 +1290,6 @@ export default function App() {
             onSubmitOption={handleExpSubmitOption}
           />
         </div>
-
-        <CornerMissionWidget
-          trial={activeTrial}
-          record={activeRecord}
-          instructionMode={instructionMode}
-          blockProgressLabel={progressLabel}
-          onToggleCollapseCount={() =>
-            setActiveRecord(prev => (prev ? logMissionToggle(prev) : prev))
-          }
-          onInstructionRecheck={() =>
-            setActiveRecord(prev => (prev ? logInstructionRecheck(prev) : prev))
-          }
-          onRevertToBaseline={handleExpRevert}
-          onAbortExperiment={() => setStage('workbench')}
-        />
       </div>
     );
   }
@@ -1026,6 +1303,7 @@ export default function App() {
 
     return (
       <EvaluationSheet
+        key={`eval-${blockIdx}`}
         blockIndex={blockIdx}
         totalBlocks={session.uiOrder.length}
         uiId={blockUiId}
@@ -1036,10 +1314,28 @@ export default function App() {
     );
   }
 
+  if (stage === 'complete' && session) {
+    return (
+      <ParticipantCompleteView
+        session={session}
+        uploadResult={uploadResult}
+        showResearcherLink={isResearcherView}
+        onSavePostNote={note => {
+          const updated: ExperimentSession = { ...session, postExperimentNote: note };
+          setSession(updated);
+          triggerAutoUpload(updated);
+        }}
+        onRetryUpload={() => triggerAutoUpload(session)}
+        onOpenResearcherAnalytics={() => setStage('analytics')}
+      />
+    );
+  }
+
   if (stage === 'analytics' && session) {
     return (
       <AnalyticsView
         session={session}
+        uploadResult={uploadResult}
         onReturnWorkbench={() => {
           setSession(null);
           setStage('workbench');

@@ -7,6 +7,8 @@
 
 :root {
   color-scheme: light;
+  /* 全UIの切替モーション時間（修論の 800ms に合わせる場合はここを 800ms へ変更可能） */
+  --ui-motion-ms: 360ms;
 }
 
 body {
@@ -38,22 +40,22 @@ body {
   font-family: var(--font-mono);
 }
 
-/* 文脈に沿った自然な画面・パネル出現アニメーション */
+/* 文脈に沿った明確な画面・パネル出現アニメーション */
 @keyframes uiStageEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(14px) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes drawerSlideIn {
   from {
     opacity: 0;
-    transform: translateX(28px);
+    transform: translateX(48px);
   }
   to {
     opacity: 1;
@@ -64,24 +66,61 @@ body {
 @keyframes panelReveal {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(12px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes missionWindowSwitch {
+  0% {
+    transform: scale(0.98);
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+  }
+  45% {
+    transform: scale(1.015);
+    box-shadow: 0 0 0 8px rgba(59, 130, 246, 0.28);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.36);
   }
 }
 
 .animate-stage-enter {
-  animation: uiStageEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: uiStageEnter var(--ui-motion-ms) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-drawer-in {
-  animation: drawerSlideIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: drawerSlideIn var(--ui-motion-ms) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-panel-reveal {
-  animation: panelReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: panelReveal var(--ui-motion-ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-backdrop-fade {
+  animation: backdropFadeIn var(--ui-motion-ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-mission-switch {
+  animation: missionWindowSwitch 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 上部固定お題バー下のステージ内で各UIの min-h-screen が余分なスクロールを生まないようにする */
+.exp-stage-host .min-h-screen {
+  min-height: 100%;
 }
 
 /* クリック時に文字やレイアウトが上下に跳ねないよう色・枠・影のみ穏やかに遷移 */

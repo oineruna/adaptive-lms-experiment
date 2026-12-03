@@ -15,7 +15,7 @@ interface SeedTemplate {
 const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
   announcements: [
     {
-      title: '定期試験ガイダンス',
+      title: '定期試験案内',
       contextLabel: '教務課',
       dateLabel: '月曜 13:00',
       urgency: 'urgent',
@@ -26,7 +26,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未回答'
     },
     {
-      title: '演習室サーバ説明会',
+      title: 'サーバ説明会',
       contextLabel: '情報基盤',
       dateLabel: '火曜 10:30',
       urgency: 'normal',
@@ -37,7 +37,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未回答'
     },
     {
-      title: '研究室配属の個別面談',
+      title: '研究室面談枠',
       contextLabel: '学科事務',
       dateLabel: '水曜 15:00',
       urgency: 'urgent',
@@ -48,7 +48,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未回答'
     },
     {
-      title: '図書館データベース講習',
+      title: '図書館講習会',
       contextLabel: '附属図書館',
       dateLabel: '木曜 11:00',
       urgency: 'done',
@@ -59,7 +59,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未回答'
     },
     {
-      title: 'セキュリティ講習会',
+      title: '安全利用講習',
       contextLabel: '推進室',
       dateLabel: '金曜 14:00',
       urgency: 'urgent',
@@ -70,7 +70,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未回答'
     },
     {
-      title: '奨学金・継続相談会',
+      title: '奨学金相談会',
       contextLabel: '学生支援',
       dateLabel: '金曜 16:30',
       urgency: 'normal',
@@ -83,7 +83,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
   ],
   courses: [
     {
-      title: '統計データ解析',
+      title: '統計データ論',
       contextLabel: '佐藤 准教授',
       dateLabel: '月曜 2限',
       urgency: 'urgent',
@@ -94,7 +94,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未登録'
     },
     {
-      title: 'UI設計論',
+      title: 'UI設計特論',
       contextLabel: '田中 教授',
       dateLabel: '火曜 2限',
       urgency: 'normal',
@@ -105,7 +105,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未登録'
     },
     {
-      title: '認知心理学',
+      title: '認知心理学論',
       contextLabel: '山本 教授',
       dateLabel: '水曜 3限',
       urgency: 'urgent',
@@ -151,8 +151,8 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
   ],
   submissions: [
     {
-      title: '回帰分析レポート',
-      contextLabel: '統計データ解析',
+      title: '回帰分析課題',
+      contextLabel: '統計データ論',
       dateLabel: '明日 18:00',
       urgency: 'urgent',
       statusLabel: '未提出',
@@ -162,8 +162,8 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未提出'
     },
     {
-      title: 'UI評価シート',
-      contextLabel: 'UI設計論',
+      title: 'UI評価課題',
+      contextLabel: 'UI設計特論',
       dateLabel: '2日後',
       urgency: 'urgent',
       statusLabel: '未提出',
@@ -173,8 +173,8 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未提出'
     },
     {
-      title: '探索実験レポート',
-      contextLabel: '認知心理学',
+      title: '探索実験報告',
+      contextLabel: '認知心理学論',
       dateLabel: '3日後',
       urgency: 'normal',
       statusLabel: '下書き',
@@ -195,7 +195,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未提出'
     },
     {
-      title: '倫理チェック表',
+      title: '倫理確認提出',
       contextLabel: '研究倫理特論',
       dateLabel: '7日後',
       urgency: 'done',
@@ -206,7 +206,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未提出'
     },
     {
-      title: 'ゼミ発表スライド',
+      title: 'ゼミ発表資料',
       contextLabel: '情報工学ゼミ',
       dateLabel: '10日後',
       urgency: 'normal',
@@ -219,8 +219,8 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
   ],
   evaluations: [
     {
-      title: '分散分析テスト',
-      contextLabel: '統計データ解析',
+      title: '分散分析試験',
+      contextLabel: '統計データ論',
       dateLabel: '78点',
       urgency: 'normal',
       statusLabel: '採点済',
@@ -230,8 +230,8 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未確認'
     },
     {
-      title: 'ワイヤー課題',
-      contextLabel: 'UI設計論',
+      title: '画面設計課題',
+      contextLabel: 'UI設計特論',
       dateLabel: '91点',
       urgency: 'done',
       statusLabel: '採点済',
@@ -241,8 +241,8 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未確認'
     },
     {
-      title: '心理測定レポート',
-      contextLabel: '認知心理学',
+      title: '心理測定報告',
+      contextLabel: '認知心理学論',
       dateLabel: '84点',
       urgency: 'normal',
       statusLabel: '採点済',
@@ -252,7 +252,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未確認'
     },
     {
-      title: '前処理演習',
+      title: '前処理の演習',
       contextLabel: '機械学習演習',
       dateLabel: '88点',
       urgency: 'normal',
@@ -263,7 +263,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未確認'
     },
     {
-      title: '文献レビュー',
+      title: '文献調査課題',
       contextLabel: '研究倫理特論',
       dateLabel: '64点',
       urgency: 'urgent',
@@ -274,7 +274,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: '未確認'
     },
     {
-      title: '開発振り返り',
+      title: '開発の振返り',
       contextLabel: 'ソフト演習',
       dateLabel: '95点',
       urgency: 'done',
@@ -287,7 +287,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
   ],
   alerts: [
     {
-      title: '休講・教室変更通知',
+      title: '休講変更通知',
       contextLabel: '教務システム',
       dateLabel: '緊急連絡',
       urgency: 'urgent',
@@ -298,7 +298,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: 'オフ'
     },
     {
-      title: '成績公開アラート',
+      title: '成績公開通知',
       contextLabel: '学務システム',
       dateLabel: '重要連絡',
       urgency: 'urgent',
@@ -309,7 +309,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: 'オフ'
     },
     {
-      title: 'ログイン検知アラート',
+      title: '認証検知通知',
       contextLabel: 'セキュリティ室',
       dateLabel: '安全通知',
       urgency: 'urgent',
@@ -320,7 +320,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: 'オフ'
     },
     {
-      title: '課題差し戻し通知',
+      title: '課題差戻通知',
       contextLabel: '採点モジュール',
       dateLabel: '課題関連',
       urgency: 'normal',
@@ -331,7 +331,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: 'オフ'
     },
     {
-      title: '単位不足チェック',
+      title: '単位不足通知',
       contextLabel: '履修判定',
       dateLabel: '履修関連',
       urgency: 'normal',
@@ -342,7 +342,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       currentOption: 'オフ'
     },
     {
-      title: 'GPUサーバ利用通知',
+      title: '設備利用通知',
       contextLabel: '施設管理',
       dateLabel: '予約関連',
       urgency: 'done',
@@ -361,6 +361,27 @@ const COMPARE_DEADLINES_URGENT = ['明日 18:00', '2日後', '3日後', '5日後
 const COMPARE_DEADLINES_LATEST = ['14日後', '明日 18:00', '2日後', '3日後', '5日後', '7日後'];
 const COURSE_SLOTS = ['月曜 2限', '火曜 2限', '水曜 3限', '木曜 1限', '金曜 2限', '金曜 4限'];
 const ANNOUNCE_SLOTS = ['月曜 13:00', '火曜 10:30', '水曜 15:00', '木曜 11:00', '金曜 14:00', '金曜 16:30'];
+const ALERT_SLOTS = ['緊急連絡', '重要連絡', '安全通知', '課題関連', '履修関連', '予約関連'];
+
+// 12ブロック（36問）で5領域がほぼ完全均等（7, 7, 7, 7, 8）かつ各ブロック内3領域すべて重複ゼロになる配分表
+const BALANCED_BLOCK_DOMAINS: Array<{
+  compare: DomainAreaId;
+  slot: DomainAreaId;
+  branch: DomainAreaId;
+}> = [
+  { compare: 'evaluations', slot: 'courses', branch: 'announcements' },
+  { compare: 'submissions', slot: 'announcements', branch: 'alerts' },
+  { compare: 'evaluations', slot: 'alerts', branch: 'courses' },
+  { compare: 'submissions', slot: 'courses', branch: 'alerts' },
+  { compare: 'evaluations', slot: 'announcements', branch: 'courses' },
+  { compare: 'submissions', slot: 'alerts', branch: 'announcements' },
+  { compare: 'evaluations', slot: 'courses', branch: 'alerts' },
+  { compare: 'submissions', slot: 'announcements', branch: 'evaluations' },
+  { compare: 'evaluations', slot: 'alerts', branch: 'submissions' },
+  { compare: 'submissions', slot: 'courses', branch: 'announcements' },
+  { compare: 'evaluations', slot: 'announcements', branch: 'alerts' },
+  { compare: 'submissions', slot: 'alerts', branch: 'courses' }
+];
 
 function seededRandom(seedStr: string): () => number {
   let h = 2166136261 >>> 0;
@@ -439,7 +460,12 @@ export function buildItemsForDomain(
         });
       }
     } else if (mission.taskType === 'slot-match') {
-      const slotPool = domain === 'courses' ? COURSE_SLOTS : ANNOUNCE_SLOTS;
+      const slotPool =
+        domain === 'courses'
+          ? COURSE_SLOTS
+          : domain === 'announcements'
+            ? ANNOUNCE_SLOTS
+            : ALERT_SLOTS;
       const targetSlot = mission.targetDateLabel ?? slotPool[0];
       const remainingSlots = shuffleWithRng(
         slotPool.filter(s => s !== targetSlot),
@@ -464,9 +490,17 @@ export function buildItemsForDomain(
             ? targetVerdict.includes('差し替える')
               ? '提出チェック：ファイルを確認しました．「提出する」を選んで保存してください．'
               : '提出チェック：添付ファイルに不備があります．「ファイルを差し替える」を選んで保存してください．'
-            : targetVerdict.includes('メール')
-              ? '案内：通常のシステム通知です．「画面内のみ表示」を選んで保存してください．'
-              : '案内：見落とし防止のため「メールで受け取る」を選んで保存してください．';
+            : domain === 'announcements'
+              ? targetVerdict.includes('参加')
+                ? '案内：内容の確認のみで完了します．「既読にする」を選んで保存してください．'
+                : '案内：出席確認が必要です．「参加を申し込む」を選んで保存してください．'
+              : domain === 'courses'
+                ? targetVerdict.includes('履修を登録')
+                  ? '履修案内：候補保存のみです．「お気に入りに追加」を選んで保存してください．'
+                  : '履修案内：必修対象科目です．「履修を登録する」を選んで保存してください．'
+                : targetVerdict.includes('メール')
+                  ? '案内：通常のシステム通知です．「画面内のみ表示」を選んで保存してください．'
+                  : '案内：見落とし防止のため「メールで受け取る」を選んで保存してください．';
 
       activeItems.forEach((item, idx) => {
         item.statusLabel = 'コメントあり';
@@ -525,9 +559,12 @@ export function buildMissionForSlot(
   const cycleTypes: TaskType[] = ['compare-pick', 'slot-match', 'open-branch'];
   const taskType: TaskType = forcedTaskType ?? cycleTypes[slotIndex % 3];
 
+  const blockSchedule =
+    BALANCED_BLOCK_DOMAINS[Math.floor(slotIndex / 3) % BALANCED_BLOCK_DOMAINS.length];
+
   if (taskType === 'compare-pick') {
-    const useEvaluations = Math.floor(slotIndex / 3) % 2 === 0;
-    const domain: DomainAreaId = useEvaluations ? 'evaluations' : 'submissions';
+    const domain: DomainAreaId = blockSchedule.compare;
+    const useEvaluations = domain === 'evaluations';
     const pool = DOMAIN_POOL[domain];
     const candidateIdx = Math.floor(rng() * pool.length);
     const decoyIdx = (candidateIdx + 1 + Math.floor(rng() * (pool.length - 1))) % pool.length;
@@ -536,12 +573,12 @@ export function buildMissionForSlot(
     const decoyItemId = `${domain}-2026-${decoyIdx}`;
 
     if (useEvaluations) {
-      const pickLowest = rng() < 0.55;
+      const pickLowest = rng() < 0.5;
       const targetOption = pickLowest ? '再提出を申し込む' : '講評を確認済みにする';
       const targetDateLabel = pickLowest ? COMPARE_SCORES_LOW[0] : COMPARE_SCORES_HIGH[0];
       const shortGoal = pickLowest
-        ? '一番点数が低い課題 →「再提出を申し込む」'
-        : '一番点数が高い課題 →「講評を確認済みにする」';
+        ? '【一番低い点数】の項目 →「再提出を申し込む」'
+        : '【一番高い点数】の項目 →「講評を確認済みにする」';
       return {
         id: `mission-${slotIndex}-compare-${domain}-${candidateIdx}`,
         taskType: 'compare-pick',
@@ -559,12 +596,12 @@ export function buildMissionForSlot(
       };
     }
 
-    const pickUrgent = rng() < 0.65;
+    const pickUrgent = rng() < 0.5;
     const targetOption = pickUrgent ? '提出する' : 'ファイルを差し替える';
     const targetDateLabel = pickUrgent ? COMPARE_DEADLINES_URGENT[0] : COMPARE_DEADLINES_LATEST[0];
     const shortGoal = pickUrgent
-      ? '一番締切が近い課題 →「提出する」'
-      : '一番締切が遅い課題 →「ファイルを差し替える」';
+      ? '【一番近い締切】の項目 →「提出する」'
+      : '【一番遅い締切】の項目 →「ファイルを差し替える」';
     return {
       id: `mission-${slotIndex}-compare-${domain}-${candidateIdx}`,
       taskType: 'compare-pick',
@@ -583,18 +620,27 @@ export function buildMissionForSlot(
   }
 
   if (taskType === 'slot-match') {
-    const useCourses = Math.floor(slotIndex / 3) % 2 === 0;
-    const domain: DomainAreaId = useCourses ? 'courses' : 'announcements';
+    const domain: DomainAreaId = blockSchedule.slot;
     const pool = DOMAIN_POOL[domain];
-    const slotPool = useCourses ? COURSE_SLOTS : ANNOUNCE_SLOTS;
+    const slotPool =
+      domain === 'courses'
+        ? COURSE_SLOTS
+        : domain === 'announcements'
+          ? ANNOUNCE_SLOTS
+          : ALERT_SLOTS;
     const candidateIdx = Math.floor(rng() * pool.length);
     const decoyIdx = (candidateIdx + 1 + Math.floor(rng() * (pool.length - 1))) % pool.length;
     const targetSlot = slotPool[Math.floor(rng() * slotPool.length)];
     const tpl = pool[candidateIdx];
     const targetItemId = `${domain}-2026-${candidateIdx}`;
     const decoyItemId = `${domain}-2026-${decoyIdx}`;
-    const targetOption = useCourses ? '履修を登録する' : '参加を申し込む';
-    const shortGoal = `「${targetSlot}」の項目 →「${targetOption}」`;
+    const targetOption =
+      domain === 'courses'
+        ? '履修を登録する'
+        : domain === 'announcements'
+          ? '参加を申し込む'
+          : 'メールで受け取る';
+    const shortGoal = `【${targetSlot}】の項目 →「${targetOption}」`;
 
     return {
       id: `mission-${slotIndex}-slot-${domain}-${candidateIdx}`,
@@ -607,15 +653,14 @@ export function buildMissionForSlot(
       settingLabel: tpl.settingLabel,
       targetOption,
       targetDateLabel: targetSlot,
-      cueBadge: `空き時間：${targetSlot}`,
+      cueBadge: `対象枠：${targetSlot}`,
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
     };
   }
 
-  // open-branch（コメント確認：開いて教員コメント・案内の指示通りに選ぶ）
-  const branchDomains: DomainAreaId[] = ['evaluations', 'submissions', 'alerts'];
-  const domain = branchDomains[Math.floor(slotIndex / 3) % branchDomains.length];
+  // open-branch（コメント確認：全5領域を対象に均等配分）
+  const domain: DomainAreaId = blockSchedule.branch;
   const pool = DOMAIN_POOL[domain];
   const candidateIdx = Math.floor(rng() * pool.length);
   const decoyIdx = (candidateIdx + 1 + Math.floor(rng() * (pool.length - 1))) % pool.length;
@@ -623,13 +668,13 @@ export function buildMissionForSlot(
   const targetItemId = `${domain}-2026-${candidateIdx}`;
   const decoyItemId = `${domain}-2026-${decoyIdx}`;
   const isBranchA = rng() < 0.5;
+  const shortGoal = `【${tpl.title}】を開き，指示通りに保存`;
 
   if (domain === 'evaluations') {
     const targetOption = isBranchA ? '再提出を申し込む' : '講評を確認済みにする';
     const targetVerdict = isBranchA
       ? '教員コメント：一部修正が必要です．「再提出を申し込む」を選んで保存してください．'
       : '教員コメント：よく書けています．「講評を確認済みにする」を選んで保存してください．';
-    const shortGoal = `「${tpl.title}」を開き，教員コメントの指示通りに保存`;
     return {
       id: `mission-${slotIndex}-branch-${domain}-${candidateIdx}`,
       taskType: 'open-branch',
@@ -643,7 +688,7 @@ export function buildMissionForSlot(
       targetVerdict,
       cueBadge: '詳細の教員コメントを確認',
       shortGoal,
-      fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}の${shortGoal}`
+      fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
     };
   }
 
@@ -652,7 +697,6 @@ export function buildMissionForSlot(
     const targetVerdict = isBranchA
       ? '提出チェック：添付ファイルに不備があります．「ファイルを差し替える」を選んで保存してください．'
       : '提出チェック：ファイルを確認しました．「提出する」を選んで保存してください．';
-    const shortGoal = `「${tpl.title}」を開き，チェック結果の指示通りに保存`;
     return {
       id: `mission-${slotIndex}-branch-${domain}-${candidateIdx}`,
       taskType: 'open-branch',
@@ -666,7 +710,51 @@ export function buildMissionForSlot(
       targetVerdict,
       cueBadge: '詳細のチェック結果を確認',
       shortGoal,
-      fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}の${shortGoal}`
+      fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
+    };
+  }
+
+  if (domain === 'announcements') {
+    const targetOption = isBranchA ? '参加を申し込む' : '既読にする';
+    const targetVerdict = isBranchA
+      ? '案内：出席確認が必要です．「参加を申し込む」を選んで保存してください．'
+      : '案内：内容の確認のみで完了します．「既読にする」を選んで保存してください．';
+    return {
+      id: `mission-${slotIndex}-branch-${domain}-${candidateIdx}`,
+      taskType: 'open-branch',
+      taskTypeLabel: '確認',
+      domain,
+      targetItemId,
+      targetTitle: tpl.title,
+      decoyItemId,
+      settingLabel: tpl.settingLabel,
+      targetOption,
+      targetVerdict,
+      cueBadge: '詳細の案内を確認',
+      shortGoal,
+      fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
+    };
+  }
+
+  if (domain === 'courses') {
+    const targetOption = isBranchA ? '履修を登録する' : 'お気に入りに追加';
+    const targetVerdict = isBranchA
+      ? '履修案内：必修対象科目です．「履修を登録する」を選んで保存してください．'
+      : '履修案内：候補保存のみです．「お気に入りに追加」を選んで保存してください．';
+    return {
+      id: `mission-${slotIndex}-branch-${domain}-${candidateIdx}`,
+      taskType: 'open-branch',
+      taskTypeLabel: '確認',
+      domain,
+      targetItemId,
+      targetTitle: tpl.title,
+      decoyItemId,
+      settingLabel: tpl.settingLabel,
+      targetOption,
+      targetVerdict,
+      cueBadge: '詳細の履修案内を確認',
+      shortGoal,
+      fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
     };
   }
 
@@ -674,7 +762,6 @@ export function buildMissionForSlot(
   const targetVerdict = isBranchA
     ? '案内：見落とし防止のため「メールで受け取る」を選んで保存してください．'
     : '案内：通常のシステム通知です．「画面内のみ表示」を選んで保存してください．';
-  const shortGoal = `「${tpl.title}」を開き，案内の指示通りに通知設定を保存`;
   return {
     id: `mission-${slotIndex}-branch-${domain}-${candidateIdx}`,
     taskType: 'open-branch',
@@ -688,6 +775,6 @@ export function buildMissionForSlot(
     targetVerdict,
     cueBadge: '詳細の案内を確認',
     shortGoal,
-    fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}の${shortGoal}`
+    fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
   };
 }

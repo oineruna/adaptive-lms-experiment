@@ -2,11 +2,18 @@ import React, { useMemo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
+  Copy,
   Eye,
+  FileText,
   Play,
   RotateCcw,
+  Shuffle,
   SlidersHorizontal
 } from 'lucide-react';
+import {
+  buildParticipantShareUrl,
+  generateParticipantCode
+} from '../core/participantUrl';
 import { generateBalancedUiOrder } from '../core/sessionEngine';
 import { UI_CATALOG, UI_CATALOG_MAP } from '../data/uiCatalog';
 import type {
@@ -29,19 +36,33 @@ interface StudioWorkbenchProps {
   onDiscardSaved: () => void;
 }
 
+// 4×4×4 均等12種（軸C 予測系なし）：左ナビ/分割4種・上部タブ4種・独立/視覚/安全4種
 const MAIN_12_SET: UiVariantId[] = [
   'u00',
+  'u05',
+  'u16',
+  'u28',
   'u01',
   'u02',
-  'u03',
-  'u05',
+  'u06',
+  'u30',
+  'u15',
   'u19',
-  'u07',
-  'u08',
-  'u09',
-  'u11',
-  'u13',
-  'u25'
+  'u20',
+  'u26'
+];
+
+// 3×3×3 均等9種（短縮版）：左ナビ3種・上部タブ3種・独立/視覚/安全3種
+const BALANCED_9_SET: UiVariantId[] = [
+  'u00',
+  'u05',
+  'u28',
+  'u01',
+  'u06',
+  'u30',
+  'u15',
+  'u20',
+  'u26'
 ];
 
 const CORE_8_SKELETONS: UiVariantId[] = [
@@ -507,6 +528,16 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
   onDiscardSaved
 }) => {
   const [categoryFilter, setCategoryFilter] = useState<UiGroupCategory | 'すべて'>('すべて');
+  const [copiedUrlNotice, setCopiedUrlNotice] = useState<boolean>(false);
+
+  const handleCopyParticipantUrl = () => {
+    const shareUrl = buildParticipantShareUrl(generateParticipantCode());
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
+    }
+    setCopiedUrlNotice(true);
+    window.setTimeout(() => setCopiedUrlNotice(false), 2200);
+  };
 
   const {
     participantId,
@@ -564,35 +595,44 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
   const estMinutes = Math.max(2, Math.round(totalTrials * 0.45 + enabledUiIds.length * 0.7));
 
   return (
-    <div className="animate-stage-enter min-h-screen bg-[#f6f6f5] text-zinc-900">
-      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white px-6 py-4">
+    <div className="animate-stage-enter min-h-screen bg-[#f4f6f9] text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white px-6 py-4 shadow-xs">
         <div className="mx-auto max-w-[1440px] flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-0.5">
-            <div className="text-sm font-semibold tracking-wider text-zinc-500">
-              STUDY 3 · ADAPTIVE UI WORKBENCH
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#1d4ed8]">
+              <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>研究用実験コンソール（担当者設定画面）</span>
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-zinc-950">
-              適応型UI形態検証コンソール
+            <h1 className="text-xl font-bold tracking-tight text-slate-950">
+              学習ポータル画面の操作性・見やすさ評価実験コンソール
             </h1>
-            <p className="text-sm text-zinc-600">
-              {UI_CATALOG.length}種の画面構造と推薦トリガー・教示条件を組み合わせて実験構成を選定します（デバッグ用ショートカット：実験中に F9 で1問スキップ，F10 でブロック／評価スキップ）．
+            <p className="text-sm text-slate-600">
+              {UI_CATALOG.length}種の画面構造から実験条件を選定します（実験中は <code className="font-ui-mono rounded bg-slate-100 px-1.5 py-0.5 text-slate-800">C</code> で1問スキップ，<code className="font-ui-mono rounded bg-slate-100 px-1.5 py-0.5 text-slate-800">Shift+C</code> でブロック／評価スキップが使えます）．
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => onOpenGallery(enabledUiIds[0] ?? 'u00')}
-              className="ui-control inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
+              onClick={handleCopyParticipantUrl}
+              className="ui-control inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50/80 px-3.5 py-2 text-sm font-semibold text-[#1d4ed8] hover:bg-blue-100/80 whitespace-nowrap cursor-pointer"
             >
-              <Eye className="h-4 w-4 text-zinc-700" aria-hidden="true" />
-              <span>全{UI_CATALOG.length}種UIギャラリーで試す</span>
+              <Copy className="h-4 w-4" aria-hidden="true" />
+              <span>{copiedUrlNotice ? '被験者URLをコピーしました' : '被験者用ランダムURLをコピー'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenGallery(enabledUiIds[0] ?? 'u00')}
+              className="ui-control inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
+            >
+              <Eye className="h-4 w-4 text-slate-700" aria-hidden="true" />
+              <span>全{UI_CATALOG.length}種UIギャラリー</span>
             </button>
             <button
               type="button"
               disabled={enabledUiIds.length === 0}
               onClick={handleLaunch}
-              className="ui-control inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
+              className="ui-control inline-flex items-center gap-2 rounded-lg bg-[#1d4ed8] px-5 py-2 text-sm font-bold text-white hover:bg-[#1e40af] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
             >
               <Play className="h-4 w-4" aria-hidden="true" />
               <span>実験開始（{enabledUiIds.length}種・{totalTrials}試行）</span>
@@ -603,23 +643,23 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
 
       <main className="mx-auto max-w-[1440px] px-6 py-6 space-y-6">
         {savedSession && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-300 bg-white px-5 py-3.5 text-sm">
-            <span className="font-bold text-zinc-900 tabular-nums">
-              中断済みセッションあり（参加者 {savedSession.config.participantId} ／{' '}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-white px-5 py-3.5 text-sm shadow-sm">
+            <span className="font-bold text-slate-900 tabular-nums">
+              中断済みセッションあり（識別子 {savedSession.config.participantId} ／{' '}
               {savedSession.currentTrialIndex} / {savedSession.plannedTrials.length} 試行）
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={onResumeSession}
-                className="ui-control rounded-md bg-zinc-900 px-4 py-1.5 font-semibold text-white hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
+                className="ui-control rounded-lg bg-[#1d4ed8] px-4 py-1.5 font-semibold text-white hover:bg-[#1e40af] whitespace-nowrap cursor-pointer"
               >
                 途中から再開
               </button>
               <button
                 type="button"
                 onClick={onDiscardSaved}
-                className="ui-control inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 font-semibold text-zinc-800 hover:bg-zinc-100 whitespace-nowrap cursor-pointer"
+                className="ui-control inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-slate-800 hover:bg-slate-100 whitespace-nowrap cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>破棄</span>
@@ -632,49 +672,63 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
           aria-label="実験パラメータ設定"
           className="grid grid-cols-1 gap-4 lg:grid-cols-12"
         >
-          <div className="lg:col-span-5 rounded-xl border border-zinc-200 bg-white p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
-              <h2 className="text-sm font-bold text-zinc-900">被験者・ブロック基本構成</h2>
-              <span className="text-sm font-semibold text-zinc-500 tabular-nums">
+          <div className="lg:col-span-5 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+              <h2 className="text-sm font-bold text-slate-950">被験者・ブロック基本構成</h2>
+              <span className="text-sm font-semibold text-[#1d4ed8] tabular-nums">
                 想定所要：約 {estMinutes} 分
               </span>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="text-sm font-semibold text-zinc-700 whitespace-nowrap">参加者ID</span>
-                <div className="inline-flex items-center rounded-lg border border-zinc-200 bg-zinc-100 p-0.5">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-slate-700 whitespace-nowrap">URL識別子</span>
+                <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
                   <button
                     type="button"
-                    aria-label="前の参加者番号"
+                    aria-label="前の番号"
                     onClick={() => stepParticipant(-1)}
-                    className="ui-control rounded-md p-1.5 text-zinc-700 hover:bg-white cursor-pointer"
+                    className="ui-control rounded-md p-1.5 text-slate-700 hover:bg-white cursor-pointer"
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <input
                     type="text"
-                    aria-label="参加者ID入力"
+                    aria-label="参加者識別子入力"
                     value={participantId}
                     onChange={e =>
                       onUpdateConfig(prev => ({ ...prev, participantId: e.target.value }))
                     }
-                    className="font-ui-mono w-14 bg-transparent text-center text-sm font-bold text-zinc-950 focus:outline-none tabular-nums"
+                    className="font-ui-mono w-20 bg-transparent text-center text-sm font-bold text-slate-950 focus:outline-none tabular-nums"
                   />
                   <button
                     type="button"
-                    aria-label="次の参加者番号"
+                    aria-label="次の番号"
                     onClick={() => stepParticipant(1)}
-                    className="ui-control rounded-md p-1.5 text-zinc-700 hover:bg-white cursor-pointer"
+                    className="ui-control rounded-md p-1.5 text-slate-700 hover:bg-white cursor-pointer"
                   >
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
+                <button
+                  type="button"
+                  title="ランダムな6文字コードを生成"
+                  onClick={() =>
+                    onUpdateConfig(prev => ({
+                      ...prev,
+                      participantId: generateParticipantCode()
+                    }))
+                  }
+                  className="ui-control inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-700 hover:border-[#1d4ed8] hover:text-[#1d4ed8] whitespace-nowrap cursor-pointer"
+                >
+                  <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>乱数</span>
+                </button>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-zinc-700 whitespace-nowrap">試行／UI</span>
-                <div className="inline-flex rounded-lg bg-zinc-100 p-1 tabular-nums">
+                <span className="text-sm font-semibold text-slate-700 whitespace-nowrap">試行／UI</span>
+                <div className="inline-flex rounded-lg bg-slate-100 p-1 tabular-nums">
                   {[2, 3, 4].map(val => (
                     <button
                       key={val}
@@ -684,8 +738,8 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                       }
                       className={`ui-control rounded-md px-3 py-1 text-sm whitespace-nowrap cursor-pointer ${
                         trialsPerBlock === val
-                          ? 'bg-white text-zinc-950 font-semibold shadow-xs ring-1 ring-zinc-200/90'
-                          : 'text-zinc-600 font-medium hover:text-zinc-950'
+                          ? 'bg-[#1d4ed8] text-white font-semibold shadow-xs'
+                          : 'text-slate-600 font-medium hover:text-slate-950'
                       }`}
                     >
                       {val}回
@@ -697,8 +751,8 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-zinc-700 whitespace-nowrap">練習（U00）</span>
-                <div className="inline-flex rounded-lg bg-zinc-100 p-1 tabular-nums">
+                <span className="text-sm font-semibold text-slate-700 whitespace-nowrap">練習（U00）</span>
+                <div className="inline-flex rounded-lg bg-slate-100 p-1 tabular-nums">
                   {[
                     { v: 0, l: 'なし' },
                     { v: 1, l: '1回' },
@@ -712,8 +766,8 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                       }
                       className={`ui-control rounded-md px-3 py-1 text-sm whitespace-nowrap cursor-pointer ${
                         practiceCount === item.v
-                          ? 'bg-white text-zinc-950 font-semibold shadow-xs ring-1 ring-zinc-200/90'
-                          : 'text-zinc-600 font-medium hover:text-zinc-950'
+                          ? 'bg-[#1d4ed8] text-white font-semibold shadow-xs'
+                          : 'text-slate-600 font-medium hover:text-slate-950'
                       }`}
                     >
                       {item.l}
@@ -723,8 +777,8 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-zinc-700 whitespace-nowrap">U00順</span>
-                <div className="inline-flex rounded-lg bg-zinc-100 p-1">
+                <span className="text-sm font-semibold text-slate-700 whitespace-nowrap">U00順</span>
+                <div className="inline-flex rounded-lg bg-slate-100 p-1">
                   {[
                     { id: 'balanced-random' as BaselineOrderMode, label: '順序循環（推奨）' },
                     { id: 'fixed-first' as BaselineOrderMode, label: '先頭固定' }
@@ -737,8 +791,8 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                       }
                       className={`ui-control rounded-md px-3 py-1 text-sm whitespace-nowrap cursor-pointer ${
                         baselineOrderMode === opt.id
-                          ? 'bg-white text-zinc-950 font-semibold shadow-xs ring-1 ring-zinc-200/90'
-                          : 'text-zinc-600 font-medium hover:text-zinc-950'
+                          ? 'bg-[#1d4ed8] text-white font-semibold shadow-xs'
+                          : 'text-slate-600 font-medium hover:text-slate-950'
                       }`}
                     >
                       {opt.label}
@@ -749,9 +803,9 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-7 rounded-xl border border-zinc-200 bg-white p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
-              <h2 className="text-sm font-bold text-zinc-900">実験介入条件（Y・Z・教示方針）</h2>
+          <div className="lg:col-span-7 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+              <h2 className="text-sm font-bold text-slate-950">実験介入条件（トリガー・教示方針）</h2>
               <button
                 type="button"
                 role="switch"
@@ -762,15 +816,15 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                     includeMissTrials: !prev.includeMissTrials
                   }))
                 }
-                className={`ui-control inline-flex items-center gap-2 rounded-md border px-3 py-1 text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                className={`ui-control inline-flex items-center gap-2 rounded-lg border px-3 py-1 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                   includeMissTrials
-                    ? 'border-zinc-900 bg-zinc-100 text-zinc-950'
-                    : 'border-zinc-300 bg-white text-zinc-600'
+                    ? 'border-[#1d4ed8] bg-blue-50 text-[#1d4ed8]'
+                    : 'border-slate-300 bg-white text-slate-600'
                 }`}
               >
                 <span
                   className={`inline-block h-2 w-2 rounded-full ${
-                    includeMissTrials ? 'bg-zinc-900' : 'bg-zinc-400'
+                    includeMissTrials ? 'bg-[#1d4ed8]' : 'bg-slate-400'
                   }`}
                   aria-hidden="true"
                 />
@@ -780,8 +834,8 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2 space-y-1.5">
-                <span className="block text-sm font-semibold text-zinc-700">Y案：トリガー方式</span>
-                <div className="inline-flex w-full rounded-lg bg-zinc-100 p-1">
+                <span className="block text-sm font-semibold text-slate-700">トリガー方式</span>
+                <div className="inline-flex w-full rounded-lg bg-slate-100 p-1">
                   {[
                     { id: 'static' as TriggerMode, label: '静的固定（1問目から別UI）' },
                     { id: 'history-triggered' as TriggerMode, label: '試行1基準→2問目切替' }
@@ -794,8 +848,8 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                       }
                       className={`ui-control flex-1 rounded-md px-3 py-1.5 text-sm whitespace-nowrap cursor-pointer ${
                         triggerMode === opt.id
-                          ? 'bg-white text-zinc-950 font-semibold shadow-xs ring-1 ring-zinc-200/90'
-                          : 'text-zinc-600 font-medium hover:text-zinc-950'
+                          ? 'bg-[#1d4ed8] text-white font-semibold shadow-xs'
+                          : 'text-slate-600 font-medium hover:text-slate-950'
                       }`}
                     >
                       {opt.label}
@@ -805,14 +859,14 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
               </div>
 
               <div className="sm:col-span-2 space-y-1.5">
-                <span className="block text-sm font-semibold text-zinc-700">
+                <span className="block text-sm font-semibold text-slate-700">
                   課題教示方針（誤操作防止と主客乖離の引き出し方）
                 </span>
-                <div className="inline-flex flex-wrap w-full rounded-lg bg-zinc-100 p-1 gap-1">
+                <div className="inline-flex flex-wrap w-full rounded-lg bg-slate-100 p-1 gap-1">
                   {[
                     {
                       id: 'accuracy-priority' as InstructionMode,
-                      label: '誤操作防止・正確性重視（「できるだけ間違えないように」教示・推奨）'
+                      label: '誤操作防止・正確性重視（「確認してから保存」教示・推奨）'
                     },
                     {
                       id: 'standard-pace' as InstructionMode,
@@ -827,8 +881,8 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                       }
                       className={`ui-control flex-1 rounded-md px-4 py-1.5 text-sm whitespace-nowrap cursor-pointer ${
                         instructionMode === opt.id
-                          ? 'bg-white text-zinc-950 font-semibold shadow-xs ring-1 ring-zinc-200/90'
-                          : 'text-zinc-600 font-medium hover:text-zinc-950'
+                          ? 'bg-[#1d4ed8] text-white font-semibold shadow-xs'
+                          : 'text-slate-600 font-medium hover:text-slate-950'
                       }`}
                     >
                       {opt.label}
@@ -842,68 +896,75 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-zinc-600" aria-hidden="true" />
-            <span className="text-sm font-bold text-zinc-800">プリセット：</span>
+            <SlidersHorizontal className="h-4 w-4 text-[#1d4ed8]" aria-hidden="true" />
+            <span className="text-sm font-bold text-slate-800">プリセット：</span>
+            <button
+              type="button"
+              onClick={() => applyPreset(MAIN_12_SET)}
+              className="ui-control rounded-lg border border-[#1d4ed8] bg-[#1d4ed8] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-[#1e40af] whitespace-nowrap cursor-pointer"
+            >
+              4×4×4 均等12種（本実験用）
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset(BALANCED_9_SET)}
+              className="ui-control rounded-lg border border-blue-300 bg-blue-50 px-3.5 py-1.5 text-sm font-semibold text-[#1d4ed8] hover:bg-blue-100 whitespace-nowrap cursor-pointer"
+            >
+              3×3×3 均等9種
+            </button>
             <button
               type="button"
               onClick={() => applyPreset(PURE_A_9_SET)}
-              className="ui-control rounded-md border border-zinc-900 bg-zinc-900 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
+              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
             >
               純粋A群9種（新UI込）
             </button>
             <button
               type="button"
               onClick={() => applyPreset(BIPOLAR_10_SET)}
-              className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
+              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
             >
               対極10種（新UI込・U31除く）
             </button>
             <button
               type="button"
               onClick={() => applyPreset(LOW_BIAS_8_SET)}
-              className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
+              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
             >
               低バイアス8種
             </button>
             <button
               type="button"
-              onClick={() => applyPreset(MAIN_12_SET)}
-              className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
-            >
-              仮セット12系統
-            </button>
-            <button
-              type="button"
               onClick={() => applyPreset(UI_CATALOG.map(u => u.id))}
-              className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
+              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
             >
               全{UI_CATALOG.length}種
             </button>
             <button
               type="button"
               onClick={() => applyPreset(CORE_8_SKELETONS)}
-              className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
+              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
             >
               基本骨格8系統
             </button>
             <button
               type="button"
               onClick={() => applyPreset(ACCURACY_SAFE_6_SET)}
-              className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
+              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
             >
               正確性・慎重検証6系統
             </button>
             <button
               type="button"
               onClick={() => applyPreset(INTERVENTION_9_SET)}
-              className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 hover:border-zinc-600 whitespace-nowrap cursor-pointer"
+              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
             >
               強調・介入9系統
             </button>
             <button
               type="button"
               onClick={() => applyPreset([])}
-              className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100 whitespace-nowrap cursor-pointer"
+              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap cursor-pointer"
             >
               全解除
             </button>
@@ -915,10 +976,10 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                 key={cat}
                 type="button"
                 onClick={() => setCategoryFilter(cat)}
-                className={`ui-control rounded-md px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                className={`ui-control rounded-lg px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                   categoryFilter === cat
-                    ? 'bg-zinc-900 text-white'
-                    : 'bg-white border border-zinc-200 text-zinc-700 hover:border-zinc-400'
+                    ? 'bg-[#1d4ed8] text-white'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:border-[#1d4ed8]'
                 }`}
               >
                 {cat}
@@ -940,8 +1001,8 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
         )}
 
         {enabledUiIds.length === 12 && (
-          <div className="rounded-xl border border-zinc-200 bg-white px-5 py-3 text-sm font-medium text-zinc-700">
-            現在 12 条件を選択中です（全{UI_CATALOG.length}種からいつでも入替可能・ミックスA均等3型：比較判断×空きコマ照合×開いて分岐）．
+          <div className="rounded-xl border border-blue-200 bg-white px-5 py-3 text-sm font-medium text-slate-700">
+            現在 12 条件を選択中です（全{UI_CATALOG.length}種からいつでも入替可能・5領域均等ローテーション＆3課題型均等配置）．
           </div>
         )}
 
@@ -951,10 +1012,10 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
             return (
               <article
                 key={spec.id}
-                className={`ui-control flex flex-col justify-between rounded-xl border p-4 space-y-3 bg-white ${
+                className={`ui-control flex flex-col justify-between rounded-2xl border p-4 space-y-3 bg-white shadow-xs ${
                   selected
-                    ? 'border-zinc-900 ring-1 ring-zinc-900/15'
-                    : 'border-zinc-200 opacity-75 hover:opacity-100'
+                    ? 'border-[#1d4ed8] ring-1 ring-blue-600/20'
+                    : 'border-slate-200 opacity-75 hover:opacity-100'
                 }`}
               >
                 <div className="space-y-3">
@@ -963,11 +1024,11 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                       type="checkbox"
                       checked={selected}
                       onChange={() => toggleUi(spec.id)}
-                      className="mt-1 h-4 w-4 accent-zinc-900 cursor-pointer"
+                      className="mt-1 h-4 w-4 accent-[#1d4ed8] cursor-pointer"
                     />
                     <div>
-                      <div className="text-base font-bold text-zinc-950">{spec.name}</div>
-                      <div className="text-sm font-medium text-zinc-600">
+                      <div className="text-base font-bold text-slate-950">{spec.name}</div>
+                      <div className="text-sm font-medium text-slate-600">
                         {spec.brandTitle} ／ {spec.referenceModel}
                       </div>
                     </div>
@@ -975,24 +1036,24 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
 
                   <UiSilhouettePreview uiId={spec.id} accentHex={spec.accentHex} />
 
-                  <p className="text-sm leading-snug text-zinc-800">{spec.summary}</p>
-                  <p className="text-sm leading-snug text-zinc-600">仮説：{spec.rationale}</p>
-                  <div className="rounded-lg border border-zinc-200/80 bg-[#f6f6f5] px-3 py-2 text-sm leading-snug text-zinc-700">
-                    <span className="font-semibold text-zinc-900">採用・刷新理由：</span>
+                  <p className="text-sm leading-snug text-slate-800">{spec.summary}</p>
+                  <p className="text-sm leading-snug text-slate-600">仮説：{spec.rationale}</p>
+                  <div className="rounded-xl border border-slate-200 bg-[#fafbfc] px-3 py-2 text-sm leading-snug text-slate-700">
+                    <span className="font-semibold text-slate-900">採用・刷新理由：</span>
                     {spec.addedReason}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-zinc-100 pt-2.5 text-sm">
-                  <span className="rounded bg-zinc-100 px-2.5 py-0.5 font-medium text-zinc-700 whitespace-nowrap">
+                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-sm">
+                  <span className="rounded-md bg-blue-50 px-2.5 py-0.5 font-medium text-[#1d4ed8] whitespace-nowrap">
                     {spec.category}
                   </span>
                   <button
                     type="button"
                     onClick={() => onOpenGallery(spec.id)}
-                    className="ui-control rounded-md px-3 py-1 font-semibold text-zinc-900 hover:bg-zinc-100 whitespace-nowrap cursor-pointer"
+                    className="ui-control rounded-lg px-3 py-1 font-semibold text-[#1d4ed8] hover:bg-blue-50 whitespace-nowrap cursor-pointer"
                   >
-                    このUIを実画面で見る
+                    実画面を見る
                   </button>
                 </div>
               </article>
@@ -1000,18 +1061,18 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
           })}
         </div>
 
-        <section className="rounded-xl border border-zinc-200 bg-white px-5 py-4 space-y-2">
-          <div className="text-sm font-bold text-zinc-900">
-            参加者 {participantId || 'P01'} の体験順序プレビュー（選択中 {previewOrder.length} 条件）
+        <section className="rounded-2xl border border-slate-300 bg-white px-5 py-4 shadow-sm space-y-2">
+          <div className="text-sm font-bold text-slate-950">
+            識別子 {participantId || 'AUTO'} の体験順序プレビュー（選択中 {previewOrder.length} 条件）
           </div>
           <div className="flex flex-wrap gap-2 text-sm tabular-nums">
             {previewOrder.length === 0 ? (
-              <span className="text-zinc-500">UIが選択されていません．</span>
+              <span className="text-slate-500">UIが選択されていません．</span>
             ) : (
               previewOrder.map((id, idx) => (
                 <span
                   key={id}
-                  className="rounded-md border border-zinc-200 bg-[#f6f6f5] px-3 py-1 font-medium text-zinc-800 whitespace-nowrap"
+                  className="rounded-lg border border-slate-200 bg-[#fafbfc] px-3 py-1 font-medium text-slate-800 whitespace-nowrap"
                 >
                   {idx + 1}. {UI_CATALOG_MAP[id].shortLabel}（{id.toUpperCase()}）
                 </span>

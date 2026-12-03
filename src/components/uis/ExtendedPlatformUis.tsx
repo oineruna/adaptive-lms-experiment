@@ -81,7 +81,7 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
           </header>
 
           <div className="grid min-h-[580px] grid-cols-1 divide-y divide-slate-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-            <nav aria-label="カラム領域メニュー" className="bg-[#f8f9fb] p-3 lg:col-span-3 space-y-1">
+            <nav data-ui-role="nav-container" aria-label="カラム領域メニュー" className="bg-[#f8f9fb] p-3 lg:col-span-3 space-y-1">
               <div className="px-2.5 pb-2 text-sm font-bold text-zinc-500">領域フォルダ</div>
               {DOMAIN_AREAS.map(area => {
                 const active = area.id === activeDomain;
@@ -89,6 +89,8 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
                   <button
                     key={area.id}
                     type="button"
+                    data-ui-role="nav-item"
+                    data-ui-key={area.id}
                     onClick={() => onSelectDomain(area.id)}
                     className={`ui-control flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-semibold whitespace-nowrap cursor-pointer ${
                       active ? activeBadge : 'text-zinc-800 hover:bg-slate-200/70'
@@ -104,7 +106,7 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
               })}
             </nav>
 
-            <section aria-label="項目リストカラム" className="bg-white p-3 lg:col-span-4 space-y-1 overflow-y-auto">
+            <section data-ui-role="list-container" aria-label="項目リストカラム" className="bg-white p-3 lg:col-span-4 space-y-1 overflow-y-auto">
               <div className="flex items-center justify-between px-2.5 pb-2 text-sm font-bold text-zinc-500">
                 <span>{areaDef.label}の項目</span>
                 <span className="font-ui-mono tabular-nums">{items.length}</span>
@@ -115,6 +117,8 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
                   <button
                     key={item.id}
                     type="button"
+                    data-ui-role="work-item"
+                    data-ui-key={item.id}
                     onClick={() => onOpenItem(item)}
                     className={`ui-control flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left cursor-pointer ${
                       active

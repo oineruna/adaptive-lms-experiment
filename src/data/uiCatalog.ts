@@ -55,6 +55,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '全適応UIの時間差・主観差を比較する絶対基準（Baseline）および Revert 帰着先．',
     addedReason: '既存LMSの実構造を基準（0点）として据え，他UIでのΔ完了時間・主客乖離を厳密算出するため必須．',
     usesRecommendation: false,
+    changeAxis: 'baseline',
     traits: { navTopology: 'left-rail', density: 'standard', fontScale: 'standard', adaptationMechanism: 'none' }
   },
   {
@@ -71,6 +72,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '左ナビ廃止と Google Classroom 特有の「右サイド課題ボックス」が操作性に与える影響を検証．',
     addedReason: '教育プラットフォーム標準の Google Classroom を一覧〜詳細カード構成まで忠実模倣し，他UIと明確に差別化．',
     usesRecommendation: false,
+    changeAxis: 'interaction-structure',
     traits: { navTopology: 'top-tabs', density: 'standard', fontScale: 'standard', adaptationMechanism: 'top-stream-tabs' }
   },
   {
@@ -87,6 +89,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '空間分類一覧と画面離脱しないカードモーダルが誤選択抑止・視線移動に及ぼす影響を検証．',
     addedReason: '実在ボードツール（Trello）の質感とモーダル2列詳細を再現し，単なるカード配列からのAIらしさを排除．',
     usesRecommendation: false,
+    changeAxis: 'interaction-structure',
     traits: { navTopology: 'drawer-top', density: 'standard', fontScale: 'standard', adaptationMechanism: 'kanban-drawer' }
   },
   {
@@ -103,6 +106,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '科目分類ではなく「いつ締め切られるか」の時間軸構造が探索時間と安心感にどう影響するか検証．',
     addedReason: '旧U03の明朝体違和感と旧U18のカンバン酷似を解消・統合し，実在 Google カレンダー構造へ刷新．',
     usesRecommendation: false,
+    changeAxis: 'interaction-structure',
     traits: { navTopology: 'minimal-header', density: 'standard', fontScale: 'standard', adaptationMechanism: 'calendar-schedule-list' }
   },
   {
@@ -119,6 +123,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '装飾を抑えた業務トラッカー構造が，正確性重視の教示下で速さ・違和感にどう作用するか検証．',
     addedReason: '汎用カード枠をやめ，開発者ツール実物（GitHub Issues）の罫線密度・右サイドバー詳細を忠実再現．',
     usesRecommendation: false,
+    changeAxis: 'interaction-structure',
     traits: { navTopology: 'minimal-header', density: 'compact', fontScale: 'standard', adaptationMechanism: 'github-issue-split' }
   },
   {
@@ -135,6 +140,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '一覧を失わず右ペインで即確認できる構造が，誤操作後の復帰と安心感を高めるか検証．',
     addedReason: 'メールクライアント実物（Outlook）の件名ヘッダ・未読ドット付き閲覧UIをそのまま体験できるよう再現．',
     usesRecommendation: false,
+    changeAxis: 'interaction-structure',
     traits: { navTopology: 'tri-pane', density: 'compact', fontScale: 'standard', adaptationMechanism: 'persistent-tri-pane' }
   },
   {
@@ -151,6 +157,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '物理手数の最小化と「高密度すぎて行を取り違えそう」という不安乖離の測定．',
     addedReason: '最高密度・遷移ゼロの対照群として，表計算プラットフォーム特有のセル境界と直編集操作を再現．',
     usesRecommendation: false,
+    changeAxis: 'interaction-structure',
     traits: { navTopology: 'minimal-header', density: 'compact', fontScale: 'standard', adaptationMechanism: 'inline-table-sheet' }
   },
   {
@@ -167,6 +174,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '階層ブラウズを廃したコマンド直行操作が与える高速化と場所記憶喪失の違和感の比較．',
     addedReason: '現代の生産性アプリ定番である Cmd+K パレットの質感（キーボード番号ヒント等）を再現．',
     usesRecommendation: true,
+    changeAxis: 'prediction',
     traits: { navTopology: 'command', density: 'standard', fontScale: 'standard', adaptationMechanism: 'command-launcher' }
   },
   {
@@ -183,6 +191,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '極限まで迷いを削った快適さと，外れた瞬間の制御感喪失・Revert急増の落差を検証．',
     addedReason: '他UIとの差別化が高く評価された立体カード構成を活かし，1件集中適応の代表枠として維持．',
     usesRecommendation: true,
+    changeAxis: 'prediction',
     traits: { navTopology: 'focus-stage', density: 'spacious', fontScale: 'standard', adaptationMechanism: 'single-focus-stage' }
   },
   {
@@ -199,6 +208,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '配置記憶を破壊しない最小介入が，違和感ゼロのまま探索時間を短縮できるか基準検証．',
     addedReason: '旧U09とU21（同座標吹出し）の重複を統合し，HCI適応研究の古典基準線をシンプルに比較可能にした．',
     usesRecommendation: true,
+    changeAxis: 'prediction',
     traits: { navTopology: 'left-rail', density: 'standard', fontScale: 'standard', adaptationMechanism: 'visual-tint-spot' }
   },
   {
@@ -215,6 +225,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: 'Layout Shift による誤タップと拒絶感がどの程度主観を悪化させるか測定（ネガティブ対照群）．',
     addedReason: '緑・赤・黄の色混在を解消した上で商用ECの割り込み推薦が業務LMSに入るとどう嫌われるか再現．',
     usesRecommendation: true,
+    changeAxis: 'prediction',
     traits: { navTopology: 'top-tabs', density: 'standard', fontScale: 'standard', adaptationMechanism: 'top-push-banner' }
   },
   {
@@ -231,6 +242,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '整った非対称デザインの好感度と，注目外項目を探す際の客観タイムロスの乖離を検証．',
     addedReason: '色衝突を完全に排除した純粋な洗練デザインが探索遅延を隠す主客逆転現象を測るため統一・保持．',
     usesRecommendation: true,
+    changeAxis: 'prediction',
     traits: { navTopology: 'minimal-header', density: 'standard', fontScale: 'standard', adaptationMechanism: 'asymmetric-bento' }
   },
   {
@@ -247,6 +259,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: 'Hit時の最速操作と，Miss時に手動で折りたたみを開かされる「制御感喪失・Revert」を検証．',
     addedReason: '最も現実的なメール系自動整理（折りたたみ）が誤り回避教示で起こす心理的摩擦を検証する主軸条件．',
     usesRecommendation: true,
+    changeAxis: 'prediction',
     traits: { navTopology: 'top-tabs', density: 'standard', fontScale: 'standard', adaptationMechanism: 'auto-fold-tray' }
   },
   {
@@ -263,6 +276,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '明確な区切り線・高コントラスト要約表が「間違えないように」教示で安心感と正確性を伸ばすか検証．',
     addedReason: 'ユーザー評価が高かった公的デザインを詳細の要約表まで貫徹させ，SaaSカード文化の対極基準に設定．',
     usesRecommendation: false,
+    changeAxis: 'visual-surface',
     traits: { navTopology: 'top-tabs', density: 'spacious', fontScale: 'large', adaptationMechanism: 'govuk-summary-list' }
   },
   {
@@ -279,6 +293,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '現在位置（親と兄弟要素）を見失わない空間構造が迷いと誤クリックをどれだけ減らすか検証．',
     addedReason: 'Webカード型とは別世界のデスクトップ標準ナビ（Finder）を再現し，階層見失い抑止力を測定．',
     usesRecommendation: false,
+    changeAxis: 'interaction-structure',
     traits: { navTopology: 'miller-cols', density: 'compact', fontScale: 'standard', adaptationMechanism: 'miller-three-columns' }
   },
   {
@@ -295,6 +310,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '対話AI型UIが日常設定タスクで本当に効率的か，あるいは煩雑（主客乖離）かを直接比較．',
     addedReason: '生成AI時代のUI代替候補であるチャット型を実物風に再現し，GUI操作群との比較検証を可能にするため．',
     usesRecommendation: true,
+    changeAxis: 'prediction',
     traits: { navTopology: 'chat-thread', density: 'spacious', fontScale: 'standard', adaptationMechanism: 'conversational-thread-ui' }
   },
   {
@@ -311,6 +327,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '画面遷移ゼロの物理効率と「他行が見えたまま誤って隣の行を操作しそう」という主観不安との乖離を検証．',
     addedReason: '旧U19（U01類似）を廃し，U04のGitHub Issue化で抜けていた「アコーディオン行内開閉」様式を再導入．',
     usesRecommendation: false,
+    changeAxis: 'interaction-structure',
     traits: { navTopology: 'minimal-header', density: 'compact', fontScale: 'standard', adaptationMechanism: 'inline-accordion-toggle' }
   },
   {
@@ -327,6 +344,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '「できるだけ間違えないように」教示下で意図的ステップ分割と確認ガードが安心感を生むか手数不満を生むか検証．',
     addedReason: '似た2列UIだった旧U23を段階ウィザードへ統合し，「最速ではないが間違いようがない安全UI」1本に純化．',
     usesRecommendation: false,
+    changeAxis: 'interaction-structure',
     traits: { navTopology: 'wizard-funnel', density: 'spacious', fontScale: 'standard', adaptationMechanism: 'stepwise-diff-confirm' }
   },
   {
@@ -343,6 +361,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '階層をゼロ化した横断ハブの探索効率と「一画面に件数が多すぎて間違えそう」な心理負荷の検証．',
     addedReason: '階層分離型（Canvas等）に対する「フラット全件＋多軸タグ」という根本構造の違いを検証するため維持．',
     usesRecommendation: true,
+    changeAxis: 'prediction',
     traits: { navTopology: 'faceted-hub', density: 'compact', fontScale: 'standard', adaptationMechanism: 'cross-domain-facets' }
   },
   {
@@ -359,6 +378,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: 'U09（対象を明るく強調）と対比し「対象を光らせる vs 周囲を暗く引く」の心理受容差・主客乖離を厳密比較．',
     addedReason: '座標維持群の中で抜けていた「周辺減光（減算的強調）」を補完し，U00・U09との3条件厳密対照を可能にするため追加．',
     usesRecommendation: true,
+    changeAxis: 'prediction',
     traits: { navTopology: 'left-rail', density: 'standard', fontScale: 'standard', adaptationMechanism: 'distractor-dimming-spot' }
   },
   {
@@ -375,6 +395,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '隠蔽型の不信感（U08/U13）と画面遷移負荷を同時に解消し，「高速かつ安心」の両立ができるか，逆に先回り編集への違和感が出るか検証．',
     addedReason: '既存プラットフォーム模倣では両立しにくい「全文脈の常時一覧性＋根拠の透明性＋1クリック確定」を統合した AI 自身の仮説実装案．',
     usesRecommendation: true,
+    changeAxis: 'prediction',
     traits: { navTopology: 'minimal-header', density: 'standard', fontScale: 'standard', adaptationMechanism: 'bifocal-glassbox-lens' }
   },
   {
@@ -391,6 +412,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '高い審美性・現代感が主観好感度を引き上げる一方，背景透過や境界の柔らかさが探索速度・視認確信度と乖離するか検証．',
     addedReason: '高コントラスト不透明UI（U15）の対極となる現代的な透過ガラス表現を追加し，視覚質感と客観性能の主客乖離を比較するため．',
     usesRecommendation: false,
+    changeAxis: 'visual-surface',
     traits: { navTopology: 'floating-glass', density: 'spacious', fontScale: 'standard', adaptationMechanism: 'frosted-glass-overlay' }
   },
   {
@@ -407,6 +429,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '強い境界分離による探索の速さと「刺激が強くて疲れる／楽しい」という主観好みの極端な二極化を検証．',
     addedReason: '透過ガラス（U26）や行政白黒（U15）とは異なる現代的ポップ／高刺激パラダイムを追加し視覚質感軸を拡張するため．',
     usesRecommendation: false,
+    changeAxis: 'visual-surface',
     traits: { navTopology: 'brutal-poster', density: 'standard', fontScale: 'standard', adaptationMechanism: 'neo-brutal-blocks' }
   },
   {
@@ -423,6 +446,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '理系学生で好みが真っ二つに割れるダークモードの「高い主観好感度 vs 日本語比較時の客観速度・正確性」の主客乖離を検証．',
     addedReason: '既存UIがすべてライトモードだった盲点を補完し，明暗極性による個人差と主客乖離を直接測定するため．',
     usesRecommendation: false,
+    changeAxis: 'hybrid',
     traits: { navTopology: 'dark-console', density: 'compact', fontScale: 'standard', adaptationMechanism: 'dark-split-console' }
   },
   {
@@ -439,6 +463,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '低コントラスト境界が迷い停止や探索時間へ与える影響と，柔らかい質感への主観好感度との主客乖離を検証．',
     addedReason: 'グラスモーフィズム（U26）と対をなす低境界コントラスト様式を追加し，U15（極高コントラスト）との3極比較を可能にするため．',
     usesRecommendation: false,
+    changeAxis: 'visual-surface',
     traits: { navTopology: 'soft-tactile', density: 'spacious', fontScale: 'standard', adaptationMechanism: 'neumorphic-tactile' }
   },
   {
@@ -455,6 +480,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '中央モーダル（U02/U26）や3ペイン（U05）と対比し，非遮蔽ドロワーが比較・やり直し時の心理的安心感を高めるか検証．',
     addedReason: '現代SaaSで最も普及している「非遮蔽スライドオーバー」構造が欠けていたため空間操作軸として補完．',
     usesRecommendation: false,
+    changeAxis: 'interaction-structure',
     traits: { navTopology: 'slide-drawer', density: 'compact', fontScale: 'standard', adaptationMechanism: 'right-slide-drawer' }
   },
   {
@@ -471,6 +497,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     rationale: '比較・照合タスクでの圧倒的な高速化と，タイトル探索タスクでの違和感（タスク種別×UI構造の交互作用）を検証．',
     addedReason: '既存UIがすべて「タイトル主役」だったため，「属性・数値主役」の逆転レイアウトを加えてタスク適合の個人差を測るため．',
     usesRecommendation: false,
+    changeAxis: 'interaction-structure',
     traits: { navTopology: 'metric-tiles', density: 'standard', fontScale: 'standard', adaptationMechanism: 'metric-first-inversion' }
   }
 ];

@@ -231,31 +231,26 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
 
     return (
       <div className={`animate-stage-enter flex min-h-screen bg-white text-[#252423] ${rootFont}`}>
-        <aside className={`w-24 shrink-0 text-white flex flex-col items-center py-5 space-y-4 ${railClass}`}>
-          <div className="text-sm font-bold tracking-tight text-white/95 text-center px-2">
+        <aside data-ui-role="nav-container" className={`w-40 shrink-0 text-white flex flex-col py-5 space-y-4 ${railClass}`}>
+          <div className="text-sm font-bold tracking-tight text-white/95 px-4">
             {isNeutral ? 'Academic' : 'SplitMail'}
           </div>
-          <nav aria-label="細身アイコンメニュー" className="w-full px-2 space-y-1.5">
+          <nav aria-label="領域メニュー" className="w-full px-2.5 space-y-1.5">
             {DOMAIN_AREAS.map(area => {
               const active = area.id === activeDomain;
-              const shortRailLabel: Record<DomainAreaId, string> = {
-                announcements: '連絡',
-                courses: '科目',
-                submissions: '課題',
-                evaluations: '成績',
-                alerts: '通知'
-              };
               return (
                 <button
                   key={area.id}
                   type="button"
+                  data-ui-role="nav-item"
+                  data-ui-key={area.id}
                   onClick={() => onSelectDomain(area.id)}
-                  className={`ui-control flex w-full flex-col items-center gap-1 rounded-lg py-2.5 px-1 text-sm font-medium whitespace-nowrap cursor-pointer ${
-                    active ? 'bg-white text-zinc-950 font-bold' : 'text-white/85 hover:bg-white/15'
+                  className={`ui-control flex w-full items-center gap-2.5 rounded-lg py-2.5 px-3 text-left text-sm font-medium whitespace-nowrap cursor-pointer ${
+                    active ? 'bg-white text-zinc-950 font-bold' : 'text-white/90 hover:bg-white/15'
                   }`}
                 >
-                  {domainIcon(area.id, 'h-5 w-5')}
-                  <span>{shortRailLabel[area.id]}</span>
+                  {domainIcon(area.id, 'h-4 w-4 shrink-0')}
+                  <span>{area.label}</span>
                 </button>
               );
             })}
@@ -267,13 +262,15 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
             <h1 className="text-lg font-bold text-[#252423]">{areaDef.label} 受信ボックス</h1>
             <p className="text-sm text-[#605e5c]">{areaDef.heading}</p>
           </div>
-          <div className="flex-1 divide-y divide-[#edebe9] overflow-y-auto pb-28">
+          <div data-ui-role="list-container" className="flex-1 divide-y divide-[#edebe9] overflow-y-auto pb-28">
             {items.map(item => {
               const current = activeItem?.id === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
+                  data-ui-role="work-item"
+                  data-ui-key={item.id}
                   onClick={() => {
                     setSplitActiveId(item.id);
                     onOpenItem(item);
@@ -333,7 +330,7 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
           isNeutral ? 'font-lms-standard' : 'font-ui-modern'
         }`}
       >
-        <header className="sticky top-0 z-30 border-b border-teal-900 bg-[#134e4a] text-white px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b border-teal-900 bg-[#134e4a] text-white px-6 py-3 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Rows3 className="h-5 w-5 text-teal-200" aria-hidden="true" />
             <span className="text-base font-bold whitespace-nowrap">
@@ -347,6 +344,8 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
                 <button
                   key={area.id}
                   type="button"
+                  data-ui-role="nav-item"
+                  data-ui-key={area.id}
                   onClick={() => onSelectDomain(area.id)}
                   className={`ui-control rounded-md px-3 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                     active ? 'bg-white text-teal-950' : 'text-teal-100 hover:bg-teal-800'
@@ -363,11 +362,37 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <h1 className="text-xl font-bold text-zinc-950">{areaDef.heading}（台帳表示）</h1>
-              <p className="text-sm text-zinc-600">各行右端から設定を選びそのまま保存できます</p>
+              <p className="text-sm text-zinc-600">
+                「詳細確認」でコメントを表示し，右端の選択肢を選んで「保存」を押してください
+              </p>
             </div>
             <span className="font-ui-mono text-sm font-semibold text-zinc-600 tabular-nums">
               ROWS: {items.length}
             </span>
+          </div>
+
+          {/* 固定高さの詳細・コメント表示枠（行選択時に表の高さが変わらないように常設） */}
+          <div
+            className={`min-h-[64px] rounded-lg border px-4 py-3 text-sm flex items-center justify-between gap-3 ${
+              selectedItem
+                ? 'border-teal-400 bg-teal-50 text-teal-950'
+                : items.some(i => i.statusLabel === 'コメントあり')
+                  ? 'border-teal-300 bg-white text-teal-900'
+                  : 'border-zinc-200 bg-white text-zinc-600'
+            }`}
+          >
+            {selectedItem ? (
+              <div className="space-y-0.5">
+                <div className="font-bold text-teal-950">
+                  選択中の詳細：{selectedItem.title}（{selectedItem.contextLabel} ／ {selectedItem.dateLabel}）
+                </div>
+                <div className="text-teal-950">{selectedItem.description}</div>
+              </div>
+            ) : (
+              <div className="font-medium">
+                各項目の「詳細確認」ボタンまたは項目名をクリックすると，ここに教員コメント・案内が表示されます．
+              </div>
+            )}
           </div>
 
           {errorFeedback && (
@@ -377,54 +402,68 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
             </div>
           )}
 
-          <div className="overflow-x-auto rounded-lg border border-zinc-300 bg-white">
+          <div data-ui-role="list-container" className="overflow-x-auto rounded-lg border border-zinc-300 bg-white">
             <table className="w-full border-collapse text-left text-sm tabular-nums">
               <thead className="border-b border-zinc-300 bg-zinc-100 text-zinc-800">
                 <tr>
-                  <th className="font-ui-mono px-4 py-3 font-bold whitespace-nowrap">ID</th>
-                  <th className="px-4 py-3 font-bold whitespace-nowrap">状態</th>
-                  <th className="px-4 py-3 font-bold">項目名</th>
-                  <th className="px-4 py-3 font-bold whitespace-nowrap">区分・担当</th>
-                  <th className="px-4 py-3 font-bold whitespace-nowrap">期日・状況</th>
-                  <th className="px-4 py-3 font-bold whitespace-nowrap">設定変更・直接保存</th>
+                  <th className="font-ui-mono px-3 py-3 font-bold whitespace-nowrap">ID</th>
+                  <th className="px-3 py-3 font-bold whitespace-nowrap">状態</th>
+                  <th className="px-4 py-3 font-bold whitespace-nowrap">項目名・詳細</th>
+                  <th className="px-3 py-3 font-bold whitespace-nowrap">区分・担当</th>
+                  <th className="px-3 py-3 font-bold whitespace-nowrap">期日・状況</th>
+                  <th className="px-4 py-3 font-bold whitespace-nowrap">選択肢</th>
+                  <th className="px-4 py-3 font-bold whitespace-nowrap text-right">確定</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200">
                 {items.map((item, idx) => {
                   const chosen = tableChoices[item.id] ?? item.currentOption;
+                  const isRowSelected = selectedItem?.id === item.id;
                   return (
                     <tr
                       key={item.id}
-                      className={idx % 2 === 1 ? 'bg-zinc-50/70' : 'bg-white'}
+                      data-ui-role="work-item"
+                      data-ui-key={item.id}
+                      className={
+                        isRowSelected
+                          ? 'bg-teal-50/70'
+                          : idx % 2 === 1
+                            ? 'bg-zinc-50/70'
+                            : 'bg-white'
+                      }
                     >
-                      <td className="font-ui-mono px-4 py-3 text-zinc-500 whitespace-nowrap">
+                      <td className="font-ui-mono px-3 py-3 text-zinc-500 whitespace-nowrap">
                         {String(idx + 1).padStart(2, '0')}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-zinc-800 whitespace-nowrap">
+                      <td className="px-3 py-3 font-semibold text-zinc-800 whitespace-nowrap">
                         {item.statusLabel}
                       </td>
-                      <td className="px-4 py-2.5">
-                        <button
-                          type="button"
-                          onClick={() => onOpenItem(item)}
-                          className="text-left font-bold text-zinc-950 hover:text-teal-800 cursor-pointer"
-                        >
-                          {item.title}
-                        </button>
-                        {selectedItem?.id === item.id ? (
-                          <div className="mt-1 text-xs text-teal-950 bg-teal-50 border border-teal-300 rounded px-2 py-1 max-w-md whitespace-normal">
-                            {item.description}
-                          </div>
-                        ) : item.statusLabel === 'コメントあり' ? (
-                          <div className="mt-0.5 text-xs font-medium text-teal-700">
-                            項目名または選択肢をクリックしてコメントを表示
-                          </div>
-                        ) : null}
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => onOpenItem(item)}
+                            className="text-left font-bold text-zinc-950 hover:text-teal-800 cursor-pointer"
+                          >
+                            {item.title}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onOpenItem(item)}
+                            className={`ui-control rounded-md border px-2.5 py-1 text-xs font-bold whitespace-nowrap cursor-pointer ${
+                              isRowSelected
+                                ? 'border-teal-700 bg-teal-700 text-white'
+                                : 'border-teal-600 bg-teal-50 text-teal-900 hover:bg-teal-100'
+                            }`}
+                          >
+                            {isRowSelected ? '表示中' : '詳細確認'}
+                          </button>
+                        </div>
                       </td>
-                      <td className="px-4 py-2.5 text-zinc-600 whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-zinc-600 whitespace-nowrap">
                         {item.contextLabel}
                       </td>
-                      <td className="font-ui-mono px-4 py-2.5 text-zinc-700 whitespace-nowrap">
+                      <td className="font-ui-mono px-3 py-2.5 text-zinc-700 whitespace-nowrap">
                         {item.dateLabel}
                       </td>
                       <td className="px-4 py-2.5 whitespace-nowrap">
@@ -444,7 +483,7 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
                                     onOpenItem(item);
                                     setTableChoices(prev => ({ ...prev, [item.id]: opt }));
                                   }}
-                                  className={`ui-control inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold whitespace-nowrap cursor-pointer ${
+                                  className={`ui-control inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
                                     active
                                       ? 'border-teal-800 bg-teal-700 text-white shadow-xs'
                                       : 'border-zinc-300 bg-white text-zinc-700 hover:border-teal-600'
@@ -460,14 +499,18 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
                                 </button>
                               );
                             })}
-                            <button
-                              type="button"
-                              onClick={() => onSubmitOption(item, chosen)}
-                              className={`ui-control rounded-md border border-[#115e59] px-3 py-1 text-xs font-bold text-white whitespace-nowrap cursor-pointer ${applyBtn}`}
-                            >
-                              反映
-                            </button>
                           </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-2.5 whitespace-nowrap text-right">
+                        {!item.isArchived && (
+                          <button
+                            type="button"
+                            onClick={() => onSubmitOption(item, chosen)}
+                            className={`ui-control min-w-[76px] rounded-md border border-[#115e59] px-4 py-1.5 text-sm font-bold text-white whitespace-nowrap cursor-pointer ${applyBtn}`}
+                          >
+                            保存
+                          </button>
                         )}
                       </td>
                     </tr>

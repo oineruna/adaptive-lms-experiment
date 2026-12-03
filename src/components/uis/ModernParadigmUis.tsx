@@ -624,7 +624,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
               <PanelRight className="h-5 w-5 text-amber-300" aria-hidden="true" />
               <span className="text-lg font-bold whitespace-nowrap">DrawerPeek</span>
               <span className="text-sm text-slate-200 whitespace-nowrap">
-                一覧非遮蔽・右スライド引き出し型
+                右スライド詳細パネル型
               </span>
             </div>
 
@@ -653,16 +653,12 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main
-          className={`mx-auto max-w-6xl px-6 py-4 transition-all duration-150 ${
-            selectedItem ? 'lg:pr-[430px]' : ''
-          }`}
-        >
+        <main className="mx-auto max-w-6xl px-6 py-4">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <h1 className="text-xl font-bold text-slate-950">{areaDef.heading}</h1>
               <p className="text-sm text-slate-600">
-                行を選ぶと右から引き出しが開き，他行を見ながら1クリックで切り替えられます
+                行を選ぶと右から詳細パネルが開きます（暗い背景をクリックすると閉じます）
               </p>
             </div>
             <span className="font-ui-mono text-sm font-semibold text-slate-600 tabular-nums whitespace-nowrap">
@@ -713,23 +709,29 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
         </main>
 
         {selectedItem && (
-          <aside
-            aria-label={`${selectedItem.title} の引き出し設定`}
-            className="animate-drawer-in fixed top-[58px] right-0 bottom-0 z-35 w-full max-w-[420px] border-l border-slate-300 bg-white shadow-2xl overflow-y-auto pb-24"
-          >
-            <div className="flex items-center justify-between border-b border-slate-200 bg-[#f8fafb] px-5 py-3.5">
-              <span className="text-sm font-bold text-[#0f4c5c] whitespace-nowrap">
-                インスペクタ引き出し
-              </span>
-              <button
-                type="button"
-                aria-label="引き出しを閉じる"
-                onClick={onBackToList}
-                className="ui-control rounded-md border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
+          <>
+            <div
+              aria-hidden="true"
+              onClick={onBackToList}
+              className="animate-backdrop-fade fixed inset-0 top-[58px] z-30 bg-slate-950/30 cursor-pointer"
+            />
+            <aside
+              aria-label={`${selectedItem.title} の詳細設定`}
+              className="animate-drawer-in fixed top-[58px] right-0 bottom-0 z-40 w-full max-w-[420px] border-l border-slate-300 bg-white shadow-2xl overflow-y-auto pb-12"
+            >
+              <div className="flex items-center justify-between border-b border-slate-200 bg-[#f8fafb] px-5 py-3.5">
+                <span className="text-sm font-bold text-[#0f4c5c] whitespace-nowrap">
+                  詳細パネル
+                </span>
+                <button
+                  type="button"
+                  aria-label="詳細パネルを閉じる"
+                  onClick={onBackToList}
+                  className="ui-control rounded-md border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
 
             <div className="p-5 space-y-4">
               <div className="space-y-1.5">
@@ -794,12 +796,13 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                     onClick={() => onSubmitOption(selectedItem, chosenOption)}
                     className="ui-control w-full rounded-lg bg-[#0f4c5c] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0b3b47] cursor-pointer"
                   >
-                    引き出しから保存する
+                    設定を保存する
                   </button>
                 </div>
               )}
             </div>
           </aside>
+          </>
         )}
       </div>
     );

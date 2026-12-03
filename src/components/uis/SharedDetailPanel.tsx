@@ -122,7 +122,7 @@ function getInlineSkin(uiId: UiVariantId | undefined, chromeMode: ChromeMode | u
         activeOption: 'border-2 border-[#0061e0] bg-[#edf4ff] text-[#003b96] font-bold',
         idleOption: 'border border-slate-200 bg-white text-slate-800 hover:bg-slate-50',
         optionShape: 'rows',
-        saveLabel: 'カラム選択で保存'
+        saveLabel: '設定を保存する'
       };
     case 'u17':
       return {
@@ -148,7 +148,7 @@ function getInlineSkin(uiId: UiVariantId | undefined, chromeMode: ChromeMode | u
         activeOption: 'border-2 border-[#14532d] bg-green-50 text-[#14532d] font-bold',
         idleOption: 'border border-stone-200 bg-white text-stone-800 hover:border-[#14532d]',
         optionShape: 'grid',
-        saveLabel: '変更内容を照合する'
+        saveLabel: '設定を保存する'
       };
     case 'u22':
       return {
@@ -345,48 +345,50 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
   }
 
   // ------------------------------------------------------------------
-  // 1. GOV.UK Summary List Layout (U15: 公的標準表＋正方形ラジオ)
+  // 1. GOV.UK Summary List Layout (U15: 公的標準表＋正方形ラジオ・標準文字サイズ＆0pxスクロール)
   // ------------------------------------------------------------------
   if (uiId === 'u15' || mode === 'large') {
     return (
-      <div className="font-lms-standard animate-panel-reveal rounded-none border-2 border-slate-950 bg-white p-7 space-y-6">
-        <div>
+      <div className="font-lms-standard animate-panel-reveal rounded-none border-2 border-slate-950 bg-white p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="text-sm font-bold tracking-wider text-slate-700">
+              2026年度後期 ／ {item.contextLabel}
+            </div>
+            <h3 className="mt-0.5 text-xl font-bold text-slate-950">{item.title}</h3>
+          </div>
           <button
             type="button"
             onClick={onBack}
-            className="ui-control inline-flex items-center gap-1 text-base font-medium text-slate-950 underline underline-offset-4 hover:bg-amber-100 px-1 py-0.5 cursor-pointer"
+            className="ui-control inline-flex items-center gap-1 border border-slate-900 bg-white px-3 py-1 text-sm font-semibold text-slate-950 hover:bg-amber-100 whitespace-nowrap cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             <span>一覧へ戻る</span>
           </button>
-          <div className="mt-3 text-sm font-bold uppercase tracking-wider text-slate-700">
-            2026年度後期 ／ {item.contextLabel}
-          </div>
-          <h3 className="mt-1 text-2xl font-bold text-slate-950">{item.title}</h3>
         </div>
 
-        <dl className="divide-y divide-slate-300 border-y border-slate-300 text-base">
-          <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
+        <dl className="divide-y divide-slate-300 border-y border-slate-300 text-sm">
+          <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
             <dt className="font-bold text-slate-900">進行ステータス</dt>
             <dd className="sm:col-span-2 text-slate-800">{item.statusLabel}</dd>
           </div>
-          <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
             <dt className="font-bold text-slate-900">期限・枠</dt>
             <dd className="sm:col-span-2 text-slate-800 tabular-nums">{item.dateLabel}</dd>
           </div>
-          <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
             <dt className="font-bold text-slate-900">現在の登録内容</dt>
             <dd className="sm:col-span-2 font-bold text-slate-950">{item.currentOption}</dd>
           </div>
-          <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3">
             <dt className="font-bold text-slate-900">案内・補足</dt>
             <dd className="sm:col-span-2 text-slate-800 leading-relaxed">{item.description}</dd>
           </div>
         </dl>
 
-        <fieldset className="space-y-3">
-          <legend className="text-lg font-bold text-slate-950">{item.settingLabel}</legend>
-          <div className="space-y-2.5" role="radiogroup" aria-label={item.settingLabel}>
+        <fieldset className="space-y-2.5">
+          <legend className="text-base font-bold text-slate-950">{item.settingLabel}</legend>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={item.settingLabel}>
             {item.options.map(opt => {
               const active = chosen === opt;
               return (
@@ -394,14 +396,14 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
                   key={opt}
                   type="button"
                   onClick={() => handleChoose(opt)}
-                  className={`ui-control flex w-full items-center gap-3.5 rounded-none border-2 px-4 py-3.5 text-left text-lg cursor-pointer ${
+                  className={`ui-control flex w-full items-center gap-3 rounded-none border-2 px-3.5 py-2.5 text-left text-sm cursor-pointer ${
                     active
                       ? 'border-slate-950 bg-amber-100 text-slate-950 font-bold'
                       : 'border-slate-500 bg-white text-slate-950 hover:border-slate-950'
                   }`}
                 >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-none border-2 border-slate-950 bg-white">
-                    {active && <span className="h-2.5 w-2.5 bg-slate-950" />}
+                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-none border-2 border-slate-950 bg-white">
+                    {active && <span className="h-2 w-2 bg-slate-950" />}
                   </span>
                   <span>{opt}</span>
                 </button>
@@ -415,9 +417,9 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
           <button
             type="button"
             onClick={handlePrimarySaveClick}
-            className="ui-control rounded-none border-b-4 border-slate-700 bg-slate-950 px-6 py-3 text-base font-bold text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer"
+            className="ui-control rounded-none border-b-4 border-slate-700 bg-slate-950 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer"
           >
-            この設定で確定する
+            設定を保存する
           </button>
         )}
       </div>
@@ -602,7 +604,7 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
               onClick={handlePrimarySaveClick}
               className="ui-control rounded-md bg-[#1a73e8] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1765cc] cursor-pointer"
             >
-              予定設定を保存
+              設定を保存する
             </button>
           </div>
         </div>
@@ -879,7 +881,7 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
               onClick={handlePrimarySaveClick}
               className="ui-control rounded bg-[#0f6cbd] px-5 py-2 text-sm font-semibold text-white hover:bg-[#115ea3] cursor-pointer"
             >
-              このペインで保存する
+              設定を保存する
             </button>
           </div>
         </div>

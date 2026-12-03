@@ -16,7 +16,7 @@ import type {
   WorkItem
 } from '../types/experiment';
 
-export const SCHEMA_VERSION = '2026.11-adaptive-studio-v11';
+export const SCHEMA_VERSION = '2026.12-adaptive-studio-v12';
 
 export interface EvaluationQuestion {
   key: 'easeRating' | 'findabilityRating' | 'naturalnessRating' | 'preferenceRating';
@@ -435,7 +435,12 @@ export function exportTrialsCsv(session: ExperimentSession): string {
     'block_index',
     'within_block_index',
     'target_ui_id',
+    'change_axis',
     'uses_recommendation',
+    'dom_nav_shift_px',
+    'dom_align_change_ratio',
+    'dom_hidden_ratio',
+    'dom_backdrop_blur_px',
     'displayed_ui_id',
     'completed_ui_id',
     'is_post_trigger',
@@ -493,7 +498,10 @@ export function exportTrialsCsv(session: ExperimentSession): string {
       r.totalMs && r.totalMs > 0 ? Math.round(((r.mouseDistancePx ?? 0) / r.totalMs) * 1000) : 0;
     const revertElapsedMs =
       r.revertAtMs !== null ? Math.max(0, Math.round(r.revertAtMs - r.startedAtMs)) : '';
-    const usesRec = UI_CATALOG_MAP[r.targetUiId]?.usesRecommendation ? 1 : 0;
+    const spec = UI_CATALOG_MAP[r.targetUiId];
+    const usesRec = spec?.usesRecommendation ? 1 : 0;
+    const changeAxis = spec?.changeAxis ?? '';
+    const domSnap = session.blockDomSummaries?.[r.targetUiId];
     return [
       session.config.participantId,
       r.triggerMode,
@@ -503,7 +511,12 @@ export function exportTrialsCsv(session: ExperimentSession): string {
       r.blockIndex,
       r.withinBlockIndex,
       r.targetUiId,
+      changeAxis,
       usesRec,
+      domSnap?.navShiftDistPx ?? '',
+      domSnap?.alignmentChangeRatio ?? '',
+      domSnap?.hiddenItemRatio ?? '',
+      domSnap?.maxBackdropBlurPx ?? '',
       r.displayedUiId,
       r.completedUiId,
       r.isPostTrigger ? 1 : 0,
@@ -560,6 +573,10 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
     'block_index',
     'ui_id',
     'ui_name',
+    'change_axis',
+    'dom_nav_shift_px',
+    'dom_align_change_ratio',
+    'dom_backdrop_blur_px',
     'trigger_mode',
     'reverted_in_block',
     'ease_rating',
@@ -573,12 +590,18 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
     'submitted_at_iso'
   ];
 
-  const rows = session.evaluations.map(ev =>
-    [
+  const rows = session.evaluations.map(ev => {
+    const spec = UI_CATALOG_MAP[ev.uiId];
+    const domSnap = session.blockDomSummaries?.[ev.uiId];
+    return [
       session.config.participantId,
       ev.blockIndex,
       ev.uiId,
-      UI_CATALOG_MAP[ev.uiId].name,
+      spec.name,
+      spec.changeAxis ?? '',
+      domSnap?.navShiftDistPx ?? '',
+      domSnap?.alignmentChangeRatio ?? '',
+      domSnap?.maxBackdropBlurPx ?? '',
       ev.triggerMode,
       ev.revertedInBlock ? 1 : 0,
       ev.easeRating,
@@ -592,8 +615,8 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
       ev.submittedAtIso
     ]
       .map(escapeCsvCell)
-      .join(',')
-  );
+      .join(',');
+  });
 
   return '\uFEFF' + [headers.join(','), ...rows].join('\n');
 }

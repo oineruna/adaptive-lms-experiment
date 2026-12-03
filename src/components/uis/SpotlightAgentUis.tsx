@@ -316,18 +316,18 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
   const largeCtaBg = 'bg-[#1e293b] text-white hover:bg-[#0f172a]';
 
   return (
-    <div className="font-lms-standard animate-stage-enter min-h-screen bg-[#fffdf7] text-slate-950 pb-20">
-      <header data-ui-role="nav-container" className={`sticky top-0 z-30 ${largeHeaderBorder} px-6 py-4`}>
-        <div className="mx-auto max-w-4xl space-y-3">
+    <div className="font-lms-standard animate-stage-enter min-h-screen bg-[#fffdf7] text-slate-950 pb-8">
+      <header data-ui-role="nav-container" className={`sticky top-0 z-30 ${largeHeaderBorder} px-6 py-3`}>
+        <div className="mx-auto max-w-4xl space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <Type className="h-6 w-6 text-amber-400" aria-hidden="true" />
-              <span className="text-xl font-bold text-white">
+            <div className="flex items-center gap-2">
+              <Type className="h-5 w-5 text-amber-400" aria-hidden="true" />
+              <span className="text-lg font-bold text-white">
                 ClearRead Campus
               </span>
             </div>
-            <span className="border border-amber-400 bg-amber-100 px-3 py-1 text-sm font-bold text-slate-950">
-              高可読・誤読防止モード
+            <span className="border border-amber-400 bg-amber-100 px-2.5 py-0.5 text-sm font-bold text-slate-950">
+              公的標準レイアウト
             </span>
           </div>
           <nav aria-label="領域選択タブ" className="flex flex-wrap gap-2">
@@ -340,7 +340,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
                   data-ui-role="nav-item"
                   data-ui-key={area.id}
                   onClick={() => onSelectDomain(area.id)}
-                  className={`ui-control rounded-none border-2 px-4 py-2 text-base font-bold whitespace-nowrap cursor-pointer ${
+                  className={`ui-control rounded-none border-2 px-3.5 py-1.5 text-sm font-bold whitespace-nowrap cursor-pointer ${
                     active
                       ? largeActiveBtn
                       : 'border-slate-500 bg-slate-800 text-white hover:border-amber-300'
@@ -354,10 +354,10 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-6 py-4 space-y-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-slate-950">{areaDef.heading}</h1>
-          <p className="text-base text-slate-700">{areaDef.subtitle}</p>
+      <main className="mx-auto max-w-4xl px-6 py-4 space-y-3">
+        <div className="space-y-0.5">
+          <h1 className="text-xl font-bold text-slate-950">{areaDef.heading}</h1>
+          <p className="text-sm text-slate-700">{areaDef.subtitle}</p>
         </div>
 
         {selectedItem ? (
@@ -371,7 +371,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
             onSubmitOption={onSubmitOption}
           />
         ) : (
-          <div data-ui-role="list-container" className="border-y-2 border-slate-950 divide-y-2 divide-slate-300">
+          <div data-ui-role="list-container" className="border-y-2 border-slate-950 divide-y divide-slate-300">
             {items.map(item => (
               <button
                 key={item.id}
@@ -379,26 +379,26 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
                 data-ui-role="work-item"
                 data-ui-key={item.id}
                 onClick={() => onOpenItem(item)}
-                className={`ui-control group flex w-full flex-wrap items-center justify-between gap-4 py-5 px-3 text-left cursor-pointer ${
+                className={`ui-control group flex w-full flex-wrap items-center justify-between gap-4 py-3 px-3 text-left cursor-pointer ${
                   item.isArchived ? 'bg-slate-100 hover:bg-slate-200/70' : 'bg-white hover:bg-amber-50/40'
                 }`}
               >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="border border-slate-900 bg-amber-100 px-3 py-0.5 text-base font-bold text-slate-950 whitespace-nowrap">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="border border-slate-900 bg-amber-100 px-2.5 py-0.5 text-sm font-bold text-slate-950 whitespace-nowrap">
                       {item.statusLabel}
                     </span>
-                    <span className="text-xl font-bold text-slate-950 underline decoration-2 underline-offset-4">
+                    <span className="text-base font-bold text-slate-950 underline decoration-2 underline-offset-4">
                       {item.title}
                     </span>
                   </div>
-                  <div className="text-base font-medium text-slate-800 tabular-nums">
+                  <div className="text-sm font-medium text-slate-800 tabular-nums">
                     {item.contextLabel} ／ {item.dateLabel} ／ 現在：{item.currentOption}
                   </div>
                 </div>
-                <span className={`inline-flex items-center gap-2 px-5 py-3 text-base font-bold whitespace-nowrap ${largeCtaBg}`}>
+                <span className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold whitespace-nowrap ${largeCtaBg}`}>
                   <span>設定する</span>
-                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </button>
             ))}
