@@ -231,11 +231,11 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
 
     return (
       <div className={`animate-stage-enter flex min-h-screen bg-white text-[#252423] ${rootFont}`}>
-        <aside data-ui-role="nav-container" className={`w-40 shrink-0 text-white flex flex-col py-5 space-y-4 ${railClass}`}>
-          <div className="text-sm font-bold tracking-tight text-white/95 px-4">
+        <aside data-ui-role="nav-container" className={`w-44 shrink-0 text-white flex flex-col justify-between py-4 ${railClass}`}>
+          <div className="text-base font-bold tracking-tight text-white/95 px-4">
             {isNeutral ? 'Academic' : 'SplitMail'}
           </div>
-          <nav aria-label="領域メニュー" className="w-full px-2.5 space-y-1.5">
+          <nav aria-label="領域メニュー" className="my-auto w-full px-2.5 space-y-1.5 py-4">
             {DOMAIN_AREAS.map(area => {
               const active = area.id === activeDomain;
               return (
@@ -255,14 +255,15 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
               );
             })}
           </nav>
+          <div className="px-4 text-sm text-white/60">常設3ペイン</div>
         </aside>
 
         <section className="w-80 lg:w-96 shrink-0 border-r border-[#edebe9] bg-white flex flex-col">
-          <div className="border-b border-[#edebe9] bg-[#faf9f8] px-4 py-3.5">
-            <h1 className="text-lg font-bold text-[#252423]">{areaDef.label} 受信ボックス</h1>
-            <p className="text-sm text-[#605e5c]">{areaDef.heading}</p>
+          <div className="border-b border-[#edebe9] bg-[#faf9f8] px-4 py-2.5 flex items-baseline justify-between gap-2">
+            <h1 className="text-base font-bold text-[#252423]">{areaDef.label} 一覧</h1>
+            <span className="text-sm text-[#605e5c] tabular-nums">{items.length}件</span>
           </div>
-          <div data-ui-role="list-container" className="flex-1 divide-y divide-[#edebe9] overflow-y-auto pb-28">
+          <div data-ui-role="list-container" className="flex-1 divide-y divide-[#edebe9] overflow-y-auto pb-2">
             {items.map(item => {
               const current = activeItem?.id === item.id;
               return (
@@ -275,34 +276,38 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
                     setSplitActiveId(item.id);
                     onOpenItem(item);
                   }}
-                  className={`ui-control w-full px-4 py-3.5 text-left cursor-pointer ${
+                  className={`ui-control w-full px-3.5 py-2 text-left cursor-pointer ${
                     current ? selectedAccentBg : 'hover:bg-[#f3f2f1]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 text-sm text-[#605e5c] tabular-nums">
-                    <span className="flex items-center gap-2 font-semibold">
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <span className="flex items-center gap-1.5 min-w-0">
                       {!item.isArchived && (
                         <span
-                          className={`h-2 w-2 rounded-full ${
+                          className={`h-2 w-2 rounded-full shrink-0 ${
                             isNeutral ? 'bg-zinc-900' : 'bg-[#0f6cbd]'
                           }`}
                         />
                       )}
-                      <span>{item.statusLabel}</span>
+                      <span className="text-[15px] font-bold text-[#252423] truncate">{item.title}</span>
                     </span>
-                    <span className="whitespace-nowrap">{item.dateLabel}</span>
+                    <span className="text-sm font-semibold text-[#605e5c] tabular-nums whitespace-nowrap shrink-0">
+                      {item.dateLabel}
+                    </span>
                   </div>
-                  <div className="mt-1 text-base font-bold text-[#252423]">{item.title}</div>
-                  <div className="text-sm text-[#605e5c]">{item.contextLabel}</div>
+                  <div className="mt-0.5 flex items-center justify-between gap-2 text-sm text-[#605e5c]">
+                    <span className="truncate">{item.contextLabel}</span>
+                    <span className="whitespace-nowrap shrink-0">{item.statusLabel}</span>
+                  </div>
                 </button>
               );
             })}
           </div>
         </section>
 
-        <main className="flex-1 bg-[#faf9f8] p-8 pb-28">
+        <main className="flex-1 bg-[#faf9f8] p-5 pb-6">
           {activeItem ? (
-            <div className="max-w-2xl rounded-lg border border-[#edebe9] bg-white p-6">
+            <div className="max-w-2xl rounded-lg border border-[#edebe9] bg-white p-5">
               <SharedDetailPanel
                 item={activeItem}
                 uiId={uiId}
@@ -319,198 +324,155 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
   }
 
   // ------------------------------------------------------------------
-  // U06：Airtable / Sheets 風 高密度データ台帳（Deep Teal 固有色）
+  // U06：1ページ完結・10行コンパクトテーブル＋各行セレクト＆保存（U06案1・ボタン数1/5・スクロール0）
   // ------------------------------------------------------------------
   if (uiId === 'u06') {
     const applyBtn = 'bg-[#0f766e] hover:bg-[#115e59]';
 
     return (
       <div
-        className={`animate-stage-enter min-h-screen bg-[#f0f7f6] text-zinc-900 pb-20 ${
+        className={`animate-stage-enter min-h-screen bg-[#f0f7f6] text-zinc-900 pb-4 ${
           isNeutral ? 'font-lms-standard' : 'font-ui-modern'
         }`}
       >
-        <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b border-teal-900 bg-[#134e4a] text-white px-6 py-3 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Rows3 className="h-5 w-5 text-teal-200" aria-hidden="true" />
-            <span className="text-base font-bold whitespace-nowrap">
-              {isNeutral ? 'RegSheet' : 'RegSheet Pro'}
+        <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b border-teal-900 bg-[#134e4a] text-white px-5 py-2">
+          <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
+            <div className="flex items-center gap-2.5 justify-self-start">
+              <Rows3 className="h-5 w-5 text-teal-200 shrink-0" aria-hidden="true" />
+              <span className="text-base font-bold whitespace-nowrap">InlineTable</span>
+            </div>
+
+            <nav aria-label="インライン領域メニュー" className="flex flex-wrap items-center justify-center gap-1.5 justify-self-center">
+              {DOMAIN_AREAS.map(area => {
+                const active = area.id === activeDomain;
+                return (
+                  <button
+                    key={area.id}
+                    type="button"
+                    data-ui-role="nav-item"
+                    data-ui-key={area.id}
+                    onClick={() => onSelectDomain(area.id)}
+                    className={`ui-control inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                      active ? 'bg-white text-teal-950 font-bold' : 'text-teal-100 hover:bg-teal-800'
+                    }`}
+                  >
+                    {domainIcon(area.id, 'h-4 w-4 shrink-0')}
+                    <span>{area.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <span className="hidden lg:inline-block justify-self-end text-sm text-teal-100 whitespace-nowrap">
+              1画面完結テーブル
             </span>
           </div>
-          <nav aria-label="台帳メニュー" className="flex flex-wrap gap-1.5">
-            {DOMAIN_AREAS.map(area => {
-              const active = area.id === activeDomain;
-              return (
-                <button
-                  key={area.id}
-                  type="button"
-                  data-ui-role="nav-item"
-                  data-ui-key={area.id}
-                  onClick={() => onSelectDomain(area.id)}
-                  className={`ui-control rounded-md px-3 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
-                    active ? 'bg-white text-teal-950' : 'text-teal-100 hover:bg-teal-800'
-                  }`}
-                >
-                  {area.label}
-                </button>
-              );
-            })}
-          </nav>
         </header>
 
-        <main className="w-full px-6 py-4 space-y-3">
+        <main className="mx-auto max-w-[1380px] px-5 py-3 space-y-2.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h1 className="text-xl font-bold text-zinc-950">{areaDef.heading}（台帳表示）</h1>
-              <p className="text-sm text-zinc-600">
-                「詳細確認」でコメントを表示し，右端の選択肢を選んで「保存」を押してください
-              </p>
+            <div className="flex flex-wrap items-baseline gap-3">
+              <h1 className="text-lg font-bold text-zinc-950">{areaDef.heading}</h1>
+              <span className="text-sm text-zinc-600">
+                対象行のプルダウンで操作を選び，右端の「保存」を押してください（画面遷移なし）
+              </span>
             </div>
-            <span className="font-ui-mono text-sm font-semibold text-zinc-600 tabular-nums">
-              ROWS: {items.length}
+            <span className="text-sm font-semibold text-teal-900 tabular-nums whitespace-nowrap">
+              全 {items.length} 件
             </span>
-          </div>
-
-          {/* 固定高さの詳細・コメント表示枠（行選択時に表の高さが変わらないように常設） */}
-          <div
-            className={`min-h-[64px] rounded-lg border px-4 py-3 text-sm flex items-center justify-between gap-3 ${
-              selectedItem
-                ? 'border-teal-400 bg-teal-50 text-teal-950'
-                : items.some(i => i.statusLabel === 'コメントあり')
-                  ? 'border-teal-300 bg-white text-teal-900'
-                  : 'border-zinc-200 bg-white text-zinc-600'
-            }`}
-          >
-            {selectedItem ? (
-              <div className="space-y-0.5">
-                <div className="font-bold text-teal-950">
-                  選択中の詳細：{selectedItem.title}（{selectedItem.contextLabel} ／ {selectedItem.dateLabel}）
-                </div>
-                <div className="text-teal-950">{selectedItem.description}</div>
-              </div>
-            ) : (
-              <div className="font-medium">
-                各項目の「詳細確認」ボタンまたは項目名をクリックすると，ここに教員コメント・案内が表示されます．
-              </div>
-            )}
           </div>
 
           {errorFeedback && (
-            <div className="flex items-center gap-2 rounded-lg border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-900">
+            <div className="flex items-center gap-2 rounded-lg border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-900">
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{errorFeedback}</span>
             </div>
           )}
 
-          <div data-ui-role="list-container" className="overflow-x-auto rounded-lg border border-zinc-300 bg-white">
-            <table className="w-full border-collapse text-left text-sm tabular-nums">
-              <thead className="border-b border-zinc-300 bg-zinc-100 text-zinc-800">
-                <tr>
-                  <th className="font-ui-mono px-3 py-3 font-bold whitespace-nowrap">ID</th>
-                  <th className="px-3 py-3 font-bold whitespace-nowrap">状態</th>
-                  <th className="px-4 py-3 font-bold whitespace-nowrap">項目名・詳細</th>
-                  <th className="px-3 py-3 font-bold whitespace-nowrap">区分・担当</th>
-                  <th className="px-3 py-3 font-bold whitespace-nowrap">期日・状況</th>
-                  <th className="px-4 py-3 font-bold whitespace-nowrap">選択肢</th>
-                  <th className="px-4 py-3 font-bold whitespace-nowrap text-right">確定</th>
+          <div
+            data-ui-role="list-container"
+            className="overflow-x-auto rounded-xl border border-teal-200 bg-white shadow-2xs"
+          >
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-teal-200 bg-[#e6f3f1] text-teal-950">
+                  <th className="py-2 pl-4 pr-3 font-bold whitespace-nowrap">項目名</th>
+                  <th className="py-2 px-3 font-bold">科目・内容</th>
+                  <th className="py-2 px-3 font-bold whitespace-nowrap">状態・期限</th>
+                  <th className="py-2 pl-3 pr-4 font-bold whitespace-nowrap text-right">操作（その場で保存）</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200">
+              <tbody className="divide-y divide-slate-200">
                 {items.map((item, idx) => {
                   const chosen = tableChoices[item.id] ?? item.currentOption;
-                  const isRowSelected = selectedItem?.id === item.id;
+                  const isCommentTask = item.statusLabel === 'コメントあり';
                   return (
                     <tr
                       key={item.id}
                       data-ui-role="work-item"
                       data-ui-key={item.id}
-                      className={
-                        isRowSelected
-                          ? 'bg-teal-50/70'
-                          : idx % 2 === 1
-                            ? 'bg-zinc-50/70'
-                            : 'bg-white'
-                      }
+                      className="hover:bg-teal-50/40"
                     >
-                      <td className="font-ui-mono px-3 py-3 text-zinc-500 whitespace-nowrap">
-                        {String(idx + 1).padStart(2, '0')}
+                      <td className="py-2 pl-4 pr-3 whitespace-nowrap align-middle">
+                        <span className="mr-2 text-sm text-zinc-400 tabular-nums">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="text-[15px] font-bold text-zinc-950">{item.title}</span>
                       </td>
-                      <td className="px-3 py-3 font-semibold text-zinc-800 whitespace-nowrap">
-                        {item.statusLabel}
-                      </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap">
-                        <div className="flex items-center gap-2.5">
-                          <button
-                            type="button"
-                            onClick={() => onOpenItem(item)}
-                            className="text-left font-bold text-zinc-950 hover:text-teal-800 cursor-pointer"
+                      <td className="py-2 px-3 align-middle">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+                          <span className="font-semibold text-zinc-700 whitespace-nowrap">
+                            {item.contextLabel}
+                          </span>
+                          <span
+                            className={
+                              isCommentTask
+                                ? 'rounded bg-teal-50 border border-teal-200 px-2 py-0.5 font-semibold text-teal-950'
+                                : 'text-zinc-600'
+                            }
                           >
-                            {item.title}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onOpenItem(item)}
-                            className={`ui-control rounded-md border px-2.5 py-1 text-xs font-bold whitespace-nowrap cursor-pointer ${
-                              isRowSelected
-                                ? 'border-teal-700 bg-teal-700 text-white'
-                                : 'border-teal-600 bg-teal-50 text-teal-900 hover:bg-teal-100'
-                            }`}
-                          >
-                            {isRowSelected ? '表示中' : '詳細確認'}
-                          </button>
+                            {item.description}
+                          </span>
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 text-zinc-600 whitespace-nowrap">
-                        {item.contextLabel}
+                      <td className="py-2 px-3 whitespace-nowrap align-middle">
+                        <div className="inline-flex items-center gap-2">
+                          <span className="rounded bg-teal-50 px-2 py-0.5 text-sm font-semibold text-teal-900">
+                            {item.statusLabel}
+                          </span>
+                          <span className="text-sm font-bold text-[#0f766e] tabular-nums">
+                            {item.dateLabel}
+                          </span>
+                        </div>
                       </td>
-                      <td className="font-ui-mono px-3 py-2.5 text-zinc-700 whitespace-nowrap">
-                        {item.dateLabel}
-                      </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap">
+                      <td className="py-2 pl-3 pr-4 whitespace-nowrap align-middle text-right">
                         {item.isArchived ? (
-                          <span className="text-zinc-500 font-medium">前年度記録・変更不可</span>
+                          <span className="text-sm font-medium text-zinc-500">変更不可</span>
                         ) : (
-                          <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label={`${item.title}の設定`}>
-                            {item.options.map(opt => {
-                              const active = chosen === opt;
-                              return (
-                                <button
-                                  key={opt}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={active}
-                                  onClick={() => {
-                                    onOpenItem(item);
-                                    setTableChoices(prev => ({ ...prev, [item.id]: opt }));
-                                  }}
-                                  className={`ui-control inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
-                                    active
-                                      ? 'border-teal-800 bg-teal-700 text-white shadow-xs'
-                                      : 'border-zinc-300 bg-white text-zinc-700 hover:border-teal-600'
-                                  }`}
-                                >
-                                  <span
-                                    className={`h-2 w-2 rounded-full shrink-0 ${
-                                      active ? 'bg-white' : 'border border-zinc-400 bg-transparent'
-                                    }`}
-                                    aria-hidden="true"
-                                  />
-                                  <span>{opt}</span>
-                                </button>
-                              );
-                            })}
+                          <div className="inline-flex items-center justify-end gap-2">
+                            <select
+                              aria-label={`${item.title}の設定`}
+                              value={chosen}
+                              onChange={e => {
+                                onOpenItem(item);
+                                setTableChoices(prev => ({ ...prev, [item.id]: e.target.value }));
+                              }}
+                              className="ui-control rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-zinc-900 focus:border-[#0f766e] focus:outline-none cursor-pointer"
+                            >
+                              {item.options.map(opt => (
+                                <option key={opt} value={opt}>
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => onSubmitOption(item, chosen)}
+                              className={`ui-control rounded-lg px-3.5 py-1.5 text-sm font-bold text-white whitespace-nowrap cursor-pointer ${applyBtn}`}
+                            >
+                              保存
+                            </button>
                           </div>
-                        )}
-                      </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap text-right">
-                        {!item.isArchived && (
-                          <button
-                            type="button"
-                            onClick={() => onSubmitOption(item, chosen)}
-                            className={`ui-control min-w-[76px] rounded-md border border-[#115e59] px-4 py-1.5 text-sm font-bold text-white whitespace-nowrap cursor-pointer ${applyBtn}`}
-                          >
-                            保存
-                          </button>
                         )}
                       </td>
                     </tr>

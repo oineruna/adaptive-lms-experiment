@@ -66,14 +66,14 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
     const rootFont = isNeutral ? 'font-lms-standard' : 'font-ui-modern';
 
     return (
-      <div className={`animate-stage-enter min-h-screen bg-[#f2f7f4] text-zinc-900 pb-20 ${rootFont}`}>
-        <header className="sticky top-0 z-30 border-b-2 border-[#14532d] bg-white px-6 py-4">
-          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
+      <div className={`animate-stage-enter min-h-screen bg-[#f2f7f4] text-zinc-900 pb-4 ${rootFont}`}>
+        <header className="sticky top-0 z-30 border-b-2 border-[#14532d] bg-white px-5 py-2.5">
+          <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
+            <div className="flex items-center gap-2 justify-self-start">
               <Lock className="h-4 w-4 text-[#14532d]" aria-hidden="true" />
-              <span className="text-lg font-bold text-[#14532d]">{brandName}</span>
+              <span className="text-base font-bold text-[#14532d]">{brandName}</span>
             </div>
-            <nav aria-label="進捗ステップ" className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
+            <nav aria-label="進捗ステップ" className="flex flex-wrap items-center justify-center gap-2 justify-self-center text-sm tabular-nums">
               {[
                 { step: 1, label: '1. 領域を選ぶ' },
                 { step: 2, label: '2. 項目を選ぶ' },
@@ -108,10 +108,13 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
                 );
               })}
             </nav>
+            <span className="hidden lg:inline-block justify-self-end text-sm text-zinc-600 whitespace-nowrap">
+              3ステップ操作
+            </span>
           </div>
         </header>
 
-        <main className="mx-auto max-w-4xl px-6 py-4">
+        <main className="mx-auto max-w-5xl px-6 py-3">
           {selectedItem ? (
             <SharedDetailPanel
               item={selectedItem}
@@ -161,25 +164,25 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
               </div>
             </section>
           ) : (
-            <section className="animate-panel-reveal space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h1 className="text-2xl font-bold text-zinc-950">
+            <section className="animate-panel-reveal space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-green-200 pb-2">
+                <div className="flex flex-wrap items-baseline gap-3">
+                  <h1 className="text-lg font-bold text-zinc-950">
                     Step 2：{areaDef.label}の項目を選択
                   </h1>
-                  <p className="text-sm text-zinc-600">
-                    年度（2026年度）を確かめて項目を開くと，Step 3で変更前後の差分確認ができます．
-                  </p>
+                  <span className="text-sm text-zinc-600">
+                    対象項目を開くと Step 3 の設定画面へ進みます
+                  </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setWizardStep(1)}
-                  className="ui-control rounded-md border border-zinc-300 bg-white px-4 py-1.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+                  className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1 text-sm font-semibold text-zinc-700 hover:bg-zinc-100 whitespace-nowrap cursor-pointer"
                 >
                   Step 1（領域選択）へ戻る
                 </button>
               </div>
-              <div data-ui-role="list-container" className="space-y-2.5">
+              <div data-ui-role="list-container" className="space-y-1.5">
                 {items.map(item => (
                   <button
                     key={item.id}
@@ -187,24 +190,24 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
                     data-ui-role="work-item"
                     data-ui-key={item.id}
                     onClick={() => onOpenItem(item)}
-                    className={`ui-control flex w-full items-center justify-between gap-4 rounded-xl border p-4 text-left cursor-pointer ${
+                    className={`ui-control flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-2 text-left cursor-pointer ${
                       item.isArchived
                         ? 'border-zinc-200 bg-zinc-100 hover:border-zinc-400'
-                        : 'border-zinc-200 bg-white hover:border-zinc-900'
+                        : 'border-zinc-200 bg-white hover:border-[#14532d]'
                     }`}
                   >
-                    <div className="space-y-0.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded bg-zinc-100 px-2.5 py-0.5 text-sm font-semibold text-zinc-700 whitespace-nowrap">
-                          {item.statusLabel}
-                        </span>
-                        <span className="text-base font-bold text-zinc-950">{item.title}</span>
-                      </div>
-                      <div className="text-sm text-zinc-600">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="rounded bg-zinc-100 px-2 py-0.5 text-sm font-semibold text-zinc-700 whitespace-nowrap shrink-0">
+                        {item.statusLabel}
+                      </span>
+                      <span className="text-[15px] font-bold text-zinc-950 whitespace-nowrap">
+                        {item.title}
+                      </span>
+                      <span className="text-sm text-zinc-600 truncate">
                         {item.contextLabel} ・ 現在：{item.currentOption}
-                      </div>
+                      </span>
                     </div>
-                    <span className="font-ui-mono inline-flex items-center gap-1 text-sm font-semibold text-zinc-900 whitespace-nowrap tabular-nums">
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-900 whitespace-nowrap tabular-nums shrink-0">
                       <span>{item.dateLabel}</span>
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </span>

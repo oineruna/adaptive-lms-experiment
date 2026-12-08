@@ -67,7 +67,7 @@ function getInlineSkin(uiId: UiVariantId | undefined, chromeMode: ChromeMode | u
       activeOption: 'border-2 border-zinc-900 bg-zinc-100 text-zinc-950 font-bold',
       idleOption: 'border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-500',
       optionShape: isLarge ? 'grid' : 'rows',
-      saveLabel: uiId === 'u20' ? '変更内容を照合する' : '設定を保存する'
+      saveLabel: '設定を保存する'
     };
   }
 
@@ -821,13 +821,7 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
             <Mail className="h-4 w-4" aria-hidden="true" />
             <span>{item.contextLabel}</span>
           </div>
-          <button
-            type="button"
-            onClick={onBack}
-            className="ui-control rounded border border-[#d2d0ce] bg-white px-3 py-1 text-sm font-medium text-[#323130] hover:bg-[#f3f2f1] cursor-pointer"
-          >
-            選択解除
-          </button>
+          <span className="text-sm text-[#605e5c]">現在：{item.currentOption}</span>
         </div>
 
         <h3 className="text-lg font-bold text-[#252423]">{item.title}</h3>
@@ -1125,14 +1119,16 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
           </div>
           <h3 className="text-xl font-bold text-zinc-950">{item.title}</h3>
         </div>
-        <button
-          type="button"
-          onClick={onBack}
-          className={`ui-control inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold whitespace-nowrap cursor-pointer ${skin.backBtn}`}
-        >
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          <span>一覧へ戻る</span>
-        </button>
+        {uiId !== 'u16' && (
+          <button
+            type="button"
+            onClick={onBack}
+            className={`ui-control inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold whitespace-nowrap cursor-pointer ${skin.backBtn}`}
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            <span>一覧へ戻る</span>
+          </button>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-zinc-700 tabular-nums">

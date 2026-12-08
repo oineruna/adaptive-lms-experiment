@@ -60,9 +60,9 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
     const rootFont = isNeutral ? 'font-lms-standard' : 'font-ui-modern';
 
     return (
-      <div className={`animate-stage-enter min-h-screen bg-[#dce4f0] p-4 pb-20 text-slate-900 ${rootFont}`}>
-        <div className="mx-auto max-w-7xl overflow-hidden rounded-xl border border-blue-200 bg-white shadow-md">
-          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-blue-200 bg-[#edf3fc] px-5 py-3">
+      <div className={`animate-stage-enter min-h-screen bg-[#dce4f0] p-3 text-slate-900 flex flex-col ${rootFont}`}>
+        <div className="mx-auto flex w-full max-w-[1380px] flex-1 flex-col overflow-hidden rounded-xl border border-blue-200 bg-white shadow-md">
+          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-blue-200 bg-[#edf3fc] px-5 py-2.5">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5" aria-hidden="true">
                 <span className="h-3 w-3 rounded-full bg-rose-400" />
@@ -72,7 +72,7 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
               <span className="text-base font-bold text-[#1e3a8a]">
                 ColumnDesk
               </span>
-              <span className="font-ui-mono text-sm text-slate-500">
+              <span className="text-sm text-slate-600">
                 / 2026年度後期 / {areaDef.label}
                 {selectedItem ? ` / ${selectedItem.title}` : ''}
               </span>
@@ -80,36 +80,38 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
             <span className="text-sm font-medium text-blue-800">3列カラム同期ナビ</span>
           </header>
 
-          <div className="grid min-h-[580px] grid-cols-1 divide-y divide-slate-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-            <nav data-ui-role="nav-container" aria-label="カラム領域メニュー" className="bg-[#f8f9fb] p-3 lg:col-span-3 space-y-1">
+          <div className="grid flex-1 grid-cols-1 divide-y divide-slate-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+            <nav data-ui-role="nav-container" aria-label="カラム領域メニュー" className="bg-[#f8f9fb] p-3 lg:col-span-3 flex flex-col">
               <div className="px-2.5 pb-2 text-sm font-bold text-zinc-500">領域フォルダ</div>
-              {DOMAIN_AREAS.map(area => {
-                const active = area.id === activeDomain;
-                return (
-                  <button
-                    key={area.id}
-                    type="button"
-                    data-ui-role="nav-item"
-                    data-ui-key={area.id}
-                    onClick={() => onSelectDomain(area.id)}
-                    className={`ui-control flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-semibold whitespace-nowrap cursor-pointer ${
-                      active ? activeBadge : 'text-zinc-800 hover:bg-slate-200/70'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Folder className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{area.label}</span>
-                    </span>
-                    <ChevronRight className="h-4 w-4 opacity-75" aria-hidden="true" />
-                  </button>
-                );
-              })}
+              <div className="my-auto space-y-1.5 py-2">
+                {DOMAIN_AREAS.map(area => {
+                  const active = area.id === activeDomain;
+                  return (
+                    <button
+                      key={area.id}
+                      type="button"
+                      data-ui-role="nav-item"
+                      data-ui-key={area.id}
+                      onClick={() => onSelectDomain(area.id)}
+                      className={`ui-control flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                        active ? activeBadge : 'text-zinc-800 hover:bg-slate-200/70'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Folder className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{area.label}</span>
+                      </span>
+                      <ChevronRight className="h-4 w-4 opacity-75" aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
             </nav>
 
-            <section data-ui-role="list-container" aria-label="項目リストカラム" className="bg-white p-3 lg:col-span-4 space-y-1 overflow-y-auto">
-              <div className="flex items-center justify-between px-2.5 pb-2 text-sm font-bold text-zinc-500">
+            <section data-ui-role="list-container" aria-label="項目リストカラム" className="bg-white p-2.5 lg:col-span-4 space-y-1">
+              <div className="flex items-center justify-between px-2.5 pb-1 text-sm font-bold text-zinc-500">
                 <span>{areaDef.label}の項目</span>
-                <span className="font-ui-mono tabular-nums">{items.length}</span>
+                <span className="tabular-nums">{items.length}件</span>
               </div>
               {items.map(item => {
                 const active = selectedItem?.id === item.id;
@@ -120,7 +122,7 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
                     data-ui-role="work-item"
                     data-ui-key={item.id}
                     onClick={() => onOpenItem(item)}
-                    className={`ui-control flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left cursor-pointer ${
+                    className={`ui-control flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left cursor-pointer ${
                       active
                         ? activeBadge
                         : item.isArchived
@@ -128,23 +130,32 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
                           : 'text-zinc-900 hover:bg-slate-100'
                     }`}
                   >
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-bold">{item.title}</div>
-                      <div
-                        className={`font-ui-mono text-sm truncate tabular-nums ${
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="truncate text-[15px] font-bold">{item.title}</span>
+                      <span
+                        className={`text-sm truncate ${
                           active ? 'text-white/90' : 'text-zinc-500'
                         }`}
                       >
-                        {item.dateLabel} · {item.statusLabel}
-                      </div>
+                        {item.statusLabel}
+                      </span>
                     </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 opacity-75" aria-hidden="true" />
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span
+                        className={`text-sm font-semibold tabular-nums whitespace-nowrap ${
+                          active ? 'text-white' : 'text-zinc-700'
+                        }`}
+                      >
+                        {item.dateLabel}
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 opacity-75" aria-hidden="true" />
+                    </div>
                   </button>
                 );
               })}
             </section>
 
-            <main className="bg-[#fcfcfd] p-5 lg:col-span-5">
+            <main className="bg-[#fcfcfd] p-4 lg:col-span-5">
               {selectedItem ? (
                 <SharedDetailPanel
                   item={selectedItem}

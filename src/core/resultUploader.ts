@@ -1,11 +1,11 @@
 import { exportEvaluationsCsv, exportTrialsCsv } from './sessionEngine';
-import type { ExperimentSession } from '../types/experiment';
+import type { ExperimentSession, FinalPreferenceSurveyResponse } from '../types/experiment';
 
 export type UploadState = 'idle' | 'uploading' | 'uploaded' | 'local-only' | 'error';
 
 export interface UploadResult {
   state: UploadState;
-  target: 'supabase' | 'webhook' | 'local';
+  target: 'vercel-blob' | 'supabase' | 'webhook' | 'local';
   message: string;
 }
 
@@ -18,6 +18,7 @@ interface UploadPayload {
   consented_at_iso: string | null;
   started_at_iso: string;
   finished_at_iso: string | null;
+  final_preference: FinalPreferenceSurveyResponse | null;
   post_experiment_note: string;
   ui_order: string[];
   trials_csv: string;
@@ -40,7 +41,11 @@ export function hasConfiguredRemoteEndpoint(): boolean {
   const env = import.meta.env;
   const hasSupabase = Boolean(env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY);
   const hasWebhook = Boolean(env.VITE_RESULT_WEBHOOK_URL);
-  return hasSupabase || hasWebhook;
+  const isHostedHttp =
+    typeof window !== 'undefined' &&
+    window.location.protocol === 'https:' &&
+    !window.location.hostname.includes('localhost');
+  return isHostedHttp || hasSupabase || hasWebhook;
 }
 
 export async function uploadSessionResult(
@@ -54,7 +59,8 @@ export async function uploadSessionResult(
     consented_at_iso: session.consentedAtIso ?? null,
     started_at_iso: session.startedAtIso,
     finished_at_iso: session.finishedAtIso ?? new Date().toISOString(),
-    post_experiment_note: session.postExperimentNote ?? '',
+    final_preference: session.finalPreference ?? null,
+    post_experiment_note: session.postExperimentNote ?? session.finalPreference?.reasonNote ?? '',
     ui_order: session.uiOrder,
     trials_csv: exportTrialsCsv(session),
     evaluations_csv: exportEvaluationsCsv(session),
@@ -64,6 +70,38 @@ export async function uploadSessionResult(
   // 万一の通信障害に備えて端末側にも必ずバックアップを残す
   saveLocalBackup(payload);
 
+  // 1. まず同一オリジンの Vercel Blob 自動保存 API（/api/submit）へ送信
+  try {
+    const res = await fetch('/api/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const contentType = res.headers.get('content-type') ?? '';
+    if (res.ok && contentType.includes('application/json')) {
+      const json = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+      if (json?.ok) {
+        return {
+          state: 'uploaded',
+          target: 'vercel-blob',
+          message: '回答データのサーバ自動保存（Vercel Blob）が完了しました．'
+        };
+      }
+    }
+    // ローカル Vite dev 環境（404 や text/html 応答）の場合は下のフォールバックへ進む
+    if (res.status >= 500 && contentType.includes('application/json')) {
+      const errJson = (await res.json().catch(() => null)) as { error?: string } | null;
+      return {
+        state: 'error',
+        target: 'vercel-blob',
+        message: `サーバ保存時にエラーが発生しました（端末にバックアップ済み：${(errJson?.error ?? res.status).toString().slice(0, 60)}）．`
+      };
+    }
+  } catch {
+    // ネットワーク未接続またはローカル開発サーバ時はフォールバックへ
+  }
+
+  // 2. 任意フォールバック：Supabase / Webhook が設定されていればそちらへ送信
   const env = import.meta.env;
   const supabaseUrl = env.VITE_SUPABASE_URL?.trim();
   const supabaseKey = env.VITE_SUPABASE_ANON_KEY?.trim();
@@ -109,7 +147,6 @@ export async function uploadSessionResult(
     try {
       const res = await fetch(webhookUrl, {
         method: 'POST',
-        // text/plain を使うことで Google Apps Script の CORS プリフライトを回避
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
@@ -137,6 +174,6 @@ export async function uploadSessionResult(
   return {
     state: 'local-only',
     target: 'local',
-    message: '回答データをこの端末に安全に記録しました（自動送信先URL未設定のためローカル保存）．'
+    message: '回答データをこの端末に安全に記録しました（ローカル検証環境のため端末内保存）．'
   };
 }

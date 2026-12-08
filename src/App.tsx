@@ -12,8 +12,10 @@ import { ConsentGate } from './components/ConsentGate';
 import { CornerMissionWidget } from './components/CornerMissionWidget';
 import { DomDiffInspector } from './components/DomDiffInspector';
 import { EvaluationSheet } from './components/EvaluationSheet';
+import { FinalPreferenceSurvey } from './components/FinalPreferenceSurvey';
 import { ParticipantCompleteView } from './components/ParticipantCompleteView';
 import { StudioWorkbench } from './components/StudioWorkbench';
+import { TrialReadyGate } from './components/TrialReadyGate';
 import { AdaptiveStageRouter } from './components/uis/AdaptiveStageRouter';
 import {
   captureDomSnapshot,
@@ -36,9 +38,7 @@ import {
   createTrialRecord,
   evaluateOptionSubmit,
   logBackToList,
-  logInstructionRecheck,
   logItemSelect,
-  logMissionToggle,
   logNavClick,
   logRevertBaseline,
   mergeTelemetrySnapshot
@@ -56,6 +56,7 @@ import type {
   DomainAreaId,
   ExperimentConfig,
   ExperimentSession,
+  FinalPreferenceSurveyResponse,
   TrialRecord,
   TrialTelemetrySnapshot,
   UiVariantId,
@@ -68,24 +69,25 @@ type AppStage =
   | 'gallery'
   | 'experiment'
   | 'evaluation'
+  | 'final-survey'
   | 'complete'
   | 'analytics';
 
-const STORAGE_KEY = 'adaptive-ui-studio-session-v12';
-const CONFIG_STORAGE_KEY = 'adaptive-ui-studio-draft-config-v9';
+const STORAGE_KEY = 'adaptive-ui-studio-session-v14';
+const CONFIG_STORAGE_KEY = 'adaptive-ui-studio-draft-config-v10';
 
-// 4×4×4 均等12種（軸C 予測系なし）：左ナビ/分割4種・上部タブ4種・独立/視覚/安全4種
+// 4×4×4 均等12種（軸C 予測系なし）：空間分割4種・上部タブ4種・集中/視覚/段階4種
 export const MAIN_12_SET: UiVariantId[] = [
   'u00',
   'u05',
   'u16',
-  'u28',
+  'u30',
   'u01',
   'u02',
+  'u03',
   'u06',
-  'u30',
+  'u08',
   'u15',
-  'u19',
   'u20',
   'u26'
 ];
@@ -355,7 +357,8 @@ export default function App() {
   const [expDomain, setExpDomain] = useState<DomainAreaId>('announcements');
   const [expSelectedItem, setExpSelectedItem] = useState<WorkItem | null>(null);
   const [expFeedback, setExpFeedback] = useState<string>('');
-  const [trialTransitionNotice, setTrialTransitionNotice] = useState<string | null>(null);
+  const [trialReady, setTrialReady] = useState<boolean>(false);
+  const [justSavedPrevTrial, setJustSavedPrevTrial] = useState<boolean>(false);
   const [uploadResult, setUploadResult] = useState<UploadResult>({
     state: 'idle',
     target: 'local',
@@ -363,21 +366,9 @@ export default function App() {
   });
   const telemetryRef = useRef<MutableTelemetry>(createEmptyTelemetry(0));
   const expStageRef = useRef<HTMLDivElement | null>(null);
-  const transitionTimerRef = useRef<number | null>(null);
   const expDomSnapshotsRef = useRef<
     Record<string, { blockIndex: number; snap: DomLayoutSnapshot }>
   >({});
-
-  const flashTrialTransition = (msg: string) => {
-    if (transitionTimerRef.current !== null) {
-      window.clearTimeout(transitionTimerRef.current);
-    }
-    setTrialTransitionNotice(msg);
-    transitionTimerRef.current = window.setTimeout(() => {
-      setTrialTransitionNotice(null);
-      transitionTimerRef.current = null;
-    }, 1500);
-  };
 
   const activeTrial = session?.plannedTrials[session.currentTrialIndex] ?? null;
 
@@ -386,6 +377,7 @@ export default function App() {
     if (session && session.schemaVersion !== SCHEMA_VERSION) {
       setSession(null);
       setActiveRecord(null);
+      setTrialReady(false);
       setStage('workbench');
     }
   }, [session]);
@@ -398,8 +390,21 @@ export default function App() {
     }
   }, [draftConfig]);
 
+  // 試行が切り替わるたびに中央カーソルリセット画面（TrialReadyGate）へ戻し，開始クリックまで計測を待機する
   useEffect(() => {
     if (stage !== 'experiment' || !session || !activeTrial) return;
+    setTrialReady(false);
+    setActiveRecord(null);
+    const targetDomainIdx = DOMAIN_AREAS.findIndex(a => a.id === activeTrial.mission.domain);
+    const nonTargetStart =
+      DOMAIN_AREAS[(Math.max(0, targetDomainIdx) + 1) % DOMAIN_AREAS.length]?.id ?? 'announcements';
+    setExpDomain(nonTargetStart);
+    setExpSelectedItem(null);
+    setExpFeedback('');
+  }, [stage, session?.currentTrialIndex]);
+
+  const handleBeginActiveTrial = () => {
+    if (!session || !activeTrial) return;
     const now = performance.now();
     const initialRecord = createTrialRecord(
       activeTrial,
@@ -409,17 +414,13 @@ export default function App() {
     );
     telemetryRef.current = createEmptyTelemetry(now);
     setActiveRecord(initialRecord);
-    const targetDomainIdx = DOMAIN_AREAS.findIndex(a => a.id === activeTrial.mission.domain);
-    const nonTargetStart =
-      DOMAIN_AREAS[(Math.max(0, targetDomainIdx) + 1) % DOMAIN_AREAS.length]?.id ?? 'announcements';
-    setExpDomain(nonTargetStart);
-    setExpSelectedItem(null);
-    setExpFeedback('');
-  }, [stage, session?.currentTrialIndex]);
+    setJustSavedPrevTrial(false);
+    setTrialReady(true);
+  };
 
   // 操作中の全客観行動ログ（クリック数・マウス移動距離・方向転換・スクロール・キー入力・迷い停止）を収集
   useEffect(() => {
-    if (stage !== 'experiment' || !activeTrial) return;
+    if (stage !== 'experiment' || !trialReady || !activeTrial) return;
 
     const recordActivity = (now: number) => {
       const t = telemetryRef.current;
@@ -556,7 +557,7 @@ export default function App() {
       window.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('blur', handleBlur);
     };
-  }, [stage, activeTrial?.globalIndex]);
+  }, [stage, trialReady, activeTrial?.globalIndex]);
 
   useEffect(() => {
     if (!session) return;
@@ -634,7 +635,7 @@ export default function App() {
 
   // 本番実験中のDOM実測スナップショットを被験者の邪魔にならないようバックグラウンドで自動記録
   useEffect(() => {
-    if (stage !== 'experiment' || !session || !activeTrial || !activeRecord) return;
+    if (stage !== 'experiment' || !trialReady || !session || !activeTrial || !activeRecord) return;
     if (expSelectedItem !== null) return;
     const displayedUiId = activeRecord.revertedToBaseline
       ? 'u00'
@@ -670,6 +671,7 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [
     stage,
+    trialReady,
     session?.currentTrialIndex,
     activeTrial,
     activeRecord?.revertedToBaseline,
@@ -697,7 +699,8 @@ export default function App() {
       blockDomSummaries: {}
     };
     expDomSnapshotsRef.current = {};
-    setTrialTransitionNotice(null);
+    setJustSavedPrevTrial(false);
+    setTrialReady(false);
     setSession(newSession);
     setPendingConfig(null);
     setStage('experiment');
@@ -717,6 +720,11 @@ export default function App() {
     setSession(savedSession);
     if (savedSession.pendingEvaluationBlockIndex !== null) {
       setStage('evaluation');
+    } else if (
+      savedSession.currentTrialIndex >= savedSession.plannedTrials.length &&
+      !savedSession.finalPreference
+    ) {
+      setStage('final-survey');
     } else {
       setStage('experiment');
     }
@@ -807,9 +815,9 @@ export default function App() {
       if (outcome.reason === 'archived_item') {
         setExpFeedback('受付終了の記録です．一覧から現行項目を選択してください．');
       } else if (outcome.reason === 'wrong_item') {
-        setExpFeedback('条件に一致する別の項目です．下の課題バーを確認して選び直してください．');
+        setExpFeedback('条件に一致する別の項目です．上の課題バーを確認して選び直してください．');
       } else {
-        setExpFeedback('選択肢が条件と一致しません．詳細の判定や課題バーを確認してください．');
+        setExpFeedback('選択肢が条件と一致しません．詳細の判定や上の課題バーを確認してください．');
       }
       return;
     }
@@ -822,6 +830,7 @@ export default function App() {
       !activeTrial.isPractice && (!nextTrial || nextTrial.blockIndex !== activeTrial.blockIndex);
 
     if (isEndOfRealBlock) {
+      setJustSavedPrevTrial(false);
       setSession({
         ...session,
         trialRecords: completedRecords,
@@ -832,19 +841,12 @@ export default function App() {
       return;
     }
 
+    setJustSavedPrevTrial(true);
     setSession({
       ...session,
       trialRecords: completedRecords,
       currentTrialIndex: nextIndex
     });
-    if (nextTrial) {
-      const totalInBlock = nextTrial.isPractice
-        ? session.config.practiceCount
-        : session.config.trialsPerBlock;
-      flashTrialTransition(
-        `保存しました → 次の課題（${nextTrial.withinBlockIndex + 1} / ${totalInBlock}）へ切り替わりました`
-      );
-    }
   };
 
   const triggerAutoUpload = (targetSession: ExperimentSession) => {
@@ -867,16 +869,28 @@ export default function App() {
       ...session,
       evaluations: updatedEvaluations,
       pendingEvaluationBlockIndex: null,
-      finishedAtIso: allFinished ? new Date().toISOString() : null
+      finishedAtIso: null
     };
 
     setSession(updatedSession);
     if (allFinished) {
-      setStage('complete');
-      triggerAutoUpload(updatedSession);
+      setStage('final-survey');
     } else {
       setStage('experiment');
     }
+  };
+
+  const handleFinalPreferenceSubmit = (response: FinalPreferenceSurveyResponse) => {
+    if (!session) return;
+    const completedSession: ExperimentSession = {
+      ...session,
+      finalPreference: response,
+      postExperimentNote: response.reasonNote || session.postExperimentNote || '',
+      finishedAtIso: new Date().toISOString()
+    };
+    setSession(completedSession);
+    setStage('complete');
+    triggerAutoUpload(completedSession);
   };
 
   // 開発者用スキップ（入力欄フォーカス中のみ除外して常時利用可）：
@@ -901,14 +915,22 @@ export default function App() {
         e.key === 'F10' || (noCtrlMetaAlt && e.shiftKey && e.key.toLowerCase() === 'c');
       if (!isSkipOne && !isSkipBlock) return;
 
-      if (stage === 'experiment' && session && activeTrial && activeRecord) {
+      if (stage === 'experiment' && session && activeTrial) {
         if (isSkipOne) {
           e.preventDefault();
           const now = performance.now();
+          const baseRec = activeRecord
+            ? mergeTelemetrySnapshot(activeRecord, telemetryRef.current)
+            : createTrialRecord(
+                activeTrial,
+                session.config.chromeMode,
+                now,
+                session.config.instructionMode ?? 'accuracy-priority'
+              );
           const skippedRecord: TrialRecord = {
-            ...mergeTelemetrySnapshot(activeRecord, telemetryRef.current),
+            ...baseRec,
             completedAtMs: now,
-            totalMs: Math.max(0, Math.round(now - activeRecord.startedAtMs))
+            totalMs: Math.max(0, Math.round(now - baseRec.startedAtMs))
           };
           const completedRecords = [...session.trialRecords, skippedRecord];
           const nextIndex = session.currentTrialIndex + 1;
@@ -917,6 +939,7 @@ export default function App() {
             !activeTrial.isPractice && (!nextTrial || nextTrial.blockIndex !== activeTrial.blockIndex);
 
           if (isEndOfRealBlock) {
+            setJustSavedPrevTrial(false);
             setSession({
               ...session,
               trialRecords: completedRecords,
@@ -925,6 +948,7 @@ export default function App() {
             });
             setStage('evaluation');
           } else {
+            setJustSavedPrevTrial(true);
             setSession({
               ...session,
               trialRecords: completedRecords,
@@ -943,7 +967,7 @@ export default function App() {
           ) {
             const tr = session.plannedTrials[nextIndex];
             const baseRec =
-              nextIndex === session.currentTrialIndex
+              nextIndex === session.currentTrialIndex && activeRecord
                 ? mergeTelemetrySnapshot(activeRecord, telemetryRef.current)
                 : createTrialRecord(
                     tr,
@@ -959,6 +983,7 @@ export default function App() {
             nextIndex++;
           }
           const completedRecords = [...session.trialRecords, ...skipped];
+          setJustSavedPrevTrial(false);
           if (activeTrial.isPractice) {
             setSession({
               ...session,
@@ -996,6 +1021,17 @@ export default function App() {
           '[DEBUG_SKIP]'
         );
         handleEvaluationSubmit(debugEval);
+      } else if (stage === 'final-survey' && session && (isSkipOne || isSkipBlock)) {
+        e.preventDefault();
+        const firstUi = session.uiOrder[0] ?? 'u00';
+        const lastUi = session.uiOrder[session.uiOrder.length - 1] ?? firstUi;
+        handleFinalPreferenceSubmit({
+          favoriteUiId: firstUi,
+          easiestUiId: firstUi,
+          hardestUiId: lastUi,
+          reasonNote: '[DEBUG_SKIP]',
+          submittedAtIso: new Date().toISOString()
+        });
       }
     };
 
@@ -1232,62 +1268,74 @@ export default function App() {
     );
   }
 
-  if (stage === 'experiment' && session && activeTrial && activeRecord) {
-    const displayedUiId = activeRecord.revertedToBaseline
-      ? 'u00'
-      : activeTrial.initialDisplayUiId;
-
+  if (stage === 'experiment' && session && activeTrial) {
     const totalInBlock = activeTrial.isPractice
       ? session.config.practiceCount
       : session.config.trialsPerBlock;
+
+    const displayedUiId = activeRecord?.revertedToBaseline
+      ? 'u00'
+      : activeTrial.initialDisplayUiId;
+
     const progressLabel = `${activeTrial.withinBlockIndex + 1} / ${totalInBlock}`;
     const instructionMode = session.config.instructionMode ?? 'accuracy-priority';
 
     return (
-      <div className="relative flex h-screen flex-col overflow-hidden bg-[#e8edf5] pt-[98px]">
+      <div className="flex h-screen flex-col overflow-hidden bg-[#f4f6f9]">
         <CornerMissionWidget
           trial={activeTrial}
           record={activeRecord}
           instructionMode={instructionMode}
           blockProgressLabel={progressLabel}
+          withinBlockIndex={activeTrial.withinBlockIndex}
+          totalInBlock={totalInBlock}
+          isReadyGateOpen={!trialReady}
           devMode={runtimeCtx.devMode}
           canAbort={isResearcherView}
-          transitionNotice={trialTransitionNotice}
-          onToggleCollapseCount={() =>
-            setActiveRecord(prev => (prev ? logMissionToggle(prev) : prev))
-          }
-          onInstructionRecheck={() =>
-            setActiveRecord(prev => (prev ? logInstructionRecheck(prev) : prev))
-          }
           onRevertToBaseline={handleExpRevert}
           onAbortExperiment={() => setStage('workbench')}
         />
 
-        {/* 最前面フローティング課題ウィンドウの下にステージを配置（モーダル・ドロワーも背面 z-40 に収まる） */}
-        <div
-          ref={expStageRef}
-          className="exp-stage-host relative z-10 flex-1 overflow-y-auto border-t border-slate-300/80"
-          style={{ transform: 'translateZ(0)' }}
-        >
-          <AdaptiveStageRouter
-            key={`exp-${activeTrial.globalIndex}-${displayedUiId}`}
-            uiId={displayedUiId}
-            chromeMode={session.config.chromeMode}
-            activeDomain={expDomain}
-            items={expItems}
-            allItems={expAllItems}
-            mission={activeTrial.mission}
-            isHit={activeTrial.isHit}
-            selectedItem={expSelectedItem}
-            errorFeedback={expFeedback}
-            onSelectDomain={handleExpNav}
-            onOpenItem={handleExpOpenItem}
-            onBackToList={() => {
-              setExpSelectedItem(null);
-              setExpFeedback('');
-              setActiveRecord(prev => (prev ? logBackToList(prev) : prev));
-            }}
-            onSubmitOption={handleExpSubmitOption}
+        <div className="relative flex-1 overflow-hidden">
+          <div
+            ref={expStageRef}
+            aria-hidden={!trialReady}
+            className={`exp-stage-host h-full overflow-y-auto transition-[filter] duration-500 ease-out ${
+              trialReady ? 'blur-0' : 'blur-[10px] pointer-events-none select-none'
+            }`}
+            style={{ transform: 'translateZ(0)' }}
+          >
+            <AdaptiveStageRouter
+              key={`exp-${activeTrial.globalIndex}-${displayedUiId}`}
+              uiId={displayedUiId}
+              chromeMode={session.config.chromeMode}
+              activeDomain={expDomain}
+              items={expItems}
+              allItems={expAllItems}
+              mission={activeTrial.mission}
+              isHit={activeTrial.isHit}
+              selectedItem={expSelectedItem}
+              errorFeedback={expFeedback}
+              onSelectDomain={handleExpNav}
+              onOpenItem={handleExpOpenItem}
+              onBackToList={() => {
+                setExpSelectedItem(null);
+                setExpFeedback('');
+                setActiveRecord(prev => (prev ? logBackToList(prev) : prev));
+              }}
+              onSubmitOption={handleExpSubmitOption}
+            />
+          </div>
+
+          <TrialReadyGate
+            isOpen={!trialReady}
+            blockIndex={activeTrial.blockIndex}
+            totalBlocks={session.uiOrder.length}
+            withinBlockIndex={activeTrial.withinBlockIndex}
+            totalInBlock={totalInBlock}
+            isPractice={activeTrial.isPractice}
+            justSavedPrevious={justSavedPrevTrial}
+            onStartTrial={handleBeginActiveTrial}
           />
         </div>
       </div>
@@ -1310,6 +1358,15 @@ export default function App() {
         triggerMode={blockUiId === 'u00' ? 'static' : session.config.triggerMode}
         revertedInBlock={revertedInBlock}
         onSubmit={handleEvaluationSubmit}
+      />
+    );
+  }
+
+  if (stage === 'final-survey' && session) {
+    return (
+      <FinalPreferenceSurvey
+        uiOrder={session.uiOrder}
+        onSubmit={handleFinalPreferenceSubmit}
       />
     );
   }

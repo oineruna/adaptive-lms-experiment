@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
+  ChevronLeft,
   ChevronRight,
   Compass,
-  ListFilter,
   MessageSquare,
   Search
 } from 'lucide-react';
@@ -18,7 +18,6 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
   chromeMode,
   activeDomain,
   items,
-  allItems,
   mission,
   isHit,
   selectedItem,
@@ -31,19 +30,25 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
   const areaDef = DOMAIN_AREAS.find(a => a.id === activeDomain) ?? DOMAIN_AREAS[0];
   const isNeutral = chromeMode === 'controlled-neutral';
 
-  const [u08BrowseAll, setU08BrowseAll] = useState(false);
+  const [u08Idx, setU08Idx] = useState(0);
   const [u08Option, setU08Option] = useState('');
 
-  const focusItem = pickCandidateItem(allItems, mission, mission.domain, isHit);
   const domainCandidate = pickCandidateItem(items, mission, activeDomain, isHit);
+  const safeU08Idx = items.length > 0 ? Math.min(u08Idx, items.length - 1) : 0;
+  const focusItem = items[safeU08Idx] ?? items[0];
 
   useEffect(() => {
-    setU08BrowseAll(false);
-    setU08Option(focusItem.currentOption);
-  }, [uiId, mission.id, focusItem.id, focusItem.currentOption]);
+    setU08Idx(0);
+  }, [uiId, activeDomain, mission.id]);
+
+  useEffect(() => {
+    if (focusItem) {
+      setU08Option(focusItem.currentOption);
+    }
+  }, [focusItem?.id, focusItem?.currentOption]);
 
   // ------------------------------------------------------------------
-  // U08：1件集中フォーカスステッパー（Duolingo / Typeform型）
+  // U08：予測なし 1件集中ページ送り型（FocusStep：他項目を隠し1枚ずつ確認）
   // ------------------------------------------------------------------
   if (uiId === 'u08') {
     const bgStage = isNeutral ? 'bg-[#f6f6f5] font-lms-standard' : 'bg-[#f4fbf6] font-ui-rounded';
@@ -51,151 +56,185 @@ export const FocusAdaptationUis: React.FC<AdaptiveUiViewProps> = ({
       ? 'bg-zinc-900 hover:bg-zinc-800'
       : 'border-b-4 border-green-900 bg-green-600 hover:bg-green-700';
 
+    const stepFocusItem = (delta: number) => {
+      if (items.length === 0) return;
+      setU08Idx(prev => (prev + delta + items.length) % items.length);
+    };
+
     return (
-      <div className={`animate-stage-enter min-h-screen text-zinc-900 pb-20 ${bgStage}`}>
-        <header className="sticky top-0 z-30 border-b-2 border-green-700 bg-white px-6 py-3.5">
-          <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
+      <div className={`animate-stage-enter min-h-screen text-zinc-900 pb-4 ${bgStage}`}>
+        <header
+          data-ui-role="nav-container"
+          className="sticky top-0 z-30 border-b-2 border-green-700 bg-white px-5 py-2"
+        >
+          <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
+            <div className="flex items-center gap-2 justify-self-start">
               <Compass
-                className={`h-5 w-5 ${isNeutral ? 'text-zinc-900' : 'text-green-700'}`}
+                className={`h-5 w-5 shrink-0 ${isNeutral ? 'text-zinc-900' : 'text-green-700'}`}
                 aria-hidden="true"
               />
-              <span className="text-base font-bold text-zinc-950">
+              <span className="text-base font-bold text-zinc-950 whitespace-nowrap">
                 FocusStep
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setU08BrowseAll(prev => !prev)}
-              className="ui-control inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-4 py-1.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 whitespace-nowrap cursor-pointer"
-            >
-              <ListFilter className="h-4 w-4" aria-hidden="true" />
-              <span>{u08BrowseAll ? '1件集中表示に戻る' : '一覧・領域メニューを開く'}</span>
-            </button>
-          </div>
-        </header>
-
-        <main className="mx-auto max-w-3xl px-6 py-10">
-          {selectedItem ? (
-            <SharedDetailPanel
-              item={selectedItem}
-              uiId={uiId}
-              chromeMode={chromeMode}
-              mode="segmented"
-              errorFeedback={errorFeedback}
-              onBack={onBackToList}
-              onSubmitOption={onSubmitOption}
-            />
-          ) : u08BrowseAll ? (
-            <div className="animate-panel-reveal space-y-5">
-              <nav aria-label="領域メニュー" className="flex flex-wrap gap-2">
-                {DOMAIN_AREAS.map(area => (
+            <nav aria-label="フォーカス領域メニュー" className="flex flex-wrap items-center justify-center gap-1.5 justify-self-center">
+              {DOMAIN_AREAS.map(area => {
+                const active = area.id === activeDomain;
+                return (
                   <button
                     key={area.id}
                     type="button"
+                    data-ui-role="nav-item"
+                    data-ui-key={area.id}
                     onClick={() => onSelectDomain(area.id)}
-                    className={`ui-control rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap cursor-pointer ${
-                      area.id === activeDomain
+                    className={`ui-control inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                      active
                         ? isNeutral
-                          ? 'bg-zinc-900 text-white'
-                          : 'bg-green-700 text-white'
-                        : 'border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100'
+                          ? 'border-zinc-900 bg-zinc-900 text-white'
+                          : 'border-green-700 bg-green-700 text-white'
+                        : 'border-zinc-300 bg-white text-zinc-800 hover:border-green-700'
                     }`}
                   >
-                    {area.label}
+                    {domainIcon(area.id, 'h-4 w-4 shrink-0')}
+                    <span>{area.label}</span>
                   </button>
-                ))}
-              </nav>
-              <div className="space-y-2.5">
-                {items.map(item => (
+                );
+              })}
+            </nav>
+            <span className="hidden lg:inline-block justify-self-end text-sm text-zinc-600 whitespace-nowrap">
+              1件集中ページ送り
+            </span>
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-3xl px-6 py-3.5 space-y-3.5">
+          {/* 1件送りページネーション（予測なし・均等 1..N） */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-green-200 bg-white px-4 py-2.5">
+            <button
+              type="button"
+              onClick={() => stepFocusItem(-1)}
+              className="ui-control inline-flex items-center gap-1 rounded-xl border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-bold text-zinc-800 hover:border-green-700 hover:text-green-900 whitespace-nowrap cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              <span>前の項目</span>
+            </button>
+
+            <div className="flex flex-wrap items-center justify-center gap-1 tabular-nums">
+              {items.map((item, idx) => {
+                const active = idx === safeU08Idx;
+                return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => onOpenItem(item)}
-                    className={`ui-control flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-zinc-200 bg-white px-5 py-4 text-left cursor-pointer ${
-                      isNeutral ? 'hover:border-zinc-900' : 'hover:border-green-700'
+                    onClick={() => setU08Idx(idx)}
+                    className={`ui-control h-8 min-w-[32px] rounded-lg px-2 text-sm font-bold cursor-pointer ${
+                      active
+                        ? 'bg-green-700 text-white'
+                        : 'border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-green-600'
                     }`}
                   >
-                    <div>
-                      <div className="text-base font-bold text-zinc-950">{item.title}</div>
-                      <div className="text-sm text-zinc-600">
-                        {item.contextLabel} ・ {item.dateLabel}
-                      </div>
-                    </div>
-                    <span className="text-sm font-semibold text-zinc-700 whitespace-nowrap">
-                      {item.statusLabel}
-                    </span>
+                    {idx + 1}
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          ) : (
-            <div className="rounded-2xl border-2 border-zinc-200 bg-white p-8 shadow-sm space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span
-                  className={`rounded-full px-3.5 py-1 text-sm font-semibold text-white whitespace-nowrap ${
-                    isNeutral ? 'bg-zinc-900' : 'bg-green-700'
-                  }`}
-                >
-                  次の確認対象
-                </span>
-                <span className="font-ui-mono text-sm text-zinc-600 tabular-nums">
-                  {focusItem.dateLabel}
-                </span>
-              </div>
 
-              <div className="space-y-2">
-                <div className="text-sm font-semibold text-zinc-600">{focusItem.contextLabel}</div>
-                <h1 className="text-2xl font-bold text-zinc-950">{focusItem.title}</h1>
-                <p className="text-base leading-relaxed text-zinc-700">{focusItem.description}</p>
-              </div>
+            <button
+              type="button"
+              onClick={() => stepFocusItem(1)}
+              className="ui-control inline-flex items-center gap-1 rounded-xl border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-bold text-zinc-800 hover:border-green-700 hover:text-green-900 whitespace-nowrap cursor-pointer"
+            >
+              <span>次の項目</span>
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
 
-              <div className="border-t border-zinc-200 pt-5 space-y-3">
-                <div className="text-sm font-bold text-zinc-900">{focusItem.settingLabel}</div>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {focusItem.options.map(opt => (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => setU08Option(opt)}
-                      className={`ui-control rounded-xl border-2 px-4 py-3.5 text-left text-base font-semibold cursor-pointer ${
-                        isNeutral ? '' : 'border-b-4'
-                      } ${
-                        u08Option === opt
-                          ? isNeutral
-                            ? 'border-zinc-900 bg-zinc-100 text-zinc-950'
-                            : 'border-green-700 bg-green-50 text-green-950'
-                          : 'border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  ))}
+          {focusItem && (
+            <div
+              data-ui-role="list-container"
+              className="rounded-2xl border-2 border-zinc-200 bg-white p-6 shadow-xs space-y-5"
+            >
+              <div
+                data-ui-role="work-item"
+                data-ui-key={focusItem.id}
+                className="space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-green-100 px-3 py-0.5 text-sm font-bold text-green-900 tabular-nums whitespace-nowrap">
+                      {areaDef.label} ・ {safeU08Idx + 1} / {items.length}
+                    </span>
+                    <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-sm font-semibold text-zinc-700 whitespace-nowrap">
+                      {focusItem.statusLabel}
+                    </span>
+                  </div>
+                  <span className="font-ui-mono text-base font-bold text-green-900 tabular-nums whitespace-nowrap">
+                    {focusItem.dateLabel}
+                  </span>
                 </div>
-              </div>
 
-              {errorFeedback && (
-                <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-900">
-                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{errorFeedback}</span>
+                <div className="space-y-1.5">
+                  <div className="text-sm font-semibold text-zinc-600">
+                    {focusItem.contextLabel} ・ 現在：{focusItem.currentOption}
+                  </div>
+                  <h1 className="text-2xl font-bold text-zinc-950">{focusItem.title}</h1>
+                  <p className="text-base leading-relaxed text-zinc-700">
+                    {focusItem.description}
+                  </p>
                 </div>
-              )}
 
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={() => onSubmitOption(focusItem, u08Option)}
-                  className={`ui-control inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-base font-bold text-white whitespace-nowrap cursor-pointer ${progressAccent}`}
-                >
-                  <span>確定して保存する</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setU08BrowseAll(true)}
-                  className="ui-control text-sm font-semibold text-zinc-600 underline underline-offset-4 hover:text-zinc-950 whitespace-nowrap cursor-pointer"
-                >
-                  他の項目を自分で探す
-                </button>
+                <div className="border-t border-zinc-200 pt-4 space-y-2.5">
+                  <div className="text-sm font-bold text-zinc-900">{focusItem.settingLabel}</div>
+                  <div
+                    className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+                    role="radiogroup"
+                    aria-label={focusItem.settingLabel}
+                  >
+                    {focusItem.options.map(opt => {
+                      const active = u08Option === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => {
+                            setU08Option(opt);
+                            onOpenItem(focusItem);
+                          }}
+                          className={`ui-control rounded-xl border-2 px-4 py-3 text-left text-base font-semibold cursor-pointer ${
+                            isNeutral ? '' : 'border-b-4'
+                          } ${
+                            active
+                              ? isNeutral
+                                ? 'border-zinc-900 bg-zinc-100 text-zinc-950'
+                                : 'border-green-700 bg-green-50 text-green-950'
+                              : 'border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {errorFeedback && (
+                  <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-900">
+                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{errorFeedback}</span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={() => onSubmitOption(focusItem, u08Option)}
+                    className={`ui-control inline-flex items-center gap-2 rounded-2xl px-6 py-2.5 text-base font-bold text-white whitespace-nowrap cursor-pointer ${progressAccent}`}
+                  >
+                    <span>設定を保存する</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}

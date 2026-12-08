@@ -613,22 +613,19 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
   }
 
   // ------------------------------------------------------------------
-  // U30：右スライドドロワー型（DrawerPeek：Stripe / Linear 非遮蔽右引き出し）
+  // U30：右スライドドロワー型（DrawerPeek：中央揃え5タブ・1行コンパクト・スクロール0）
   // ------------------------------------------------------------------
   if (uiId === 'u30') {
     return (
-      <div className="font-ui-modern animate-stage-enter min-h-screen bg-[#f4f7f8] text-slate-900 pb-20">
-        <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b border-slate-200 bg-[#0f4c5c] text-white px-6 py-3">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <PanelRight className="h-5 w-5 text-amber-300" aria-hidden="true" />
-              <span className="text-lg font-bold whitespace-nowrap">DrawerPeek</span>
-              <span className="text-sm text-slate-200 whitespace-nowrap">
-                右スライド詳細パネル型
-              </span>
+      <div className="font-ui-modern animate-stage-enter min-h-screen bg-[#f4f7f8] text-slate-900 pb-4">
+        <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b border-slate-200 bg-[#0f4c5c] text-white px-5 py-2">
+          <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
+            <div className="flex items-center gap-2 justify-self-start">
+              <PanelRight className="h-5 w-5 text-amber-300 shrink-0" aria-hidden="true" />
+              <span className="text-base font-bold whitespace-nowrap">DrawerPeek</span>
             </div>
 
-            <nav aria-label="ドロワー領域メニュー" className="flex flex-wrap gap-1.5">
+            <nav aria-label="ドロワー領域メニュー" className="flex flex-wrap items-center justify-center gap-1.5 justify-self-center">
               {DOMAIN_AREAS.map(area => {
                 const active = area.id === activeDomain;
                 return (
@@ -640,7 +637,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                     onClick={() => onSelectDomain(area.id)}
                     className={`ui-control inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-white text-[#0f4c5c]'
+                        ? 'bg-white text-[#0f4c5c] font-bold'
                         : 'text-slate-100 hover:bg-white/15'
                     }`}
                   >
@@ -650,19 +647,23 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                 );
               })}
             </nav>
+
+            <span className="hidden lg:inline-block justify-self-end text-sm text-slate-200 whitespace-nowrap">
+              右スライド詳細パネル
+            </span>
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-4">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h1 className="text-xl font-bold text-slate-950">{areaDef.heading}</h1>
-              <p className="text-sm text-slate-600">
+        <main className="mx-auto max-w-5xl px-6 py-3 space-y-2.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-baseline gap-3">
+              <h1 className="text-lg font-bold text-slate-950">{areaDef.heading}</h1>
+              <span className="text-sm text-slate-600">
                 行を選ぶと右から詳細パネルが開きます（暗い背景をクリックすると閉じます）
-              </p>
+              </span>
             </div>
-            <span className="font-ui-mono text-sm font-semibold text-slate-600 tabular-nums whitespace-nowrap">
-              {items.length} 件
+            <span className="text-sm font-semibold text-slate-600 tabular-nums whitespace-nowrap">
+              全 {items.length} 件
             </span>
           </div>
 
@@ -676,28 +677,28 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   data-ui-role="work-item"
                   data-ui-key={item.id}
                   onClick={() => onOpenItem(item)}
-                  className={`ui-control flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left cursor-pointer ${
+                  className={`ui-control flex w-full items-center justify-between gap-3 px-4 py-2 text-left cursor-pointer ${
                     active
                       ? 'bg-[#e6f2f5] border-l-4 border-l-[#0f4c5c]'
                       : 'hover:bg-slate-50'
                   }`}
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <span className="font-ui-mono text-sm text-slate-400 tabular-nums">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="text-sm font-medium text-slate-400 tabular-nums whitespace-nowrap">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <div className="min-w-0">
-                      <div className="text-base font-bold text-slate-950 truncate">{item.title}</div>
-                      <div className="text-sm text-slate-600">
-                        {item.contextLabel} ・ 現在：{item.currentOption}
-                      </div>
-                    </div>
+                    <span className="text-[15px] font-bold text-slate-950 whitespace-nowrap">
+                      {item.title}
+                    </span>
+                    <span className="text-sm text-slate-600 truncate">
+                      {item.contextLabel} ・ 現在：{item.currentOption}
+                    </span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0 text-sm">
                     <span className="rounded bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700 whitespace-nowrap">
                       {item.statusLabel}
                     </span>
-                    <span className="font-ui-mono font-semibold text-[#0f4c5c] tabular-nums whitespace-nowrap">
+                    <span className="font-semibold text-[#0f4c5c] tabular-nums whitespace-nowrap">
                       {item.dateLabel}
                     </span>
                     <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
@@ -713,11 +714,11 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
             <div
               aria-hidden="true"
               onClick={onBackToList}
-              className="animate-backdrop-fade fixed inset-0 top-[58px] z-30 bg-slate-950/30 cursor-pointer"
+              className="animate-backdrop-fade fixed inset-0 top-[46px] z-30 bg-slate-950/30 cursor-pointer"
             />
             <aside
               aria-label={`${selectedItem.title} の詳細設定`}
-              className="animate-drawer-in fixed top-[58px] right-0 bottom-0 z-40 w-full max-w-[420px] border-l border-slate-300 bg-white shadow-2xl overflow-y-auto pb-12"
+              className="animate-drawer-in fixed top-[46px] right-0 bottom-0 z-40 w-full max-w-[420px] border-l border-slate-300 bg-white shadow-2xl overflow-y-auto pb-10"
             >
               <div className="flex items-center justify-between border-b border-slate-200 bg-[#f8fafb] px-5 py-3.5">
                 <span className="text-sm font-bold text-[#0f4c5c] whitespace-nowrap">

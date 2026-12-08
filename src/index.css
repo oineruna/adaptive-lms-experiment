@@ -2,60 +2,54 @@
 
 @theme {
   --font-sans: "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+  --font-mono: "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
 }
 
 :root {
   color-scheme: light;
-  /* 全UIの切替モーション時間（修論の 800ms に合わせる場合はここを 800ms へ変更可能） */
-  --ui-motion-ms: 360ms;
+  /* 全UIの切替モーション時間（500ms 統一・2D平面移動＋フェードのみ・Z軸拡大なし） */
+  --ui-motion-ms: 500ms;
 }
 
 body {
   font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: #18181b;
   background-color: #f6f6f5;
+  text-rendering: optimizeLegibility;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* プラットフォーム別サンセリフ／等幅フォント（UIに不自然な明朝体は使わない） */
-.font-lms-standard {
-  font-family: "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic UI", sans-serif;
-}
-
-.font-ui-modern {
-  font-family: "Plus Jakarta Sans", "Noto Sans JP", "Segoe UI", "Yu Gothic UI", sans-serif;
-}
-
+/* Windows 環境で文字潰れを起こさないよう，全 UI で読みやすい標準ゴシック体を維持 */
+.font-lms-standard,
+.font-ui-modern,
 .font-ui-rounded {
-  font-family: "M PLUS Rounded 1c", "Noto Sans JP", "Hiragino Maru Gothic ProN", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .font-ui-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
-/* 文脈に沿った明確な画面・パネル出現アニメーション */
+/* 2D平面上の落ち着いた 500ms 出現アニメーション（手前に飛び出す scale は一切使わない） */
 @keyframes uiStageEnter {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes drawerSlideIn {
   from {
     opacity: 0;
-    transform: translateX(48px);
+    transform: translateX(36px);
   }
   to {
     opacity: 1;
@@ -66,11 +60,11 @@ body {
 @keyframes panelReveal {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -80,21 +74,6 @@ body {
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes missionWindowSwitch {
-  0% {
-    transform: scale(0.98);
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
-  }
-  45% {
-    transform: scale(1.015);
-    box-shadow: 0 0 0 8px rgba(59, 130, 246, 0.28);
-  }
-  100% {
-    transform: scale(1);
-    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.36);
   }
 }
 
@@ -114,10 +93,6 @@ body {
   animation: backdropFadeIn var(--ui-motion-ms) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-mission-switch {
-  animation: missionWindowSwitch 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 /* 上部固定お題バー下のステージ内で各UIの min-h-screen が余分なスクロールを生まないようにする */
 .exp-stage-host .min-h-screen {
   min-height: 100%;
@@ -126,11 +101,11 @@ body {
 /* クリック時に文字やレイアウトが上下に跳ねないよう色・枠・影のみ穏やかに遷移 */
 .ui-control {
   transition:
-    background-color 140ms ease-out,
-    border-color 140ms ease-out,
-    color 140ms ease-out,
-    box-shadow 140ms ease-out,
-    opacity 140ms ease-out;
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out,
+    box-shadow 160ms ease-out,
+    opacity 160ms ease-out;
 }
 
 .ui-control:focus-visible {
@@ -141,7 +116,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-stage-enter,
   .animate-drawer-in,
-  .animate-panel-reveal {
+  .animate-panel-reveal,
+  .animate-backdrop-fade {
     animation: none !important;
   }
   *, *::before, *::after {

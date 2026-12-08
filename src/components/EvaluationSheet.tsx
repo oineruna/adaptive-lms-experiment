@@ -65,7 +65,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
               </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-950">
-              直前の画面（{spec.brandTitle}）についてのアンケート
+              直前の画面（画面 {blockIndex + 1}：{spec.brandTitle}）についてのアンケート
             </h1>
           </div>
           {revertedInBlock && (
@@ -169,7 +169,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
             <Send className="h-4 w-4" aria-hidden="true" />
             <span>
               {blockIndex + 1 >= totalBlocks
-                ? '評価を保存して完了画面へ'
+                ? '評価を保存して最終アンケートへ'
                 : '評価を保存して次へ進む'}
             </span>
           </button>

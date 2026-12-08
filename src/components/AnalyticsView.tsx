@@ -72,8 +72,21 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               セッション完了・客観動作指標 × 主観評価サマリー
             </h1>
             <p className="text-sm text-slate-600">
-              各UIの完了時間・初動停止・クリック数・移動距離・DOM差分・主観評価を CSV／JSON で出力できます．
+              各UIの完了時間・初動停止・クリック数・移動距離・DOM差分・主観評価・最終選好を CSV／JSON で出力できます．
             </p>
+            {session.finalPreference && (
+              <div className="pt-1 flex flex-wrap gap-2 text-sm">
+                <span className="rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-semibold text-[#1d4ed8]">
+                  最選好：{session.finalPreference.favoriteUiId.toUpperCase()}（{UI_CATALOG_MAP[session.finalPreference.favoriteUiId]?.shortLabel}）
+                </span>
+                <span className="rounded-md border border-teal-200 bg-teal-50 px-2.5 py-0.5 font-semibold text-[#0f766e]">
+                  最操作性：{session.finalPreference.easiestUiId.toUpperCase()}（{UI_CATALOG_MAP[session.finalPreference.easiestUiId]?.shortLabel}）
+                </span>
+                <span className="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-0.5 font-semibold text-rose-700">
+                  最苦手：{session.finalPreference.hardestUiId.toUpperCase()}（{UI_CATALOG_MAP[session.finalPreference.hardestUiId]?.shortLabel}）
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-2.5">

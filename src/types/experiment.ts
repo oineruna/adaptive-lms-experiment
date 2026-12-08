@@ -273,6 +273,14 @@ export interface ExperimentConfig {
   baselineOrderMode?: BaselineOrderMode;
 }
 
+export interface FinalPreferenceSurveyResponse {
+  favoriteUiId: UiVariantId;
+  easiestUiId: UiVariantId;
+  hardestUiId: UiVariantId;
+  reasonNote: string;
+  submittedAtIso: string;
+}
+
 export interface ExperimentSession {
   schemaVersion: string;
   config: ExperimentConfig;
@@ -283,6 +291,7 @@ export interface ExperimentSession {
   trialRecords: TrialRecord[];
   evaluations: BlockEvaluation[];
   consentedAtIso?: string | null;
+  finalPreference?: FinalPreferenceSurveyResponse | null;
   postExperimentNote?: string;
   blockDomSummaries?: Record<string, BlockDomSummary>;
   startedAtIso: string;

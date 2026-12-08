@@ -77,9 +77,35 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
           )}
         </div>
 
+        {session.finalPreference && (
+          <div className="rounded-xl border border-slate-200 bg-[#fafbfc] p-4 space-y-2 text-sm">
+            <div className="font-bold text-slate-900">最終比較アンケートの記録内容</div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                <div className="text-slate-500">一番好きだった画面</div>
+                <div className="font-bold text-[#1d4ed8]">
+                  画面 {session.uiOrder.indexOf(session.finalPreference.favoriteUiId) + 1}
+                </div>
+              </div>
+              <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                <div className="text-slate-500">一番使いやすかった画面</div>
+                <div className="font-bold text-[#0f766e]">
+                  画面 {session.uiOrder.indexOf(session.finalPreference.easiestUiId) + 1}
+                </div>
+              </div>
+              <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                <div className="text-slate-500">一番使いにくかった画面</div>
+                <div className="font-bold text-rose-700">
+                  画面 {session.uiOrder.indexOf(session.finalPreference.hardestUiId) + 1}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="space-y-2.5 rounded-xl border border-slate-200 bg-[#fafbfc] p-5">
           <label htmlFor="post-exp-note" className="block text-sm font-bold text-slate-950">
-            全体を通じた感想・一番使いやすかった画面など（任意）
+            追記したい感想・気づいた点があれば（任意）
           </label>
           <textarea
             id="post-exp-note"

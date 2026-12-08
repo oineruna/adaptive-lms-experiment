@@ -36,31 +36,31 @@ interface StudioWorkbenchProps {
   onDiscardSaved: () => void;
 }
 
-// 4×4×4 均等12種（軸C 予測系なし）：左ナビ/分割4種・上部タブ4種・独立/視覚/安全4種
+// 4×4×4 均等12種（軸C 予測系なし）：空間分割4種・上部タブ4種・集中/視覚/段階4種
 const MAIN_12_SET: UiVariantId[] = [
   'u00',
   'u05',
   'u16',
-  'u28',
+  'u30',
   'u01',
   'u02',
+  'u03',
   'u06',
-  'u30',
+  'u08',
   'u15',
-  'u19',
   'u20',
   'u26'
 ];
 
-// 3×3×3 均等9種（短縮版）：左ナビ3種・上部タブ3種・独立/視覚/安全3種
+// 3×3×3 均等9種（短縮版）：空間分割3種・上部タブ3種・集中/視覚/段階3種
 const BALANCED_9_SET: UiVariantId[] = [
   'u00',
   'u05',
-  'u28',
-  'u01',
-  'u06',
   'u30',
-  'u15',
+  'u02',
+  'u03',
+  'u06',
+  'u08',
   'u20',
   'u26'
 ];
@@ -596,22 +596,24 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
 
   return (
     <div className="animate-stage-enter min-h-screen bg-[#f4f6f9] text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white px-6 py-4 shadow-xs">
-        <div className="mx-auto max-w-[1440px] flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#1d4ed8]">
-              <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>研究用実験コンソール（担当者設定画面）</span>
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white px-5 py-2.5 shadow-xs">
+        <div className="mx-auto max-w-[1440px] flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded bg-blue-50 px-2 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
+                <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>担当者設定</span>
+              </span>
+              <h1 className="text-lg font-bold tracking-tight text-slate-950 whitespace-nowrap">
+                学習ポータルUI評価実験コンソール
+              </h1>
+              <span className="hidden 2xl:inline text-sm text-slate-500 whitespace-nowrap">
+                （C: 1問スキップ / Shift+C: ブロック・評価スキップ）
+              </span>
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-950">
-              学習ポータル画面の操作性・見やすさ評価実験コンソール
-            </h1>
-            <p className="text-sm text-slate-600">
-              {UI_CATALOG.length}種の画面構造から実験条件を選定します（実験中は <code className="font-ui-mono rounded bg-slate-100 px-1.5 py-0.5 text-slate-800">C</code> で1問スキップ，<code className="font-ui-mono rounded bg-slate-100 px-1.5 py-0.5 text-slate-800">Shift+C</code> でブロック／評価スキップが使えます）．
-            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleCopyParticipantUrl}

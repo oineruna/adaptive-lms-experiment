@@ -79,6 +79,50 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       settingLabel: '参加・確認',
       options: ['未回答', '参加を申し込む', '欠席で回答する', '既読にする'],
       currentOption: '未回答'
+    },
+    {
+      title: '進路支援面談',
+      contextLabel: 'キャリア課',
+      dateLabel: '月曜 16:00',
+      urgency: 'normal',
+      statusLabel: '受付中',
+      description: '進路希望調査および個別面談の日程調整に関する案内です．',
+      settingLabel: '参加・確認',
+      options: ['未回答', '参加を申し込む', '欠席で回答する', '既読にする'],
+      currentOption: '未回答'
+    },
+    {
+      title: '留学手続き会',
+      contextLabel: '国際交流課',
+      dateLabel: '火曜 14:30',
+      urgency: 'normal',
+      statusLabel: '案内中',
+      description: '短期海外研修および交換留学の申請手続き説明会です．',
+      settingLabel: '参加・確認',
+      options: ['未回答', '参加を申し込む', '欠席で回答する', '既読にする'],
+      currentOption: '未回答'
+    },
+    {
+      title: '健康診断案内',
+      contextLabel: '保健管理室',
+      dateLabel: '水曜 10:00',
+      urgency: 'urgent',
+      statusLabel: '必須案内',
+      description: '年次定期健康診断の受診枠および持参物の案内ページです．',
+      settingLabel: '参加・確認',
+      options: ['未回答', '参加を申し込む', '欠席で回答する', '既読にする'],
+      currentOption: '未回答'
+    },
+    {
+      title: '学内設備点検',
+      contextLabel: '施設管理課',
+      dateLabel: '木曜 15:30',
+      urgency: 'done',
+      statusLabel: '案内中',
+      description: '講義棟および演習室の空調・電源点検に伴う利用案内です．',
+      settingLabel: '参加・確認',
+      options: ['未回答', '参加を申し込む', '欠席で回答する', '既読にする'],
+      currentOption: '未回答'
     }
   ],
   courses: [
@@ -144,6 +188,50 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       urgency: 'normal',
       statusLabel: '履修受付中',
       description: '英語論文輪講と卒業研究の中間討論を行うゼミです．',
+      settingLabel: '履修登録',
+      options: ['未登録', '履修を登録する', '履修を取り消す', 'お気に入りに追加'],
+      currentOption: '未登録'
+    },
+    {
+      title: '画像認識特論',
+      contextLabel: '伊藤 教授',
+      dateLabel: '月曜 4限',
+      urgency: 'normal',
+      statusLabel: '履修受付中',
+      description: '畳み込みモデルと特徴抽出の理論・実装を扱う講義です．',
+      settingLabel: '履修登録',
+      options: ['未登録', '履修を登録する', '履修を取り消す', 'お気に入りに追加'],
+      currentOption: '未登録'
+    },
+    {
+      title: '人間工学基礎',
+      contextLabel: '渡辺 准教授',
+      dateLabel: '火曜 3限',
+      urgency: 'normal',
+      statusLabel: '履修受付中',
+      description: '操作負荷・視認性・反応時間計測の基礎を学ぶ科目です．',
+      settingLabel: '履修登録',
+      options: ['未登録', '履修を登録する', '履修を取り消す', 'お気に入りに追加'],
+      currentOption: '未登録'
+    },
+    {
+      title: '自然言語処理',
+      contextLabel: '小林 教授',
+      dateLabel: '水曜 1限',
+      urgency: 'normal',
+      statusLabel: '履修受付中',
+      description: '言語モデルと文書検索・評価指標を実践的に学ぶ講義です．',
+      settingLabel: '履修登録',
+      options: ['未登録', '履修を登録する', '履修を取り消す', 'お気に入りに追加'],
+      currentOption: '未登録'
+    },
+    {
+      title: '分散処理演習',
+      contextLabel: '加藤 准教授',
+      dateLabel: '木曜 4限',
+      urgency: 'done',
+      statusLabel: '履修受付中',
+      description: '並列計算基盤の設計と耐障害性検証を行う演習科目です．',
       settingLabel: '履修登録',
       options: ['未登録', '履修を登録する', '履修を取り消す', 'お気に入りに追加'],
       currentOption: '未登録'
@@ -215,6 +303,50 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       settingLabel: '提出操作',
       options: ['未提出', '提出する', 'ファイルを差し替える', '提出を取り消す'],
       currentOption: '未提出'
+    },
+    {
+      title: '画像分類報告',
+      contextLabel: '画像認識特論',
+      dateLabel: '4日後',
+      urgency: 'normal',
+      statusLabel: '未提出',
+      description: '分類精度の比較表と混同行列の分析レポート提出ページです．',
+      settingLabel: '提出操作',
+      options: ['未提出', '提出する', 'ファイルを差し替える', '提出を取り消す'],
+      currentOption: '未提出'
+    },
+    {
+      title: '人間工学調査',
+      contextLabel: '人間工学基礎',
+      dateLabel: '6日後',
+      urgency: 'normal',
+      statusLabel: '下書き',
+      description: '操作時間計測と主観アンケート集計の提出ページです．',
+      settingLabel: '提出操作',
+      options: ['未提出', '提出する', 'ファイルを差し替える', '提出を取り消す'],
+      currentOption: '未提出'
+    },
+    {
+      title: '言語解析課題',
+      contextLabel: '自然言語処理',
+      dateLabel: '8日後',
+      urgency: 'normal',
+      statusLabel: '未提出',
+      description: '形態素解析と語彙統計スクリプトの提出ページです．',
+      settingLabel: '提出操作',
+      options: ['未提出', '提出する', 'ファイルを差し替える', '提出を取り消す'],
+      currentOption: '未提出'
+    },
+    {
+      title: '並列計算提出',
+      contextLabel: '分散処理演習',
+      dateLabel: '12日後',
+      urgency: 'done',
+      statusLabel: '提出確認中',
+      description: '分散実行ベンチマーク結果ログの提出ページです．',
+      settingLabel: '提出操作',
+      options: ['未提出', '提出する', 'ファイルを差し替える', '提出を取り消す'],
+      currentOption: '未提出'
     }
   ],
   evaluations: [
@@ -280,6 +412,50 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       urgency: 'done',
       statusLabel: '採点済',
       description: 'チームスプリント評価と教員講評の結果です．',
+      settingLabel: '確認・問い合わせ',
+      options: ['未確認', '講評を確認済みにする', '再提出を申し込む', '採点について質問する'],
+      currentOption: '未確認'
+    },
+    {
+      title: '画像認識試験',
+      contextLabel: '画像認識特論',
+      dateLabel: '74点',
+      urgency: 'normal',
+      statusLabel: '採点済',
+      description: '中間確認テストの採点結果と教員コメントです．',
+      settingLabel: '確認・問い合わせ',
+      options: ['未確認', '講評を確認済みにする', '再提出を申し込む', '採点について質問する'],
+      currentOption: '未確認'
+    },
+    {
+      title: '人間工学評価',
+      contextLabel: '人間工学基礎',
+      dateLabel: '82点',
+      urgency: 'normal',
+      statusLabel: '採点済',
+      description: '実験計画レポートの評価結果とコメントです．',
+      settingLabel: '確認・問い合わせ',
+      options: ['未確認', '講評を確認済みにする', '再提出を申し込む', '採点について質問する'],
+      currentOption: '未確認'
+    },
+    {
+      title: '言語処理評価',
+      contextLabel: '自然言語処理',
+      dateLabel: '69点',
+      urgency: 'normal',
+      statusLabel: '採点済',
+      description: '文書分類演習の採点結果と教員講評です．',
+      settingLabel: '確認・問い合わせ',
+      options: ['未確認', '講評を確認済みにする', '再提出を申し込む', '採点について質問する'],
+      currentOption: '未確認'
+    },
+    {
+      title: '分散設計試験',
+      contextLabel: '分散処理演習',
+      dateLabel: '93点',
+      urgency: 'done',
+      statusLabel: '採点済',
+      description: 'システム設計演習の採点結果とコメントです．',
       settingLabel: '確認・問い合わせ',
       options: ['未確認', '講評を確認済みにする', '再提出を申し込む', '採点について質問する'],
       currentOption: '未確認'
@@ -351,17 +527,61 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
       settingLabel: '通知の受け取り方',
       options: ['オフ', 'メールで受け取る', '画面内のみ表示', '重要のみ通知'],
       currentOption: 'オフ'
+    },
+    {
+      title: '補講日程通知',
+      contextLabel: '教務システム',
+      dateLabel: '補講連絡',
+      urgency: 'normal',
+      statusLabel: '設定確認',
+      description: '休講に伴う補講日時の決定通知設定ページです．',
+      settingLabel: '通知の受け取り方',
+      options: ['オフ', 'メールで受け取る', '画面内のみ表示', '重要のみ通知'],
+      currentOption: 'オフ'
+    },
+    {
+      title: '奨学振込通知',
+      contextLabel: '学生支援室',
+      dateLabel: '給付関連',
+      urgency: 'normal',
+      statusLabel: '設定確認',
+      description: '奨学金振込予定および継続書類の通知設定ページです．',
+      settingLabel: '通知の受け取り方',
+      options: ['オフ', 'メールで受け取る', '画面内のみ表示', '重要のみ通知'],
+      currentOption: 'オフ'
+    },
+    {
+      title: '試験座席通知',
+      contextLabel: '試験運営課',
+      dateLabel: '試験関連',
+      urgency: 'urgent',
+      statusLabel: '設定確認',
+      description: '定期試験の教室・座席指定の公開通知設定ページです．',
+      settingLabel: '通知の受け取り方',
+      options: ['オフ', 'メールで受け取る', '画面内のみ表示', '重要のみ通知'],
+      currentOption: 'オフ'
+    },
+    {
+      title: '図書返却通知',
+      contextLabel: '附属図書館',
+      dateLabel: '貸出関連',
+      urgency: 'done',
+      statusLabel: '設定確認',
+      description: '貸出図書の返却期限リマインダー設定ページです．',
+      settingLabel: '通知の受け取り方',
+      options: ['オフ', 'メールで受け取る', '画面内のみ表示', '重要のみ通知'],
+      currentOption: 'オフ'
     }
   ]
 };
 
-const COMPARE_SCORES_LOW = ['58点', '73点', '80点', '85点', '90点', '96点'];
-const COMPARE_SCORES_HIGH = ['97点', '62点', '71点', '79点', '84点', '89点'];
-const COMPARE_DEADLINES_URGENT = ['明日 18:00', '2日後', '3日後', '5日後', '7日後', '10日後'];
-const COMPARE_DEADLINES_LATEST = ['14日後', '明日 18:00', '2日後', '3日後', '5日後', '7日後'];
-const COURSE_SLOTS = ['月曜 2限', '火曜 2限', '水曜 3限', '木曜 1限', '金曜 2限', '金曜 4限'];
-const ANNOUNCE_SLOTS = ['月曜 13:00', '火曜 10:30', '水曜 15:00', '木曜 11:00', '金曜 14:00', '金曜 16:30'];
-const ALERT_SLOTS = ['緊急連絡', '重要連絡', '安全通知', '課題関連', '履修関連', '予約関連'];
+const COMPARE_SCORES_LOW = ['54点', '63点', '68点', '72点', '76点', '80点', '84点', '88点', '92点', '96点'];
+const COMPARE_SCORES_HIGH = ['98点', '61点', '65点', '70点', '74点', '78点', '82点', '86点', '90点', '94点'];
+const COMPARE_DEADLINES_URGENT = ['明日 18:00', '2日後', '3日後', '4日後', '5日後', '6日後', '7日後', '8日後', '10日後', '12日後'];
+const COMPARE_DEADLINES_LATEST = ['14日後', '明日 18:00', '2日後', '3日後', '4日後', '5日後', '6日後', '7日後', '8日後', '10日後'];
+const COURSE_SLOTS = ['月曜 2限', '月曜 4限', '火曜 2限', '火曜 3限', '水曜 1限', '水曜 3限', '木曜 1限', '木曜 4限', '金曜 2限', '金曜 4限'];
+const ANNOUNCE_SLOTS = ['月曜 13:00', '月曜 16:00', '火曜 10:30', '火曜 14:30', '水曜 10:00', '水曜 15:00', '木曜 11:00', '木曜 15:30', '金曜 14:00', '金曜 16:30'];
+const ALERT_SLOTS = ['緊急連絡', '重要連絡', '安全通知', '課題関連', '履修関連', '予約関連', '補講連絡', '給付関連', '試験関連', '貸出関連'];
 
 // 12ブロック（36問）で5領域がほぼ完全均等（7, 7, 7, 7, 8）かつ各ブロック内3領域すべて重複ゼロになる配分表
 const BALANCED_BLOCK_DOMAINS: Array<{

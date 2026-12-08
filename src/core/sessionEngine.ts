@@ -16,7 +16,7 @@ import type {
   WorkItem
 } from '../types/experiment';
 
-export const SCHEMA_VERSION = '2026.12-adaptive-studio-v12';
+export const SCHEMA_VERSION = '2026.12-adaptive-studio-v14';
 
 export interface EvaluationQuestion {
   key: 'easeRating' | 'findabilityRating' | 'naturalnessRating' | 'preferenceRating';

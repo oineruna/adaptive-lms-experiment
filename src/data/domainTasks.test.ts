@@ -53,7 +53,7 @@ describe('UI Catalog & Domain Tasks', () => {
     }
   });
 
-  it('builds Mix-A 3-type tasks (compare-pick, slot-match, open-branch) with 6 distinct active items and unique judgment cues', () => {
+  it('builds Mix-A 3-type tasks (compare-pick, slot-match, open-branch) with 10 distinct active items and unique judgment cues', () => {
     for (let slot = 0; slot < 30; slot++) {
       const mission = buildMissionForSlot('repro-seed', slot);
       expect(mission.targetItemId).not.toBe(mission.decoyItemId);
@@ -62,9 +62,9 @@ describe('UI Catalog & Domain Tasks', () => {
       expect(['compare-pick', 'slot-match', 'open-branch']).toContain(mission.taskType);
 
       const items = buildItemsForDomain(mission, mission.domain, `items-${slot}`);
-      expect(items).toHaveLength(6);
+      expect(items).toHaveLength(10);
       expect(items.filter(i => i.isArchived)).toHaveLength(0);
-      expect(new Set(items.map(i => i.title)).size).toBe(6);
+      expect(new Set(items.map(i => i.title)).size).toBe(10);
 
       const targetItem = items.find(i => i.id === mission.targetItemId);
       expect(targetItem).toBeDefined();
@@ -72,7 +72,7 @@ describe('UI Catalog & Domain Tasks', () => {
       expect(mission.targetOption).not.toBe(targetItem?.currentOption);
 
       if (mission.taskType === 'compare-pick' || mission.taskType === 'slot-match') {
-        expect(new Set(items.map(i => i.dateLabel)).size).toBe(6);
+        expect(new Set(items.map(i => i.dateLabel)).size).toBe(10);
         expect(targetItem?.dateLabel).toBe(mission.targetDateLabel);
       } else if (mission.taskType === 'open-branch') {
         expect(targetItem?.description).toContain(mission.targetVerdict);
@@ -102,7 +102,7 @@ describe('UI Catalog & Domain Tasks', () => {
           expect(missCandidate.id).toBe(mission.decoyItemId);
         }
       }
-      expect(buildAllItemsSnapshot(mission, `snap-${slot}`)).toHaveLength(30);
+      expect(buildAllItemsSnapshot(mission, `snap-${slot}`)).toHaveLength(50);
     }
   });
 

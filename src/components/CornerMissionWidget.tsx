@@ -1,23 +1,23 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CheckSquare, GripHorizontal, RotateCcw } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
 import type { InstructionMode, PlannedTrial, TrialRecord } from '../types/experiment';
 
 interface CornerMissionWidgetProps {
   trial: PlannedTrial;
-  record: TrialRecord;
+  record: TrialRecord | null;
   instructionMode: InstructionMode;
   blockProgressLabel: string;
+  withinBlockIndex: number;
+  totalInBlock: number;
+  isReadyGateOpen?: boolean;
   devMode?: boolean;
   canAbort?: boolean;
-  transitionNotice?: string | null;
-  onToggleCollapseCount: () => void;
-  onInstructionRecheck: () => void;
   onRevertToBaseline: () => void;
   onAbortExperiment: () => void;
 }
 
 /**
- * お題テキスト内の【...】部分をハイコントラスト強調チップとして描画する
+ * 案C：白地＋下線青ハイライトで【...】部分を明瞭表示
  */
 function renderHighlightedInstruction(text: string): React.ReactNode {
   const parts = text.split(/(【[^】]+】)/g);
@@ -27,7 +27,7 @@ function renderHighlightedInstruction(text: string): React.ReactNode {
       return (
         <span
           key={idx}
-          className="mx-1 inline-block rounded bg-[#fef08a] px-2 py-0.5 font-bold text-slate-950"
+          className="mx-1 inline-block rounded-sm border-b-2 border-[#2563eb] bg-[#eff6ff] px-2 py-0.5 font-bold text-slate-950"
         >
           {inner}
         </span>
@@ -42,52 +42,25 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
   record,
   instructionMode,
   blockProgressLabel,
+  withinBlockIndex,
+  totalInBlock,
+  isReadyGateOpen = false,
   devMode = false,
   canAbort = false,
-  transitionNotice = null,
   onRevertToBaseline,
   onAbortExperiment
 }) => {
   const [confirmExit, setConfirmExit] = useState(false);
-  const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
-    null
-  );
 
   useEffect(() => {
     setConfirmExit(false);
   }, [trial.globalIndex]);
 
-  const handleDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return;
-    dragRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: offset.x,
-      origY: offset.y
-    };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  const handleDragMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return;
-    const dx = e.clientX - dragRef.current.startX;
-    const dy = e.clientY - dragRef.current.startY;
-    setOffset({
-      x: Math.max(-420, Math.min(420, dragRef.current.origX + dx)),
-      y: Math.max(0, Math.min(720, dragRef.current.origY + dy))
-    });
-  };
-
-  const handleDragEnd = () => {
-    dragRef.current = null;
-  };
-
   const showHistoryNotice =
     trial.triggerMode === 'history-triggered' &&
     trial.isPostTrigger &&
     trial.withinBlockIndex === 1 &&
-    !record.revertedToBaseline;
+    !record?.revertedToBaseline;
 
   const handleReturnClick = () => {
     if (trial.isPractice) {
@@ -97,120 +70,111 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
     setConfirmExit(true);
   };
 
+  // 下辺進捗ゲージ：開始レイヤ表示中は完了分，開始と同時に 500ms かけて現在課題まで伸長
+  const safeTotal = Math.max(1, totalInBlock);
+  const progressUnits = isReadyGateOpen ? withinBlockIndex : withinBlockIndex + 1;
+  const gaugePercent = Math.min(100, Math.max(0, (progressUnits / safeTotal) * 100));
+
   return (
-    <div
-      className="pointer-events-none fixed inset-x-0 top-2.5 z-[100] flex flex-col items-center px-4"
-      style={{
-        transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`
-      }}
+    <aside
+      aria-label="現在の課題指示"
+      className="relative z-50 shrink-0 border-b border-slate-200 bg-white text-slate-900"
     >
-      <aside
-        key={`mission-win-${trial.globalIndex}`}
-        aria-label="現在の課題指示"
-        className="animate-mission-switch pointer-events-auto w-[min(1080px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-500/80 bg-[#0f172a] text-white shadow-[0_18px_42px_rgba(15,23,42,0.38)] ring-1 ring-white/15"
-      >
-        {/* ウィンドウ上部のタイトルバー（ドラッグ移動可） */}
-        <div
-          onPointerDown={handleDragStart}
-          onPointerMove={handleDragMove}
-          onPointerUp={handleDragEnd}
-          className="flex cursor-grab active:cursor-grabbing items-center justify-between gap-3 border-b border-slate-700/90 bg-[#1e293b] px-4 py-1.5 text-xs select-none"
-        >
-          <div className="flex items-center gap-2 font-semibold text-slate-200">
-            <GripHorizontal className="h-4 w-4 text-slate-400 shrink-0" aria-hidden="true" />
-            <span>課題指示ウィンドウ（ドラッグで位置調整可）</span>
-            <span className="rounded bg-[#1d4ed8] px-2 py-0.5 font-bold text-white tabular-nums whitespace-nowrap">
-              {trial.isPractice ? `練習 ${blockProgressLabel}` : `課題 ${blockProgressLabel}`}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 font-semibold tabular-nums">
-            {devMode && (
-              <span className="rounded border border-amber-400/60 bg-amber-500/20 px-2 py-0.5 text-amber-200 whitespace-nowrap">
-                C: 次問 / Shift+C: 次UI
-              </span>
-            )}
-            {trial.canRevert && !record.revertedToBaseline && (
-              <button
-                type="button"
-                onClick={onRevertToBaseline}
-                className="ui-control inline-flex items-center gap-1 rounded bg-[#1d4ed8] px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-[#1e40af] whitespace-nowrap cursor-pointer"
-              >
-                <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                <span>標準UIへ</span>
-              </button>
-            )}
-            {record.revertedToBaseline && (
-              <span className="rounded bg-slate-700 px-2 py-0.5 text-sky-200 whitespace-nowrap">
-                標準UI中
-              </span>
-            )}
-            {canAbort && (
-              <button
-                type="button"
-                onClick={handleReturnClick}
-                className="ui-control inline-flex items-center gap-1 rounded border border-slate-500 bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-100 hover:bg-slate-700 whitespace-nowrap cursor-pointer"
-              >
-                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-                <span>設定へ戻る</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* お題本文エリア */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-2.5">
-          <p className="text-base font-bold leading-snug text-white">
-            {renderHighlightedInstruction(trial.mission.fullInstruction)}
-          </p>
-          {instructionMode === 'accuracy-priority' && (
-            <span className="text-sm font-medium text-sky-200 whitespace-nowrap">
-              確認してから保存
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-5 py-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span className="inline-flex items-center rounded-md border-[1.5px] border-[#1d4ed8] bg-white px-2.5 py-0.5 text-sm font-bold text-[#1d4ed8] tabular-nums whitespace-nowrap">
+            {trial.isPractice ? `練習 ${blockProgressLabel}` : `課題 ${blockProgressLabel}`}
+          </span>
+          {isReadyGateOpen ? (
+            <p className="text-sm font-semibold text-slate-500">
+              中央の開始ボタンを押すと課題指示と画面が表示されます
+            </p>
+          ) : (
+            <p
+              key={trial.globalIndex}
+              className="animate-stage-enter text-[15px] font-bold leading-snug text-slate-950"
+            >
+              {renderHighlightedInstruction(trial.mission.fullInstruction)}
+            </p>
+          )}
+          {!isReadyGateOpen && instructionMode === 'accuracy-priority' && (
+            <span className="text-sm font-medium text-slate-500 whitespace-nowrap">
+              （確認してから保存）
             </span>
           )}
         </div>
 
-        {showHistoryNotice && (
-          <div className="border-t border-slate-700 bg-slate-800/95 px-5 py-1 text-center text-sm font-semibold text-sky-200">
-            操作履歴に応じて画面構成が切り替わりました．
-          </div>
-        )}
+        <div className="flex items-center gap-2 shrink-0 text-sm font-semibold tabular-nums">
+          {devMode && (
+            <span className="rounded-md border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-sm font-semibold text-slate-700 whitespace-nowrap">
+              C: 次問 / Shift+C: 次UI
+            </span>
+          )}
+          {trial.canRevert && !record?.revertedToBaseline && (
+            <button
+              type="button"
+              onClick={onRevertToBaseline}
+              className="ui-control inline-flex items-center gap-1 rounded-lg bg-[#1d4ed8] px-3 py-1 text-sm font-semibold text-white hover:bg-[#1e40af] whitespace-nowrap cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>標準UIへ</span>
+            </button>
+          )}
+          {record?.revertedToBaseline && (
+            <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-sm text-[#1d4ed8] whitespace-nowrap">
+              標準UI中
+            </span>
+          )}
+          {canAbort && (
+            <button
+              type="button"
+              onClick={handleReturnClick}
+              className="ui-control inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>設定へ戻る</span>
+            </button>
+          )}
+        </div>
+      </div>
 
-        {confirmExit && (
-          <div className="border-t border-slate-700 bg-slate-800 px-5 py-2 text-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold text-white">実験を中断して設定画面へ戻りますか？</span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={onAbortExperiment}
-                  className="ui-control rounded-md bg-[#1d4ed8] px-3.5 py-1 font-semibold text-white hover:bg-[#1e40af] whitespace-nowrap cursor-pointer"
-                >
-                  中断して戻る
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmExit(false)}
-                  className="ui-control rounded-md border border-slate-500 bg-slate-700 px-3.5 py-1 font-medium text-white hover:bg-slate-600 whitespace-nowrap cursor-pointer"
-                >
-                  続ける
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </aside>
-
-      {transitionNotice && (
+      {/* 下辺 3px 進捗ライン（500ms スムーズ伸長） */}
+      <div className="h-[3px] w-full bg-slate-200/80 overflow-hidden" aria-hidden="true">
         <div
-          role="status"
-          aria-live="polite"
-          className="animate-panel-reveal pointer-events-none mt-2.5 inline-flex items-center gap-2 rounded-xl border-2 border-[#1d4ed8] bg-white px-5 py-2.5 text-sm font-bold text-[#1e3a8a] shadow-xl whitespace-nowrap"
-        >
-          <CheckSquare className="h-4 w-4 text-[#1d4ed8] shrink-0" aria-hidden="true" />
-          <span>{transitionNotice}</span>
+          className="h-full bg-[#1d4ed8] transition-[width] duration-500 ease-out"
+          style={{ width: `${gaugePercent}%` }}
+        />
+      </div>
+
+      {showHistoryNotice && (
+        <div className="border-t border-blue-200 bg-blue-50 px-5 py-1 text-center text-sm font-semibold text-[#1e3a8a]">
+          操作履歴に応じて画面構成が切り替わりました．
         </div>
       )}
-    </div>
+
+      {confirmExit && (
+        <div className="border-t border-slate-200 bg-slate-50 px-5 py-2 text-sm">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-slate-900">実験を中断して設定画面へ戻りますか？</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onAbortExperiment}
+                className="ui-control rounded-lg bg-[#1d4ed8] px-3.5 py-1 font-semibold text-white hover:bg-[#1e40af] whitespace-nowrap cursor-pointer"
+              >
+                中断して戻る
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmExit(false)}
+                className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1 font-medium text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer"
+              >
+                続ける
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </aside>
   );
 };
