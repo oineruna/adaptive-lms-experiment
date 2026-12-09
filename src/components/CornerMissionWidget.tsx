@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ClipboardList, RotateCcw } from 'lucide-react';
 import type { InstructionMode, PlannedTrial, TrialRecord } from '../types/experiment';
 
 interface CornerMissionWidgetProps {
@@ -17,7 +17,7 @@ interface CornerMissionWidgetProps {
 }
 
 /**
- * 案C：白地＋下線青ハイライトで【...】部分を明瞭表示
+ * お題テキスト内の【...】を高コントラスト白枠＋青太枠チップで明瞭強調する
  */
 function renderHighlightedInstruction(text: string): React.ReactNode {
   const parts = text.split(/(【[^】]+】)/g);
@@ -27,7 +27,7 @@ function renderHighlightedInstruction(text: string): React.ReactNode {
       return (
         <span
           key={idx}
-          className="mx-1 inline-block rounded-sm border-b-2 border-[#2563eb] bg-[#eff6ff] px-2 py-0.5 font-bold text-slate-950"
+          className="mx-1.5 inline-block rounded-md border-2 border-[#1d4ed8] bg-white px-2.5 py-0.5 font-extrabold text-[#1e3a8a] shadow-2xs"
         >
           {inner}
         </span>
@@ -70,7 +70,6 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
     setConfirmExit(true);
   };
 
-  // 下辺進捗ゲージ：開始レイヤ表示中は完了分，開始と同時に 500ms かけて現在課題まで伸長
   const safeTotal = Math.max(1, totalInBlock);
   const progressUnits = isReadyGateOpen ? withinBlockIndex : withinBlockIndex + 1;
   const gaugePercent = Math.min(100, Math.max(0, (progressUnits / safeTotal) * 100));
@@ -78,35 +77,36 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
   return (
     <aside
       aria-label="現在の課題指示"
-      className="relative z-50 shrink-0 border-b border-slate-200 bg-white text-slate-900"
+      className="relative z-50 shrink-0 border-b border-blue-200 bg-[#eef4ff] text-slate-950"
     >
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-5 py-2">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="inline-flex items-center rounded-md border-[1.5px] border-[#1d4ed8] bg-white px-2.5 py-0.5 text-sm font-bold text-[#1d4ed8] tabular-nums whitespace-nowrap">
-            {trial.isPractice ? `練習 ${blockProgressLabel}` : `課題 ${blockProgressLabel}`}
+      <div className="relative mx-auto flex min-h-[54px] max-w-[1440px] items-center justify-center px-5 py-2.5">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-[#1d4ed8] px-3 py-1 text-sm font-bold text-white tabular-nums whitespace-nowrap shadow-2xs">
+            <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{trial.isPractice ? `練習 ${blockProgressLabel}` : `課題 ${blockProgressLabel}`}</span>
           </span>
           {isReadyGateOpen ? (
-            <p className="text-sm font-semibold text-slate-500">
+            <p className="text-base font-semibold text-slate-600">
               中央の開始ボタンを押すと課題指示と画面が表示されます
             </p>
           ) : (
             <p
               key={trial.globalIndex}
-              className="animate-stage-enter text-[15px] font-bold leading-snug text-slate-950"
+              className="animate-stage-enter text-[17px] font-bold leading-snug text-slate-950"
             >
               {renderHighlightedInstruction(trial.mission.fullInstruction)}
             </p>
           )}
           {!isReadyGateOpen && instructionMode === 'accuracy-priority' && (
-            <span className="text-sm font-medium text-slate-500 whitespace-nowrap">
-              （確認してから保存）
+            <span className="rounded bg-white/80 border border-blue-200 px-2 py-0.5 text-sm font-semibold text-[#1e40af] whitespace-nowrap">
+              確認してから保存
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 text-sm font-semibold tabular-nums">
+        <div className="hidden lg:flex items-center gap-2 absolute right-5 top-1/2 -translate-y-1/2 text-sm font-semibold tabular-nums">
           {devMode && (
-            <span className="rounded-md border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-sm font-semibold text-slate-700 whitespace-nowrap">
+            <span className="rounded-md border border-blue-200 bg-white px-2.5 py-0.5 text-sm font-semibold text-slate-700 whitespace-nowrap">
               C: 次問 / Shift+C: 次UI
             </span>
           )}
@@ -121,7 +121,7 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
             </button>
           )}
           {record?.revertedToBaseline && (
-            <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-sm text-[#1d4ed8] whitespace-nowrap">
+            <span className="rounded-lg bg-white border border-blue-200 px-2.5 py-1 text-sm text-[#1d4ed8] whitespace-nowrap">
               標準UI中
             </span>
           )}
@@ -129,7 +129,7 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
             <button
               type="button"
               onClick={handleReturnClick}
-              className="ui-control inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer"
+              className="ui-control inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-white px-3 py-1 text-sm font-semibold text-slate-700 hover:bg-blue-50 whitespace-nowrap cursor-pointer"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>設定へ戻る</span>
@@ -138,22 +138,22 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
         </div>
       </div>
 
-      {/* 下辺 3px 進捗ライン（500ms スムーズ伸長） */}
-      <div className="h-[3px] w-full bg-slate-200/80 overflow-hidden" aria-hidden="true">
+      {/* 下辺 3px 進捗ライン（800ms 純粋イージング伸長） */}
+      <div className="h-[3px] w-full bg-blue-200/70 overflow-hidden" aria-hidden="true">
         <div
-          className="h-full bg-[#1d4ed8] transition-[width] duration-500 ease-out"
+          className="h-full bg-[#1d4ed8] transition-[width] duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{ width: `${gaugePercent}%` }}
         />
       </div>
 
       {showHistoryNotice && (
-        <div className="border-t border-blue-200 bg-blue-50 px-5 py-1 text-center text-sm font-semibold text-[#1e3a8a]">
+        <div className="border-t border-blue-200 bg-white px-5 py-1 text-center text-sm font-semibold text-[#1e3a8a]">
           操作履歴に応じて画面構成が切り替わりました．
         </div>
       )}
 
       {confirmExit && (
-        <div className="border-t border-slate-200 bg-slate-50 px-5 py-2 text-sm">
+        <div className="border-t border-blue-200 bg-white px-5 py-2 text-sm">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
             <span className="font-semibold text-slate-900">実験を中断して設定画面へ戻りますか？</span>
             <div className="flex items-center gap-2">

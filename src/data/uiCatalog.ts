@@ -45,7 +45,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     id: 'u00',
     shortLabel: '標準Canvas型',
     name: 'U00：Canvas型 左レール＋右設定ボックス',
-    brandTitle: 'Academic Desk',
+    brandTitle: 'CampusDesk',
     brandTagline: '基準型キャンパスLMS',
     category: '基準モデル',
     referenceModel: 'Canvas / Moodle 標準',
@@ -79,7 +79,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     id: 'u02',
     shortLabel: 'Trello型',
     name: 'U02：Trello 風 カンバンボード＋2列モーダル',
-    brandTitle: 'StageBoard',
+    brandTitle: 'TaskBoard',
     brandTagline: 'レーン整理ボード',
     category: '時間・空間再編',
     referenceModel: 'Trello / Jira Board',
@@ -266,7 +266,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     id: 'u15',
     shortLabel: 'GOV.UK型',
     name: 'U15：GOV.UK 準拠 高コントラスト要約リスト＋表詳細',
-    brandTitle: 'ClearRead Campus',
+    brandTitle: 'FormSheet',
     brandTagline: '公的標準高可読ビュー（高差別化枠）',
     category: '密度・操作部品',
     referenceModel: 'GOV.UK Design System',
@@ -283,7 +283,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     id: 'u16',
     shortLabel: 'Finder型',
     name: 'U16：macOS Finder 風 3列ミラーカラム同期ブラウザ',
-    brandTitle: 'ColumnDesk',
+    brandTitle: 'ColumnView',
     brandTagline: '水平3列リアルタイム階層ビュー',
     category: 'ナビ・構造転換',
     referenceModel: 'macOS Finder Column View',
@@ -402,7 +402,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     id: 'u26',
     shortLabel: 'グラスモーフィズム型',
     name: 'U26：透過フロストガラス・浮遊レイヤー＋ガラスシート詳細',
-    brandTitle: 'FrostLayer',
+    brandTitle: 'GlassView',
     brandTagline: '半透明ガラス層・奥行きレイヤーUI',
     category: '密度・操作部品',
     referenceModel: 'Liquid Glass / Fluent Acrylic',
@@ -419,7 +419,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     id: 'u27',
     shortLabel: 'ネオブルータル型',
     name: 'U27：ネオブルータリズム太黒枠・ハード影ポスターUI',
-    brandTitle: 'BrutalBlock',
+    brandTitle: 'BlockBoard',
     brandTagline: '極太境界×ハード影の高刺激ブロックUI',
     category: '密度・操作部品',
     referenceModel: 'Neo-Brutalism / Gumroad・FigJam系',
@@ -453,7 +453,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     id: 'u29',
     shortLabel: 'ニューモーフィズム型',
     name: 'U29：ニューモーフィズム無枠・ソフト触覚浮き彫りUI',
-    brandTitle: 'SoftTactile',
+    brandTitle: 'MonoPad',
     brandTagline: '境界線なし・凹凸シャドウ浮き彫りUI',
     category: '密度・操作部品',
     referenceModel: 'Neumorphism / Soft Tactile UI',
@@ -470,7 +470,7 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     id: 'u30',
     shortLabel: '右ドロワー型',
     name: 'U30：Stripe / Linear 風 一覧非遮蔽・右スライド引き出しUI',
-    brandTitle: 'DrawerPeek',
+    brandTitle: 'SidePanel',
     brandTagline: '一覧を見ながら1クリック切替できる右引き出し',
     category: 'ナビ・構造転換',
     referenceModel: 'Stripe / Linear Slide-Over Drawer',
@@ -499,9 +499,77 @@ export const UI_CATALOG: UiCatalogSpec[] = [
     usesRecommendation: false,
     changeAxis: 'interaction-structure',
     traits: { navTopology: 'metric-tiles', density: 'standard', fontScale: 'standard', adaptationMechanism: 'metric-first-inversion' }
+  },
+  {
+    id: 'u32',
+    shortLabel: 'グリーン丸ピル3段階型',
+    name: 'U32：StepFlow（U20 3ステップ × U01 グリーン系 × U13 丸ピルタブ）',
+    brandTitle: 'StepFlow',
+    brandTagline: 'グリーン配色＋丸ピル3ステップ誘導',
+    category: '探索・単一集中',
+    referenceModel: '3-Step Funnel + Forest Green + Pill UI',
+    accentHex: '#137333',
+    surfaceNote: 'U20の3ステップ構造にU01グリーン系配色（一覧・詳細両方）とU13丸ピルタブ＆選択肢を融合（スクロール0）',
+    summary: '領域・項目・詳細をグリーン系の丸ピルタブと丸ピル選択肢で順番に進める3段階UI．',
+    rationale: '一本道ステップ構造に鮮やかなグリーン系と丸いピル造形を組み合わせた際の安心感と復帰コストを検証．',
+    addedReason: 'U01・U13・U20を原型保存したまま，グリーン系配色と丸ピルUIを3段階ステップへ融合した新規UI．',
+    usesRecommendation: false,
+    changeAxis: 'hybrid',
+    traits: { navTopology: 'wizard-funnel', density: 'spacious', fontScale: 'standard', adaptationMechanism: 'green-pill-stepflow' }
+  },
+  {
+    id: 'u33',
+    shortLabel: '凹凸×縦ラジオ詳細型',
+    name: 'U33：MonoPad（U29 ニューモーフィズム × U03 縦ラジオ詳細シート）',
+    brandTitle: 'MonoPad',
+    brandTagline: '無枠凹凸カード＋縦ラジオ詳細シート',
+    category: '密度・操作部品',
+    referenceModel: 'Neumorphism + Clean Vertical Radio Sheet',
+    accentHex: '#1a73e8',
+    surfaceNote: 'U29の無枠凹凸カード一覧にU03画像1の縦並びラジオ詳細設定シートを融合（スクロール0）',
+    summary: '枠線のないソフト凹凸カード一覧と，アイコン付き縦並びラジオ詳細シートを組み合わせたUI．',
+    rationale: '無枠凹凸一覧の柔らかさと縦ラジオ詳細の明快さが主観好感度・探索速度に与える影響を検証．',
+    addedReason: 'U03・U29を原型保存したまま，ニューモーフィズム詳細へ縦ラジオシートを融合した新規UI．',
+    usesRecommendation: false,
+    changeAxis: 'visual-surface',
+    traits: { navTopology: 'soft-tactile', density: 'spacious', fontScale: 'standard', adaptationMechanism: 'neumorphic-vertical-radio' }
+  },
+  {
+    id: 'u34',
+    shortLabel: 'オレンジ行内展開型',
+    name: 'U34：FoldList（U19 行内右側保存 × U11 オレンジ系配色）',
+    brandTitle: 'FoldList',
+    brandTagline: 'オレンジ配色＋右側保存アコーディオン',
+    category: '密度・操作部品',
+    referenceModel: 'Inline Accordion + Warm Amber Palette',
+    accentHex: '#b45309',
+    surfaceNote: 'U19の行内展開アコーディオン（右側保存で0px化）にU11のオレンジ系配色を融合（スクロール0）',
+    summary: 'オレンジ系の濃炭ヘッダと行内開閉リストを持ち，展開行の右側に保存ボタンを配置した遷移ゼロUI．',
+    rationale: '画面遷移ゼロの右側保存アコーディオンとオレンジ系配色が探索速度と主観評価に与える影響を検証．',
+    addedReason: 'U11・U19を原型保存したまま，U11のオレンジ系配色と右側保存アコーディオンを融合した新規UI．',
+    usesRecommendation: false,
+    changeAxis: 'interaction-structure',
+    traits: { navTopology: 'top-tabs', density: 'compact', fontScale: 'standard', adaptationMechanism: 'orange-inline-accordion' }
   }
 ];
 
 export const UI_CATALOG_MAP: Record<UiVariantId, UiCatalogSpec> = Object.fromEntries(
   UI_CATALOG.map(spec => [spec.id, spec])
 ) as Record<UiVariantId, UiCatalogSpec>;
+
+/** 本番実験で採用・表示する 9 UI（不採用 UI はコード上のみ保全し，画面・ギャラリーには表示しない） */
+export const ACTIVE_EXPERIMENT_UI_IDS: UiVariantId[] = [
+  'u00',
+  'u02',
+  'u30',
+  'u32',
+  'u33',
+  'u34',
+  'u15',
+  'u26',
+  'u27'
+];
+
+export const ACTIVE_EXPERIMENT_CATALOG: UiCatalogSpec[] = ACTIVE_EXPERIMENT_UI_IDS.map(
+  id => UI_CATALOG_MAP[id]
+);

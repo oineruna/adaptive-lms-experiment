@@ -9,7 +9,7 @@ import { DOMAIN_AREAS, UI_CATALOG, UI_CATALOG_MAP } from './uiCatalog';
 import type { DomainAreaId, UiVariantId } from '../types/experiment';
 
 describe('UI Catalog & Domain Tasks', () => {
-  it('defines 27 non-duplicate platform-authentic & AI-original UIs and 5 domain areas', () => {
+  it('defines 30 non-duplicate platform-authentic & remixed UIs and 5 domain areas', () => {
     expect(DOMAIN_AREAS).toHaveLength(5);
     const expected: UiVariantId[] = [
       'u00',
@@ -38,10 +38,13 @@ describe('UI Catalog & Domain Tasks', () => {
       'u28',
       'u29',
       'u30',
-      'u31'
+      'u31',
+      'u32',
+      'u33',
+      'u34'
     ];
 
-    expect(UI_CATALOG).toHaveLength(27);
+    expect(UI_CATALOG).toHaveLength(30);
     expect(UI_CATALOG.map(u => u.id)).toEqual(expected);
 
     for (const spec of UI_CATALOG) {
@@ -53,7 +56,7 @@ describe('UI Catalog & Domain Tasks', () => {
     }
   });
 
-  it('builds Mix-A 3-type tasks (compare-pick, slot-match, open-branch) with 10 distinct active items and unique judgment cues', () => {
+  it('builds Mix-A 3-type tasks (compare-pick, slot-match, open-branch) with 8 distinct active items and unique judgment cues', () => {
     for (let slot = 0; slot < 30; slot++) {
       const mission = buildMissionForSlot('repro-seed', slot);
       expect(mission.targetItemId).not.toBe(mission.decoyItemId);
@@ -62,9 +65,9 @@ describe('UI Catalog & Domain Tasks', () => {
       expect(['compare-pick', 'slot-match', 'open-branch']).toContain(mission.taskType);
 
       const items = buildItemsForDomain(mission, mission.domain, `items-${slot}`);
-      expect(items).toHaveLength(10);
+      expect(items).toHaveLength(8);
       expect(items.filter(i => i.isArchived)).toHaveLength(0);
-      expect(new Set(items.map(i => i.title)).size).toBe(10);
+      expect(new Set(items.map(i => i.title)).size).toBe(8);
 
       const targetItem = items.find(i => i.id === mission.targetItemId);
       expect(targetItem).toBeDefined();
@@ -72,7 +75,7 @@ describe('UI Catalog & Domain Tasks', () => {
       expect(mission.targetOption).not.toBe(targetItem?.currentOption);
 
       if (mission.taskType === 'compare-pick' || mission.taskType === 'slot-match') {
-        expect(new Set(items.map(i => i.dateLabel)).size).toBe(10);
+        expect(new Set(items.map(i => i.dateLabel)).size).toBe(8);
         expect(targetItem?.dateLabel).toBe(mission.targetDateLabel);
       } else if (mission.taskType === 'open-branch') {
         expect(targetItem?.description).toContain(mission.targetVerdict);
@@ -102,7 +105,7 @@ describe('UI Catalog & Domain Tasks', () => {
           expect(missCandidate.id).toBe(mission.decoyItemId);
         }
       }
-      expect(buildAllItemsSnapshot(mission, `snap-${slot}`)).toHaveLength(50);
+      expect(buildAllItemsSnapshot(mission, `snap-${slot}`)).toHaveLength(40);
     }
   });
 
@@ -132,6 +135,22 @@ describe('UI Catalog & Domain Tasks', () => {
     const sampleAll = buildAllItemsSnapshot(buildMissionForSlot('len-check', 0), 'len-check');
     for (const item of sampleAll) {
       expect(item.title.length).toBe(6);
+    }
+  });
+
+  it('places target item strictly inside the assigned targetRowZone (top 0-2, mid 3-4, bottom 5-7)', () => {
+    const zones = [
+      { zone: 'top' as const, range: [0, 1, 2] },
+      { zone: 'mid' as const, range: [3, 4] },
+      { zone: 'bottom' as const, range: [5, 6, 7] }
+    ];
+    for (let slot = 0; slot < 15; slot++) {
+      for (const { zone, range } of zones) {
+        const mission = buildMissionForSlot('zone-check', slot, undefined, zone);
+        const items = buildItemsForDomain(mission, mission.domain, `zone-items-${slot}-${zone}`);
+        const idx = items.findIndex(i => i.id === mission.targetItemId);
+        expect(range).toContain(idx);
+      }
     }
   });
 });

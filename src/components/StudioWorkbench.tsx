@@ -15,7 +15,11 @@ import {
   generateParticipantCode
 } from '../core/participantUrl';
 import { generateBalancedUiOrder } from '../core/sessionEngine';
-import { UI_CATALOG, UI_CATALOG_MAP } from '../data/uiCatalog';
+import {
+  ACTIVE_EXPERIMENT_CATALOG,
+  ACTIVE_EXPERIMENT_UI_IDS,
+  UI_CATALOG_MAP
+} from '../data/uiCatalog';
 import type {
   BaselineOrderMode,
   ExperimentConfig,
@@ -36,111 +40,9 @@ interface StudioWorkbenchProps {
   onDiscardSaved: () => void;
 }
 
-// 4×4×4 均等12種（軸C 予測系なし）：空間分割4種・上部タブ4種・集中/視覚/段階4種
-const MAIN_12_SET: UiVariantId[] = [
-  'u00',
-  'u05',
-  'u16',
-  'u30',
-  'u01',
-  'u02',
-  'u03',
-  'u06',
-  'u08',
-  'u15',
-  'u20',
-  'u26'
-];
-
-// 3×3×3 均等9種（短縮版）：空間分割3種・上部タブ3種・集中/視覚/段階3種
-const BALANCED_9_SET: UiVariantId[] = [
-  'u00',
-  'u05',
-  'u30',
-  'u02',
-  'u03',
-  'u06',
-  'u08',
-  'u20',
-  'u26'
-];
-
-const CORE_8_SKELETONS: UiVariantId[] = [
-  'u00',
-  'u01',
-  'u02',
-  'u03',
-  'u04',
-  'u05',
-  'u16',
-  'u19'
-];
-
-const ACCURACY_SAFE_6_SET: UiVariantId[] = [
-  'u00',
-  'u06',
-  'u09',
-  'u15',
-  'u20',
-  'u22'
-];
-
-const INTERVENTION_9_SET: UiVariantId[] = [
-  'u00',
-  'u08',
-  'u09',
-  'u11',
-  'u12',
-  'u13',
-  'u17',
-  'u24',
-  'u25'
-];
-
-const LOW_BIAS_8_SET: UiVariantId[] = [
-  'u00',
-  'u09',
-  'u24',
-  'u11',
-  'u13',
-  'u19',
-  'u25',
-  'u26'
-];
-
-const BIPOLAR_10_SET: UiVariantId[] = [
-  'u00',
-  'u15',
-  'u26',
-  'u27',
-  'u28',
-  'u29',
-  'u06',
-  'u20',
-  'u30',
-  'u09'
-];
-
-const PURE_A_9_SET: UiVariantId[] = [
-  'u00',
-  'u15',
-  'u26',
-  'u27',
-  'u28',
-  'u29',
-  'u06',
-  'u20',
-  'u30'
-];
-
-const CATEGORIES: UiGroupCategory[] = [
-  '基準モデル',
-  'ナビ・構造転換',
-  '時間・空間再編',
-  '密度・操作部品',
-  '探索・単一集中',
-  '強調・順序・介入'
-];
+const ACTIVE_CATEGORIES: UiGroupCategory[] = Array.from(
+  new Set(ACTIVE_EXPERIMENT_CATALOG.map(u => u.category))
+);
 
 const UiSilhouettePreview: React.FC<{ uiId: UiVariantId; accentHex: string }> = ({
   uiId,
@@ -490,6 +392,43 @@ const UiSilhouettePreview: React.FC<{ uiId: UiVariantId; accentHex: string }> = 
           </div>
         </div>
       );
+    case 'u32':
+      return (
+        <div className="flex h-16 w-full flex-col justify-between overflow-hidden rounded-lg border border-[#b7dfc2] bg-[#f4faf6] p-1.5">
+          <div className="flex gap-1.5">
+            <div className="h-2 flex-1 rounded-full bg-[#137333]" />
+            <div className="h-2 flex-1 rounded-full bg-[#e6f4ea]" />
+            <div className="h-2 flex-1 rounded-full bg-[#eef6f0]" />
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 flex-1 mt-1.5">
+            <div className="rounded-md border border-[#b7dfc2] bg-white" />
+            <div className="rounded-md border border-[#b7dfc2] bg-white" />
+          </div>
+        </div>
+      );
+    case 'u33':
+      return (
+        <div className="flex h-16 w-full flex-col justify-between rounded-lg bg-[#e8edf3] p-1.5">
+          <div className="h-2.5 rounded-md bg-[#e8edf3] shadow-[2px_2px_4px_#c5cdd8,-2px_-2px_4px_#ffffff]" />
+          <div className="grid grid-cols-2 gap-1.5 flex-1 mt-1.5">
+            <div className="rounded-md bg-[#e8edf3] shadow-[2px_2px_4px_#c5cdd8,-2px_-2px_4px_#ffffff]" />
+            <div className="rounded-md bg-[#dce7f7] shadow-[inset_2px_2px_4px_#b9c7da,inset_-2px_-2px_4px_#ffffff]" />
+          </div>
+        </div>
+      );
+    case 'u34':
+      return (
+        <div className="flex h-16 w-full flex-col overflow-hidden rounded-lg border border-amber-200 bg-[#fdf8f3]">
+          <div className="h-3 bg-[#131921] border-b border-[#d97706]" />
+          <div className="flex-1 p-1.5 space-y-1">
+            <div className="h-2 rounded-xs border border-amber-200 bg-white" />
+            <div className="flex items-center justify-between rounded-xs border border-[#b45309] bg-[#fffaf2] px-1.5 py-1">
+              <div className="h-2 w-12 rounded-xs bg-amber-200" />
+              <div className="h-2.5 w-6 rounded-xs bg-[#c2410c]" />
+            </div>
+          </div>
+        </div>
+      );
     case 'u31':
       return (
         <div className="flex h-16 w-full flex-col overflow-hidden rounded-lg border border-zinc-200 bg-[#f5f7fb] p-1.5 space-y-1">
@@ -588,8 +527,8 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
 
   const visibleCatalog =
     categoryFilter === 'すべて'
-      ? UI_CATALOG
-      : UI_CATALOG.filter(u => u.category === categoryFilter);
+      ? ACTIVE_EXPERIMENT_CATALOG
+      : ACTIVE_EXPERIMENT_CATALOG.filter(u => u.category === categoryFilter);
 
   const totalTrials = practiceCount + enabledUiIds.length * trialsPerBlock;
   const estMinutes = Math.max(2, Math.round(totalTrials * 0.45 + enabledUiIds.length * 0.7));
@@ -628,7 +567,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
               className="ui-control inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
             >
               <Eye className="h-4 w-4 text-slate-700" aria-hidden="true" />
-              <span>全{UI_CATALOG.length}種UIギャラリー</span>
+              <span>採用{ACTIVE_EXPERIMENT_CATALOG.length}種UIギャラリー</span>
             </button>
             <button
               type="button"
@@ -758,7 +697,8 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                   {[
                     { v: 0, l: 'なし' },
                     { v: 1, l: '1回' },
-                    { v: 2, l: '2回' }
+                    { v: 2, l: '2回' },
+                    { v: 3, l: '3回' }
                   ].map(item => (
                     <button
                       key={item.v}
@@ -899,69 +839,13 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-[#1d4ed8]" aria-hidden="true" />
-            <span className="text-sm font-bold text-slate-800">プリセット：</span>
+            <span className="text-sm font-bold text-slate-800">実験UIセット：</span>
             <button
               type="button"
-              onClick={() => applyPreset(MAIN_12_SET)}
+              onClick={() => applyPreset(ACTIVE_EXPERIMENT_UI_IDS)}
               className="ui-control rounded-lg border border-[#1d4ed8] bg-[#1d4ed8] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-[#1e40af] whitespace-nowrap cursor-pointer"
             >
-              4×4×4 均等12種（本実験用）
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset(BALANCED_9_SET)}
-              className="ui-control rounded-lg border border-blue-300 bg-blue-50 px-3.5 py-1.5 text-sm font-semibold text-[#1d4ed8] hover:bg-blue-100 whitespace-nowrap cursor-pointer"
-            >
-              3×3×3 均等9種
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset(PURE_A_9_SET)}
-              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
-            >
-              純粋A群9種（新UI込）
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset(BIPOLAR_10_SET)}
-              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
-            >
-              対極10種（新UI込・U31除く）
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset(LOW_BIAS_8_SET)}
-              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
-            >
-              低バイアス8種
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset(UI_CATALOG.map(u => u.id))}
-              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
-            >
-              全{UI_CATALOG.length}種
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset(CORE_8_SKELETONS)}
-              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
-            >
-              基本骨格8系統
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset(ACCURACY_SAFE_6_SET)}
-              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
-            >
-              正確性・慎重検証6系統
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset(INTERVENTION_9_SET)}
-              className="ui-control rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
-            >
-              強調・介入9系統
+              採用{ACTIVE_EXPERIMENT_UI_IDS.length}種すべて選択
             </button>
             <button
               type="button"
@@ -973,7 +857,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
           </div>
 
           <div className="flex flex-wrap gap-1.5">
-            {(['すべて', ...CATEGORIES] as const).map(cat => (
+            {(['すべて', ...ACTIVE_CATEGORIES] as const).map(cat => (
               <button
                 key={cat}
                 type="button"
@@ -993,18 +877,6 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
         {enabledUiIds.length === 0 && (
           <div className="rounded-xl border border-rose-300 bg-rose-50 px-5 py-3 text-sm font-semibold text-rose-900">
             少なくとも1つ以上のUIパターンを選択してください．
-          </div>
-        )}
-
-        {enabledUiIds.length > 12 && (
-          <div className="rounded-xl border border-amber-300 bg-amber-50/80 px-5 py-3 text-sm font-medium text-amber-950">
-            現在 {enabledUiIds.length} 条件を選択中です（ギャラリー比較には全選択のまま利用できますが，本番被験者実験では疲労バイアス抑制のため 12 条件以内への絞り込みを推奨します）．
-          </div>
-        )}
-
-        {enabledUiIds.length === 12 && (
-          <div className="rounded-xl border border-blue-200 bg-white px-5 py-3 text-sm font-medium text-slate-700">
-            現在 12 条件を選択中です（全{UI_CATALOG.length}種からいつでも入替可能・5領域均等ローテーション＆3課題型均等配置）．
           </div>
         )}
 

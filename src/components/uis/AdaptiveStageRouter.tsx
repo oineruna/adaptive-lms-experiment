@@ -7,11 +7,15 @@ import { FocusAdaptationUis } from './FocusAdaptationUis';
 import { GlassmorphismUi } from './GlassmorphismUi';
 import { GuidedSafeUis } from './GuidedSafeUis';
 import { ModernParadigmUis } from './ModernParadigmUis';
+import { RemixedStudyUis } from './RemixedStudyUis';
 import { SpotlightAgentUis } from './SpotlightAgentUis';
 import type { AdaptiveUiViewProps } from './types';
 
 export const AdaptiveStageRouter: React.FC<AdaptiveUiViewProps> = props => {
   const { uiId } = props;
+  if (uiId === 'u32' || uiId === 'u33' || uiId === 'u34') {
+    return <RemixedStudyUis {...props} />;
+  }
   if (uiId === 'u25') {
     return <BifocalLensUi {...props} />;
   }

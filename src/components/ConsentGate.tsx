@@ -28,12 +28,12 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f6f9] px-6 py-6 text-slate-900 flex items-center justify-center">
+    <div className="min-h-screen bg-[#f4f6f9] px-6 py-4 text-slate-900 flex items-center justify-center">
       <form
         onSubmit={handleStart}
-        className="animate-stage-enter w-full max-w-3xl rounded-2xl border border-slate-300 bg-white p-7 shadow-sm space-y-5"
+        className="animate-stage-enter w-full max-w-3xl rounded-2xl border border-slate-300 bg-white p-6 shadow-sm space-y-4"
       >
-        <div className="space-y-1.5 border-b border-slate-200 pb-4">
+        <div className="space-y-1 border-b border-slate-200 pb-3">
           <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#1d4ed8]">
             <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>研究参加のご説明および同意確認</span>
@@ -63,11 +63,14 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
           </div>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-[#fafbfc] p-5 text-sm leading-relaxed text-slate-800">
+        <div className="space-y-2.5 rounded-xl border border-slate-200 bg-[#fafbfc] p-4 text-sm leading-relaxed text-slate-800">
           <section className="space-y-1">
-            <h2 className="text-base font-bold text-slate-950">1. 実験の目的と進め方</h2>
+            <h2 className="text-base font-bold text-slate-950">1. 実験の目的と進め方（マウス専用）</h2>
             <p>
-              大学の学習ポータル（履修・課題提出・成績確認など）のさまざまな画面デザインを実際に操作していただき，操作のしやすさや見やすさを評価する実験です．各課題の開始ボタンを押すと画面が開きますので，画面上部の課題バーに表示される指示に沿って設定を保存してください．各画面の操作が終わるごとに，4問の簡単なアンケートに回答していただきます．
+              大学の学習ポータル（履修・課題提出・成績確認など）のさまざまな画面デザインを実際に操作していただき，操作のしやすさや見やすさを評価する実験です．最初に練習課題を行ったあと，本番課題に進みます．各画面の操作が終わるごとに簡単なアンケートに回答していただきます．
+            </p>
+            <p className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 font-bold text-amber-950">
+              操作条件：本実験はマウス（またはトラックパッド）のみで行ってください．キーボード操作やページ内検索（Ctrl+F 等）は使用しないでください．
             </p>
           </section>
 

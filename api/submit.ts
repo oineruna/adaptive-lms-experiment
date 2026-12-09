@@ -1,4 +1,4 @@
-import { put } from '@vercel/blob';
+import { get, head, put } from '@vercel/blob';
 
 const MAX_PAYLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -57,6 +57,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const sessionId = typeof parsed.session_id === 'string' ? parsed.session_id : '';
   const participantId = typeof parsed.participant_id === 'string' ? parsed.participant_id : '';
+  const isNoteUpdate = parsed.is_note_update === true;
   if (!sessionId || !participantId) {
     return jsonResponse({ ok: false, error: 'session_id and participant_id are required.' }, 400);
   }
@@ -64,12 +65,58 @@ export async function POST(request: Request): Promise<Response> {
   const safeFileKey = sanitizeKey(sessionId);
   const pathname = `sessions/${safeFileKey}.json`;
 
+  // 重複送信ガード：同一セッションが既に保存済みか確認
+  let alreadyExists = false;
+  try {
+    await head(pathname);
+    alreadyExists = true;
+  } catch {
+    alreadyExists = false;
+  }
+
+  if (alreadyExists) {
+    if (!isNoteUpdate) {
+      return jsonResponse(
+        {
+          ok: false,
+          duplicate: true,
+          error: 'このセッションの回答はすでに記録済みのため，重複送信をブロックしました．'
+        },
+        409
+      );
+    }
+    // 任意感想の追記は1回限り許可
+    try {
+      const existingRes = await get(pathname, { access: 'private' });
+      if (existingRes && existingRes.statusCode === 200 && existingRes.stream) {
+        const existingJson = JSON.parse(await new Response(existingRes.stream).text()) as Record<
+          string,
+          unknown
+        >;
+        if (existingJson.note_updated === true) {
+          return jsonResponse(
+            {
+              ok: false,
+              duplicate: true,
+              error: '感想の追記はすでに送信済みです．'
+            },
+            409
+          );
+        }
+      }
+    } catch {
+      // 読み込み失敗時は安全側に倒して重複拒否
+      return jsonResponse({ ok: false, duplicate: true, error: 'Already submitted.' }, 409);
+    }
+  }
+
   try {
     const stored = await put(
       pathname,
       JSON.stringify(
         {
           ...parsed,
+          note_updated: isNoteUpdate ? true : false,
           received_at_iso: new Date().toISOString()
         },
         null,
@@ -79,7 +126,7 @@ export async function POST(request: Request): Promise<Response> {
         access: 'private',
         contentType: 'application/json; charset=utf-8',
         addRandomSuffix: false,
-        allowOverwrite: true
+        allowOverwrite: alreadyExists && isNoteUpdate
       }
     );
 

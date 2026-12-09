@@ -65,24 +65,19 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
   // ------------------------------------------------------------------
   if (uiId === 'u27') {
     return (
-      <div className="font-ui-modern animate-stage-enter min-h-screen bg-[#fdf6e3] text-[#111111] pb-20">
-        <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b-2 border-[#111111] bg-[#fffbeb] px-6 py-3">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center border-2 border-[#111111] bg-[#facc15] shadow-[3px_3px_0_#111111]">
+      <div className="font-ui-modern animate-stage-enter min-h-screen bg-[#fdf6e3] text-[#111111] pb-4">
+        <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b-2 border-[#111111] bg-[#fffbeb] px-5 py-2">
+          <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
+            <div className="flex items-center gap-2.5 justify-self-start">
+              <span className="flex h-7 w-7 items-center justify-center border-2 border-[#111111] bg-[#facc15] shadow-[2px_2px_0_#111111]">
                 <Square className="h-4 w-4 text-[#111111]" aria-hidden="true" />
               </span>
-              <div>
-                <span className="text-lg font-bold tracking-tight text-[#111111] whitespace-nowrap">
-                  BrutalBlock
-                </span>
-                <span className="ml-2.5 text-sm font-medium text-stone-700 whitespace-nowrap">
-                  太枠ポスター・高コントラストブロック型
-                </span>
-              </div>
+              <span className="text-base font-bold tracking-tight text-[#111111] whitespace-nowrap">
+                BlockBoard
+              </span>
             </div>
 
-            <nav aria-label="ブルータル領域ナビ" className="flex flex-wrap gap-2">
+            <nav aria-label="ブルータル領域ナビ" className="flex flex-wrap items-center justify-center gap-2 justify-self-center">
               {DOMAIN_AREAS.map(area => {
                 const active = area.id === activeDomain;
                 return (
@@ -104,18 +99,14 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                 );
               })}
             </nav>
+
+            <span className="hidden lg:inline-block justify-self-end" aria-hidden="true" />
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-4 space-y-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#111111] pb-2.5">
-            <div>
-              <h1 className="text-xl font-bold text-[#111111]">{areaDef.heading}</h1>
-              <p className="text-sm font-medium text-stone-700">{areaDef.subtitle}</p>
-            </div>
-            <span className="border-2 border-[#111111] bg-[#e11d48] px-3 py-0.5 font-ui-mono text-sm font-bold text-white shadow-[2px_2px_0_#111111] tabular-nums whitespace-nowrap">
-              {items.length} ITEMS
-            </span>
+        <main className="mx-auto max-w-6xl px-6 py-4 space-y-3.5">
+          <div className="border-b-2 border-[#111111] pb-2">
+            <h1 className="text-xl font-bold text-[#111111]">{areaDef.label}</h1>
           </div>
 
           {selectedItem ? (
@@ -211,7 +202,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   data-ui-role="work-item"
                   data-ui-key={item.id}
                   onClick={() => onOpenItem(item)}
-                  className="ui-control flex flex-col justify-between gap-3 border-2 border-[#111111] bg-white p-4 text-left shadow-[4px_4px_0_#111111] hover:bg-[#fef9c3] cursor-pointer"
+                  className="ui-control flex flex-col justify-between gap-2.5 border-2 border-[#111111] bg-white px-4 py-3 text-left shadow-[4px_4px_0_#111111] hover:bg-[#fef9c3] cursor-pointer"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-sm">
@@ -436,28 +427,23 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
   // U29：ニューモーフィズム型（SoftTactile：無枠・凹凸ソフトシャドウ浮き彫り）
   // ------------------------------------------------------------------
   if (uiId === 'u29') {
-    const raised = 'bg-[#e8edf3] shadow-[6px_6px_12px_#c5cdd8,-6px_-6px_12px_#ffffff]';
+    const raised = 'bg-[#e8edf3] shadow-[5px_5px_10px_#c5cdd8,-5px_-5px_10px_#ffffff]';
     const pressed = 'bg-[#e3e9f0] shadow-[inset_4px_4px_8px_#c5cdd8,inset_-4px_-4px_8px_#ffffff]';
 
     return (
-      <div className="font-ui-rounded animate-stage-enter min-h-screen bg-[#e8edf3] text-slate-800 pb-20">
-        <header data-ui-role="nav-container" className="sticky top-0 z-30 bg-[#e8edf3] px-6 py-3.5">
-          <div className={`mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-3 ${raised}`}>
-            <div className="flex items-center gap-3">
-              <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-[#1d4ed8] ${pressed}`}>
+      <div className="font-ui-rounded animate-stage-enter min-h-screen bg-[#e8edf3] text-slate-800 pb-4">
+        <header data-ui-role="nav-container" className="sticky top-0 z-30 bg-[#e8edf3] px-5 pt-2.5 pb-1.5">
+          <div className={`mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 rounded-2xl px-4 py-2 lg:grid-cols-[1fr_auto_1fr] ${raised}`}>
+            <div className="flex items-center gap-2.5 justify-self-start">
+              <span className={`flex h-8 w-8 items-center justify-center rounded-xl text-[#1d4ed8] ${pressed}`}>
                 <Sliders className="h-4 w-4" aria-hidden="true" />
               </span>
-              <div>
-                <span className="text-lg font-bold text-slate-900 whitespace-nowrap">
-                  SoftTactile
-                </span>
-                <span className="ml-2.5 text-sm text-slate-600 whitespace-nowrap">
-                  ニューモーフィズム・ソフト浮き彫り型
-                </span>
-              </div>
+              <span className="text-base font-bold text-slate-900 whitespace-nowrap">
+                MonoPad
+              </span>
             </div>
 
-            <nav aria-label="ソフト触覚メニュー" className="flex flex-wrap gap-2">
+            <nav aria-label="ソフト触覚メニュー" className="flex flex-wrap items-center justify-center gap-2 justify-self-center">
               {DOMAIN_AREAS.map(area => {
                 const active = area.id === activeDomain;
                 return (
@@ -467,7 +453,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                     data-ui-role="nav-item"
                     data-ui-key={area.id}
                     onClick={() => onSelectDomain(area.id)}
-                    className={`ui-control inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                    className={`ui-control inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                       active
                         ? `${pressed} text-[#1d4ed8]`
                         : `${raised} text-slate-700 hover:text-slate-950`
@@ -479,19 +465,13 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                 );
               })}
             </nav>
+
+            <span className="hidden lg:inline-block justify-self-end" aria-hidden="true" />
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-4 space-y-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
-            <div>
-              <h1 className="text-xl font-bold text-slate-900">{areaDef.heading}</h1>
-              <p className="text-sm text-slate-600">{areaDef.subtitle}</p>
-            </div>
-            <span className={`rounded-xl px-3.5 py-1 font-ui-mono text-sm font-semibold text-slate-700 tabular-nums whitespace-nowrap ${pressed}`}>
-              全 {items.length} 件
-            </span>
-          </div>
+        <main className="mx-auto max-w-6xl px-6 py-3.5 space-y-3">
+          <h1 className="px-1 text-xl font-bold text-slate-900">{areaDef.label}</h1>
 
           {selectedItem ? (
             <div className={`animate-panel-reveal mx-auto max-w-3xl rounded-3xl p-6 space-y-5 ${raised}`}>
@@ -577,7 +557,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
               )}
             </div>
           ) : (
-            <div data-ui-role="list-container" className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div data-ui-role="list-container" className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {items.map(item => (
                 <button
                   key={item.id}
@@ -585,23 +565,22 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   data-ui-role="work-item"
                   data-ui-key={item.id}
                   onClick={() => onOpenItem(item)}
-                  className={`ui-control flex flex-col justify-between gap-3 rounded-2xl p-5 text-left cursor-pointer ${raised}`}
+                  className={`ui-control flex flex-col justify-between gap-2.5 rounded-2xl px-5 py-3.5 text-left cursor-pointer ${raised}`}
                 >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-sm">
-                      <span className={`rounded-lg px-2.5 py-0.5 font-semibold text-[#1d4ed8] whitespace-nowrap ${pressed}`}>
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className={`rounded-lg px-2.5 py-0.5 font-semibold text-[#1d4ed8] whitespace-nowrap shrink-0 ${pressed}`}>
                         {item.statusLabel}
                       </span>
-                      <span className="font-ui-mono font-semibold text-slate-600 tabular-nums whitespace-nowrap">
-                        {item.dateLabel}
-                      </span>
+                      <h2 className="text-[15px] font-bold text-slate-900 truncate">{item.title}</h2>
                     </div>
-                    <h2 className="text-lg font-bold text-slate-900">{item.title}</h2>
-                    <p className="text-sm text-slate-600">{item.contextLabel}</p>
+                    <span className="font-ui-mono font-semibold text-slate-600 tabular-nums whitespace-nowrap shrink-0">
+                      {item.dateLabel}
+                    </span>
                   </div>
-                  <div className="flex items-center justify-between text-sm pt-1">
-                    <span className="text-slate-600">現在：{item.currentOption}</span>
-                    <span className="font-semibold text-[#1d4ed8] whitespace-nowrap">設定を開く</span>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-slate-600 truncate">{item.contextLabel} ・ 現在：{item.currentOption}</span>
+                    <span className="font-semibold text-[#1d4ed8] whitespace-nowrap shrink-0">設定を開く</span>
                   </div>
                 </button>
               ))}
@@ -622,7 +601,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-2 justify-self-start">
               <PanelRight className="h-5 w-5 text-amber-300 shrink-0" aria-hidden="true" />
-              <span className="text-base font-bold whitespace-nowrap">DrawerPeek</span>
+              <span className="text-base font-bold whitespace-nowrap">SidePanel</span>
             </div>
 
             <nav aria-label="ドロワー領域メニュー" className="flex flex-wrap items-center justify-center gap-1.5 justify-self-center">
@@ -648,24 +627,12 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
               })}
             </nav>
 
-            <span className="hidden lg:inline-block justify-self-end text-sm text-slate-200 whitespace-nowrap">
-              右スライド詳細パネル
-            </span>
+            <span className="hidden lg:inline-block justify-self-end" aria-hidden="true" />
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-6 py-3 space-y-2.5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h1 className="text-lg font-bold text-slate-950">{areaDef.heading}</h1>
-              <span className="text-sm text-slate-600">
-                行を選ぶと右から詳細パネルが開きます（暗い背景をクリックすると閉じます）
-              </span>
-            </div>
-            <span className="text-sm font-semibold text-slate-600 tabular-nums whitespace-nowrap">
-              全 {items.length} 件
-            </span>
-          </div>
+        <main className="mx-auto max-w-5xl px-6 py-4 space-y-3">
+          <h1 className="text-xl font-bold text-slate-950">{areaDef.label}</h1>
 
           <div data-ui-role="list-container" className="overflow-hidden rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
             {items.map((item, idx) => {
@@ -677,7 +644,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   data-ui-role="work-item"
                   data-ui-key={item.id}
                   onClick={() => onOpenItem(item)}
-                  className={`ui-control flex w-full items-center justify-between gap-3 px-4 py-2 text-left cursor-pointer ${
+                  className={`ui-control flex w-full items-center justify-between gap-3 px-5 py-3 text-left cursor-pointer ${
                     active
                       ? 'bg-[#e6f2f5] border-l-4 border-l-[#0f4c5c]'
                       : 'hover:bg-slate-50'
@@ -714,11 +681,11 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
             <div
               aria-hidden="true"
               onClick={onBackToList}
-              className="animate-backdrop-fade fixed inset-0 top-[46px] z-30 bg-slate-950/30 cursor-pointer"
+              className="animate-backdrop-fade fixed inset-0 top-[57px] z-30 bg-slate-950/30 cursor-pointer"
             />
             <aside
               aria-label={`${selectedItem.title} の詳細設定`}
-              className="animate-drawer-in fixed top-[46px] right-0 bottom-0 z-40 w-full max-w-[420px] border-l border-slate-300 bg-white shadow-2xl overflow-y-auto pb-10"
+              className="animate-drawer-in fixed top-[57px] right-0 bottom-0 z-40 w-full max-w-[420px] border-l border-slate-300 bg-white shadow-2xl overflow-y-auto pb-10"
             >
               <div className="flex items-center justify-between border-b border-slate-200 bg-[#f8fafb] px-5 py-3.5">
                 <span className="text-sm font-bold text-[#0f4c5c] whitespace-nowrap">

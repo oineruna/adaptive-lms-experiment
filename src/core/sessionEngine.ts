@@ -8,6 +8,7 @@ import type {
   ExperimentSession,
   InstructionMode,
   PlannedTrial,
+  TargetRowZone,
   TaskType,
   TrialRecord,
   TrialTelemetrySnapshot,
@@ -16,7 +17,7 @@ import type {
   WorkItem
 } from '../types/experiment';
 
-export const SCHEMA_VERSION = '2026.12-adaptive-studio-v14';
+export const SCHEMA_VERSION = '2026.12-adaptive-studio-v16';
 
 export interface EvaluationQuestion {
   key: 'easeRating' | 'findabilityRating' | 'naturalnessRating' | 'preferenceRating';
@@ -52,18 +53,57 @@ export const EVALUATION_QUESTIONS: EvaluationQuestion[] = [
   }
 ];
 
-function extractNumericSeed(participantId: string): number {
-  const digits = participantId.replace(/\D/g, '');
-  if (digits.length > 0) return Number.parseInt(digits, 10);
-  let sum = 0;
-  for (let i = 0; i < participantId.length; i++) {
-    sum += participantId.charCodeAt(i);
+function extractOrderIndex(participantId: string): number {
+  const trimmed = participantId.trim();
+  // 連番型 ID（例: P01..P18, 01..18）はそのまま連続した行番号へ割り当て，衝突を防ぐ
+  const seqMatch = /^[A-Za-z_-]*0*(\d+)$/.exec(trimmed);
+  if (seqMatch) {
+    return Math.max(0, Number.parseInt(seqMatch[1], 10) - 1);
   }
-  return sum;
+  // ランダム英数字コード（例: K7M4P2）は FNV-1a で全文字均等ハッシュ
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < trimmed.length; i++) {
+    h ^= trimmed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
 }
 
 /**
- * 参加者IDに応じて循環シフト（Williams 近似）したUIブロック順序を生成する
+ * 厳密な Williams (1949) Balanced Latin Square の全行を生成する
+ * - 偶数 n: n 行（各位置・各隣接ペアが厳密に1回ずつ出現）
+ * - 奇数 n: 2n 行（9 UI なら 18 行：各位置・全 72 通りの隣接順序ペアが厳密に2回ずつ出現）
+ */
+export function buildWilliamsLatinSquare<T>(items: T[]): T[][] {
+  const n = items.length;
+  if (n <= 1) return [items.slice()];
+
+  const baseIdx: number[] = [];
+  for (let c = 0; c < n; c++) {
+    if (c === 0) {
+      baseIdx.push(0);
+    } else if (c % 2 === 1) {
+      baseIdx.push(Math.ceil(c / 2));
+    } else {
+      baseIdx.push(n - c / 2);
+    }
+  }
+
+  const rows: T[][] = [];
+  for (let r = 0; r < n; r++) {
+    rows.push(baseIdx.map(v => items[(v + r) % n]));
+  }
+  if (n % 2 === 1) {
+    const revBase = [...baseIdx].reverse();
+    for (let r = 0; r < n; r++) {
+      rows.push(revBase.map(v => items[(v + r) % n]));
+    }
+  }
+  return rows;
+}
+
+/**
+ * 参加者IDに応じて厳密な Williams Balanced Latin Square の1行を選択して提示順序を生成する
  */
 export function generateBalancedUiOrder(
   enabledUiIds: UiVariantId[],
@@ -73,34 +113,33 @@ export function generateBalancedUiOrder(
   const unique = Array.from(new Set(enabledUiIds));
   if (unique.length <= 1) return unique;
 
+  const orderIdx = extractOrderIndex(participantId);
+
   if (baselineOrderMode === 'balanced-random') {
-    const shift = extractNumericSeed(participantId) % unique.length;
-    const rotated = [...unique.slice(shift), ...unique.slice(0, shift)];
-    if (extractNumericSeed(participantId) % 2 === 1) {
-      rotated.reverse();
-    }
-    return rotated;
+    const square = buildWilliamsLatinSquare(unique);
+    return square[orderIdx % square.length];
   }
 
   const nonBaseline = unique.filter(id => id !== 'u00');
-  const shift = extractNumericSeed(participantId) % Math.max(1, nonBaseline.length);
-  const rotated = [...nonBaseline.slice(shift), ...nonBaseline.slice(0, shift)];
-
-  if (extractNumericSeed(participantId) % 2 === 1) {
-    rotated.reverse();
-  }
-
-  return unique.includes('u00') ? ['u00', ...rotated] : rotated;
+  const square = buildWilliamsLatinSquare(nonBaseline);
+  const ordered = square[orderIdx % square.length];
+  return unique.includes('u00') ? ['u00', ...ordered] : ordered;
 }
 
 export function createExperimentSession(config: ExperimentConfig): ExperimentSession {
-  const uiOrder = generateBalancedUiOrder(
-    config.enabledUiIds,
-    config.participantId,
-    config.baselineOrderMode ?? 'fixed-first'
+  const mode = config.baselineOrderMode ?? 'balanced-random';
+  const uniqueUis = Array.from(new Set(config.enabledUiIds));
+  const fullSquare = buildWilliamsLatinSquare(
+    mode === 'balanced-random' ? uniqueUis : uniqueUis.filter(id => id !== 'u00')
   );
+  const williamsOrderRow = extractOrderIndex(config.participantId) % Math.max(1, fullSquare.length);
+  const uiOrder = generateBalancedUiOrder(config.enabledUiIds, config.participantId, mode);
   const plannedTrials: PlannedTrial[] = [];
   let globalIndex = 0;
+
+  const mixCycle: TaskType[] = ['compare-pick', 'slot-match', 'open-branch'];
+  const zoneCycle: TargetRowZone[] = ['top', 'mid', 'bottom'];
+  const participantOffset = extractOrderIndex(config.participantId);
 
   for (let p = 0; p < config.practiceCount; p++) {
     plannedTrials.push({
@@ -114,13 +153,15 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
       isPractice: true,
       isHit: true,
       canRevert: false,
-      mission: buildMissionForSlot(`${config.seed}-practice`, p)
+      mission: buildMissionForSlot(
+        `${config.seed}-practice`,
+        p,
+        mixCycle[p % mixCycle.length],
+        zoneCycle[p % zoneCycle.length]
+      )
     });
     globalIndex++;
   }
-
-  const mixCycle: TaskType[] = ['compare-pick', 'slot-match', 'open-branch'];
-  const participantOffset = extractNumericSeed(config.participantId);
 
   uiOrder.forEach((uiId, blockIndex) => {
     const spec = UI_CATALOG_MAP[uiId];
@@ -142,7 +183,10 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
       const isHit = isBaselineTrial ? true : t !== missIdx;
       const canRevert = uiId !== 'u00' && t === config.trialsPerBlock - 1;
       const missionSlot = config.practiceCount + blockIndex * config.trialsPerBlock + t;
+      // 3×3 直交ラテン方格（Graeco-Latin）：各 UI 3 試行でタスク 3 型と行ゾーン 3 区分が 1 回ずつ均等出現
       const forcedType = mixCycle[(blockIndex + participantOffset + t) % mixCycle.length];
+      const forcedZone =
+        zoneCycle[(Math.floor(blockIndex / 3) + blockIndex + participantOffset + t) % zoneCycle.length];
 
       plannedTrials.push({
         globalIndex,
@@ -155,7 +199,12 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
         isPractice: false,
         isHit,
         canRevert,
-        mission: buildMissionForSlot(`${config.seed}-${config.participantId}`, missionSlot, forcedType)
+        mission: buildMissionForSlot(
+          `${config.seed}-${config.participantId}`,
+          missionSlot,
+          forcedType,
+          forcedZone
+        )
       });
       globalIndex++;
     }
@@ -165,6 +214,7 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
     schemaVersion: SCHEMA_VERSION,
     config,
     uiOrder,
+    williamsOrderRow,
     plannedTrials,
     currentTrialIndex: 0,
     pendingEvaluationBlockIndex: null,
@@ -201,6 +251,7 @@ export function createTrialRecord(
     revertAtMs: null,
     missionId: trial.mission.id,
     taskType: trial.mission.taskType,
+    targetRowZone: trial.mission.targetRowZone,
     targetDomain: trial.mission.domain,
     targetItemId: trial.mission.targetItemId,
     targetOption: trial.mission.targetOption,
@@ -428,6 +479,7 @@ function escapeCsvCell(value: unknown): string {
 export function exportTrialsCsv(session: ExperimentSession): string {
   const headers = [
     'participant_id',
+    'williams_order_row',
     'trigger_mode',
     'chrome_mode',
     'instruction_mode',
@@ -450,6 +502,7 @@ export function exportTrialsCsv(session: ExperimentSession): string {
     'reverted_to_baseline',
     'revert_elapsed_ms',
     'task_type',
+    'target_row_zone',
     'target_domain',
     'target_item_id',
     'target_option',
@@ -504,6 +557,7 @@ export function exportTrialsCsv(session: ExperimentSession): string {
     const domSnap = session.blockDomSummaries?.[r.targetUiId];
     return [
       session.config.participantId,
+      session.williamsOrderRow ?? '',
       r.triggerMode,
       r.chromeMode,
       r.instructionMode ?? session.config.instructionMode ?? 'accuracy-priority',
@@ -526,6 +580,7 @@ export function exportTrialsCsv(session: ExperimentSession): string {
       r.revertedToBaseline ? 1 : 0,
       revertElapsedMs,
       r.taskType,
+      r.targetRowZone ?? '',
       r.targetDomain,
       r.targetItemId,
       r.targetOption,
@@ -585,6 +640,8 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
     'preference_rating',
     'naturalness_rating',
     'mean_score',
+    'adoption_decision',
+    'impression_tags',
     'trigger_perception_note',
     'comment',
     'submitted_at_iso'
@@ -610,6 +667,8 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
       ev.preferenceRating,
       ev.naturalnessRating,
       ev.meanScore.toFixed(2),
+      ev.adoptionDecision ?? '',
+      (ev.impressionTags ?? []).join('|'),
       ev.triggerPerceptionNote ?? '',
       ev.comment,
       ev.submittedAtIso
@@ -819,7 +878,11 @@ export function buildEvaluationRecord(
     naturalnessRating: number;
   },
   comment: string,
-  triggerPerceptionNote?: string
+  triggerPerceptionNote?: string,
+  extra?: {
+    adoptionDecision?: 'keep' | 'revert';
+    impressionTags?: string[];
+  }
 ): BlockEvaluation {
   const meanScore =
     (ratings.easeRating +
@@ -839,6 +902,8 @@ export function buildEvaluationRecord(
     preferenceRating: ratings.preferenceRating,
     naturalnessRating: ratings.naturalnessRating,
     meanScore,
+    adoptionDecision: extra?.adoptionDecision,
+    impressionTags: extra?.impressionTags,
     triggerPerceptionNote,
     comment,
     submittedAtIso: new Date().toISOString()

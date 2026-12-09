@@ -48,7 +48,11 @@ import {
   buildItemsForDomain,
   buildMissionForSlot
 } from './data/domainTasks';
-import { DOMAIN_AREAS, UI_CATALOG, UI_CATALOG_MAP } from './data/uiCatalog';
+import {
+  ACTIVE_EXPERIMENT_CATALOG,
+  ACTIVE_EXPERIMENT_UI_IDS,
+  DOMAIN_AREAS
+} from './data/uiCatalog';
 import type {
   BlockDomSummary,
   BlockEvaluation,
@@ -73,31 +77,19 @@ type AppStage =
   | 'complete'
   | 'analytics';
 
-const STORAGE_KEY = 'adaptive-ui-studio-session-v14';
-const CONFIG_STORAGE_KEY = 'adaptive-ui-studio-draft-config-v10';
+const STORAGE_KEY = 'adaptive-ui-studio-session-v16';
+const CONFIG_STORAGE_KEY = 'adaptive-ui-studio-draft-config-v13';
+const COMPLETED_LOCK_KEY = 'adaptive-ui-completed-lock-v1';
 
-// 4×4×4 均等12種（軸C 予測系なし）：空間分割4種・上部タブ4種・集中/視覚/段階4種
-export const MAIN_12_SET: UiVariantId[] = [
-  'u00',
-  'u05',
-  'u16',
-  'u30',
-  'u01',
-  'u02',
-  'u03',
-  'u06',
-  'u08',
-  'u15',
-  'u20',
-  'u26'
-];
+// 本番実験で採用する確定 9 UI（Williams 18パターン対応）
+export const MAIN_12_SET: UiVariantId[] = ACTIVE_EXPERIMENT_UI_IDS;
 
 const DEFAULT_CONFIG: ExperimentConfig = {
   participantId: generateParticipantCode(),
   seed: 'study3-dissertation-2026',
   enabledUiIds: MAIN_12_SET,
   trialsPerBlock: 3,
-  practiceCount: 0,
+  practiceCount: 3,
   includeMissTrials: false,
   triggerMode: 'static',
   chromeMode: 'distinct-identities',
@@ -235,7 +227,7 @@ function loadSavedDraftConfig(): ExperimentConfig {
     const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
     if (!raw) return DEFAULT_CONFIG;
     const parsed = JSON.parse(raw) as Partial<ExperimentConfig>;
-    const validSet = new Set<string>(UI_CATALOG.map(u => u.id));
+    const validSet = new Set<string>(ACTIVE_EXPERIMENT_UI_IDS);
     const filteredIds = Array.isArray(parsed.enabledUiIds)
       ? parsed.enabledUiIds.filter((id): id is UiVariantId => validSet.has(id))
       : DEFAULT_CONFIG.enabledUiIds;
@@ -246,11 +238,11 @@ function loadSavedDraftConfig(): ExperimentConfig {
           ? parsed.participantId
           : DEFAULT_CONFIG.participantId,
       seed: DEFAULT_CONFIG.seed,
-      enabledUiIds: filteredIds,
+      enabledUiIds: filteredIds.length > 0 ? filteredIds : DEFAULT_CONFIG.enabledUiIds,
       trialsPerBlock: [2, 3, 4].includes(Number(parsed.trialsPerBlock))
         ? Number(parsed.trialsPerBlock)
         : DEFAULT_CONFIG.trialsPerBlock,
-      practiceCount: [0, 1, 2].includes(Number(parsed.practiceCount))
+      practiceCount: [0, 1, 2, 3].includes(Number(parsed.practiceCount))
         ? Number(parsed.practiceCount)
         : DEFAULT_CONFIG.practiceCount,
       includeMissTrials:
@@ -302,16 +294,47 @@ function saveSessionState(session: ExperimentSession | null) {
   }
 }
 
+function loadCompletedLock(): ExperimentSession | null {
+  try {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('reset') === '1') {
+        localStorage.removeItem(COMPLETED_LOCK_KEY);
+        return null;
+      }
+    }
+    const raw = localStorage.getItem(COMPLETED_LOCK_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ExperimentSession;
+    return parsed && parsed.finishedAtIso ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveCompletedLock(session: ExperimentSession) {
+  try {
+    localStorage.setItem(COMPLETED_LOCK_KEY, JSON.stringify(session));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export default function App() {
   const runtimeCtx = useMemo(() => parseRuntimeUrlContext(), []);
+  const existingCompletedLock = useMemo(
+    () => (runtimeCtx.isParticipantDirectMode ? loadCompletedLock() : null),
+    [runtimeCtx.isParticipantDirectMode]
+  );
   const initialDirectPid = useMemo(() => {
     if (!runtimeCtx.isParticipantDirectMode) return null;
     return runtimeCtx.urlPid || generateParticipantCode();
   }, [runtimeCtx]);
 
-  const [stage, setStage] = useState<AppStage>(() =>
-    runtimeCtx.isParticipantDirectMode ? 'consent' : 'workbench'
-  );
+  const [stage, setStage] = useState<AppStage>(() => {
+    if (existingCompletedLock) return 'complete';
+    return runtimeCtx.isParticipantDirectMode ? 'consent' : 'workbench';
+  });
   const [draftConfig, setDraftConfig] = useState<ExperimentConfig>(() => {
     const loaded = loadSavedDraftConfig();
     if (initialDirectPid) {
@@ -352,18 +375,29 @@ export default function App() {
   const [pendingConfig, setPendingConfig] = useState<ExperimentConfig | null>(() =>
     initialDirectPid ? { ...DEFAULT_CONFIG, participantId: initialDirectPid } : null
   );
-  const [session, setSession] = useState<ExperimentSession | null>(null);
+  const [session, setSession] = useState<ExperimentSession | null>(() => existingCompletedLock);
+  const [alreadySubmittedLock, setAlreadySubmittedLock] = useState<boolean>(() =>
+    Boolean(existingCompletedLock)
+  );
   const [activeRecord, setActiveRecord] = useState<TrialRecord | null>(null);
   const [expDomain, setExpDomain] = useState<DomainAreaId>('announcements');
   const [expSelectedItem, setExpSelectedItem] = useState<WorkItem | null>(null);
   const [expFeedback, setExpFeedback] = useState<string>('');
   const [trialReady, setTrialReady] = useState<boolean>(false);
   const [justSavedPrevTrial, setJustSavedPrevTrial] = useState<boolean>(false);
-  const [uploadResult, setUploadResult] = useState<UploadResult>({
-    state: 'idle',
-    target: 'local',
-    message: ''
-  });
+  const [uploadResult, setUploadResult] = useState<UploadResult>(() =>
+    existingCompletedLock
+      ? {
+          state: 'uploaded',
+          target: 'vercel-blob',
+          message: 'このブラウザからの回答はすでにサーバへ送信済みです．'
+        }
+      : {
+          state: 'idle',
+          target: 'local',
+          message: ''
+        }
+  );
   const telemetryRef = useRef<MutableTelemetry>(createEmptyTelemetry(0));
   const expStageRef = useRef<HTMLDivElement | null>(null);
   const expDomSnapshotsRef = useRef<
@@ -525,7 +559,7 @@ export default function App() {
       }
     };
 
-    const handleKeyDown = () => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       const now = performance.now();
       const t = telemetryRef.current;
       recordActivity(now);
@@ -533,6 +567,39 @@ export default function App() {
         t.firstActionAtMs = now;
       }
       t.keyPressCount += 1;
+      pushTrace('key', now, e.key);
+
+      // マウス専用統制：開発者スキップ以外のキーボード操作・ページ内検索（Ctrl+F等）を無効化
+      const allowDevSkip = runtimeCtx.devMode || runtimeCtx.adminMode;
+      const isDevSkipKey =
+        allowDevSkip &&
+        (e.key === 'F9' ||
+          e.key === 'F10' ||
+          (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c'));
+      if (!isDevSkipKey) {
+        const lower = e.key.toLowerCase();
+        const isSearchShortcut = (e.ctrlKey || e.metaKey) && ['f', 'g', 'k', 'p', 'a'].includes(lower);
+        const isNavOrActionKey = [
+          'tab',
+          'enter',
+          ' ',
+          'arrowup',
+          'arrowdown',
+          'arrowleft',
+          'arrowright',
+          'pageup',
+          'pagedown',
+          'home',
+          'end',
+          'f3',
+          '/',
+          "'"
+        ].includes(lower);
+        if (isSearchShortcut || isNavOrActionKey) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
     };
 
     const handleBlur = () => {
@@ -707,7 +774,10 @@ export default function App() {
   };
 
   const handleOpenGallery = (startUiId: UiVariantId) => {
-    setGalleryUi(startUiId);
+    const allowedStart = ACTIVE_EXPERIMENT_UI_IDS.includes(startUiId)
+      ? startUiId
+      : ACTIVE_EXPERIMENT_UI_IDS[0];
+    setGalleryUi(allowedStart);
     setGallerySelectedItem(null);
     setGalleryFeedback('');
     setGalleryNotice('');
@@ -735,10 +805,13 @@ export default function App() {
     setSavedSession(null);
   };
 
-  const currentGalleryIdx = UI_CATALOG.findIndex(u => u.id === galleryUi);
-  const gallerySpec = UI_CATALOG_MAP[galleryUi] ?? UI_CATALOG[0];
+  const currentGalleryIdx = ACTIVE_EXPERIMENT_CATALOG.findIndex(u => u.id === galleryUi);
+  const gallerySpec =
+    ACTIVE_EXPERIMENT_CATALOG[currentGalleryIdx >= 0 ? currentGalleryIdx : 0] ??
+    ACTIVE_EXPERIMENT_CATALOG[0];
 
   const switchGalleryUi = (nextId: UiVariantId) => {
+    if (!ACTIVE_EXPERIMENT_UI_IDS.includes(nextId)) return;
     setGalleryUi(nextId);
     setGallerySelectedItem(null);
     setGalleryFeedback('');
@@ -849,13 +922,16 @@ export default function App() {
     });
   };
 
-  const triggerAutoUpload = (targetSession: ExperimentSession) => {
+  const triggerAutoUpload = (
+    targetSession: ExperimentSession,
+    options?: { isNoteUpdate?: boolean }
+  ) => {
     setUploadResult({
       state: 'uploading',
-      target: 'local',
+      target: 'vercel-blob',
       message: '回答データをサーバへ自動送信しています...'
     });
-    uploadSessionResult(targetSession).then(res => {
+    uploadSessionResult(targetSession, options).then(res => {
       setUploadResult(res);
     });
   };
@@ -889,14 +965,20 @@ export default function App() {
       finishedAtIso: new Date().toISOString()
     };
     setSession(completedSession);
+    if (runtimeCtx.isParticipantDirectMode) {
+      saveCompletedLock(completedSession);
+    }
     setStage('complete');
     triggerAutoUpload(completedSession);
   };
 
-  // 開発者用スキップ（入力欄フォーカス中のみ除外して常時利用可）：
+  // 開発者用スキップ（?dev=1 または ?admin=1 時のみ有効・本番被験者URLでは完全無効）：
   // C（または F9）       : 現在の1問を即スキップ（評価画面なら次UIへ）
   // Shift + C（または F10）: 現在のUIブロック残りをまるごとスキップ（評価画面なら次UIへ）
   useEffect(() => {
+    const allowDevSkip = runtimeCtx.devMode || runtimeCtx.adminMode;
+    if (!allowDevSkip) return;
+
     const handleDebugHotkey = (e: KeyboardEvent) => {
       const targetEl = e.target as HTMLElement | null;
       if (
@@ -1018,7 +1100,9 @@ export default function App() {
           blockUiId === 'u00' ? 'static' : session.config.triggerMode,
           revertedInBlock,
           { easeRating: 4, findabilityRating: 4, preferenceRating: 4, naturalnessRating: 4 },
-          '[DEBUG_SKIP]'
+          '[DEBUG_SKIP]',
+          undefined,
+          { adoptionDecision: 'keep', impressionTags: [] }
         );
         handleEvaluationSubmit(debugEval);
       } else if (stage === 'final-survey' && session && (isSkipOne || isSkipBlock)) {
@@ -1037,7 +1121,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleDebugHotkey);
     return () => window.removeEventListener('keydown', handleDebugHotkey);
-  }, [runtimeCtx.devMode, stage, session, activeTrial, activeRecord]);
+  }, [runtimeCtx.devMode, runtimeCtx.adminMode, stage, session, activeTrial, activeRecord]);
 
   if (stage === 'workbench') {
     return (
@@ -1077,8 +1161,12 @@ export default function App() {
 
   if (stage === 'gallery') {
     const safeIdx = currentGalleryIdx >= 0 ? currentGalleryIdx : 0;
-    const prevUi = UI_CATALOG[(safeIdx - 1 + UI_CATALOG.length) % UI_CATALOG.length];
-    const nextUi = UI_CATALOG[(safeIdx + 1) % UI_CATALOG.length];
+    const prevUi =
+      ACTIVE_EXPERIMENT_CATALOG[
+        (safeIdx - 1 + ACTIVE_EXPERIMENT_CATALOG.length) % ACTIVE_EXPERIMENT_CATALOG.length
+      ];
+    const nextUi =
+      ACTIVE_EXPERIMENT_CATALOG[(safeIdx + 1) % ACTIVE_EXPERIMENT_CATALOG.length];
 
     return (
       <div className="relative min-h-screen">
@@ -1115,11 +1203,11 @@ export default function App() {
           {galleryPickerOpen && (
             <div className="animate-panel-reveal mb-2 max-h-[60vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl">
               <div className="mb-2 flex items-center justify-between border-b border-slate-200 pb-2 text-sm font-bold text-slate-900">
-                <span>全{UI_CATALOG.length}種UIダイレクト切替</span>
+                <span>採用{ACTIVE_EXPERIMENT_CATALOG.length}種UIダイレクト切替</span>
                 <span className="text-slate-500">クリックで即切替</span>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
-                {UI_CATALOG.map(spec => {
+                {ACTIVE_EXPERIMENT_CATALOG.map(spec => {
                   const active = spec.id === galleryUi;
                   return (
                     <button
@@ -1300,7 +1388,7 @@ export default function App() {
           <div
             ref={expStageRef}
             aria-hidden={!trialReady}
-            className={`exp-stage-host h-full overflow-y-auto transition-[filter] duration-500 ease-out ${
+            className={`exp-stage-host h-full overflow-y-auto transition-[filter] duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               trialReady ? 'blur-0' : 'blur-[10px] pointer-events-none select-none'
             }`}
             style={{ transform: 'translateZ(0)' }}
@@ -1348,17 +1436,48 @@ export default function App() {
     const revertedInBlock = session.trialRecords.some(
       r => !r.isPractice && r.blockIndex === blockIdx && r.revertedToBaseline
     );
+    const previewMission =
+      session.plannedTrials.find(t => !t.isPractice && t.blockIndex === blockIdx)?.mission ??
+      buildMissionForSlot('eval-bg', 0);
+    const previewItems = buildItemsForDomain(
+      previewMission,
+      previewMission.domain,
+      `eval-bg-${blockIdx}`
+    );
+    const previewAllItems = buildAllItemsSnapshot(previewMission, `eval-bg-${blockIdx}`);
 
     return (
-      <EvaluationSheet
-        key={`eval-${blockIdx}`}
-        blockIndex={blockIdx}
-        totalBlocks={session.uiOrder.length}
-        uiId={blockUiId}
-        triggerMode={blockUiId === 'u00' ? 'static' : session.config.triggerMode}
-        revertedInBlock={revertedInBlock}
-        onSubmit={handleEvaluationSubmit}
-      />
+      <div className="relative h-screen w-screen overflow-hidden bg-[#f4f6f9]">
+        <div
+          aria-hidden="true"
+          className="h-full w-full overflow-hidden blur-[8px] pointer-events-none select-none opacity-85"
+        >
+          <AdaptiveStageRouter
+            uiId={blockUiId}
+            chromeMode={session.config.chromeMode}
+            activeDomain={previewMission.domain}
+            items={previewItems}
+            allItems={previewAllItems}
+            mission={previewMission}
+            isHit={true}
+            selectedItem={null}
+            errorFeedback=""
+            onSelectDomain={() => {}}
+            onOpenItem={() => {}}
+            onBackToList={() => {}}
+            onSubmitOption={() => {}}
+          />
+        </div>
+        <EvaluationSheet
+          key={`eval-${blockIdx}`}
+          blockIndex={blockIdx}
+          totalBlocks={session.uiOrder.length}
+          uiId={blockUiId}
+          triggerMode={blockUiId === 'u00' ? 'static' : session.config.triggerMode}
+          revertedInBlock={revertedInBlock}
+          onSubmit={handleEvaluationSubmit}
+        />
+      </div>
     );
   }
 
@@ -1377,10 +1496,15 @@ export default function App() {
         session={session}
         uploadResult={uploadResult}
         showResearcherLink={isResearcherView}
+        alreadySubmittedLock={alreadySubmittedLock}
         onSavePostNote={note => {
           const updated: ExperimentSession = { ...session, postExperimentNote: note };
           setSession(updated);
-          triggerAutoUpload(updated);
+          if (runtimeCtx.isParticipantDirectMode) {
+            saveCompletedLock(updated);
+          }
+          setAlreadySubmittedLock(true);
+          triggerAutoUpload(updated, { isNoteUpdate: true });
         }}
         onRetryUpload={() => triggerAutoUpload(session)}
         onOpenResearcherAnalytics={() => setStage('analytics')}

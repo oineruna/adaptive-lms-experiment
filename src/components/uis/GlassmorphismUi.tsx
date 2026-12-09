@@ -87,7 +87,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
               <Sparkles className="h-4 w-4" />
             </div>
             <span className="text-base font-bold tracking-tight text-slate-950 whitespace-nowrap">
-              FrostLayer
+              GlassView
             </span>
           </div>
 
@@ -112,28 +112,18 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
             })}
           </nav>
 
-          <span className="hidden lg:inline-block justify-self-end text-sm text-slate-600 whitespace-nowrap">
-            透過ガラスレイヤー
-          </span>
+          <span className="hidden lg:inline-block justify-self-end" aria-hidden="true" />
         </div>
       </header>
 
-      {/* メイン：1層フロストガラスカード一覧（2列×5行・スクロール0） */}
-      <main className="mx-auto max-w-6xl px-5 py-2.5 space-y-2.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h1 className="text-lg font-bold text-slate-950">{areaDef.heading}</h1>
-            <span className="text-sm text-slate-700">{areaDef.subtitle}</span>
-          </div>
-          <span className="rounded-xl border border-white/80 bg-white/55 px-3 py-0.5 text-sm font-semibold text-slate-700 backdrop-blur-md tabular-nums whitespace-nowrap">
-            全 {items.length} 件
-          </span>
-        </div>
+      {/* メイン：1層フロストガラスカード一覧（2列×4行・余白ゆとり・スクロール0） */}
+      <main className="mx-auto max-w-6xl px-6 py-4 space-y-3">
+        <h1 className="px-1 text-xl font-bold text-slate-950">{areaDef.label}</h1>
 
         <section
           aria-label="フロストガラス項目一覧"
           data-ui-role="list-container"
-          className="grid grid-cols-1 gap-2.5 md:grid-cols-2"
+          className="grid grid-cols-1 gap-4 md:grid-cols-2"
         >
           {items.map(item => {
             const isSelected = selectedItem?.id === item.id;
@@ -144,7 +134,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
                 data-ui-role="work-item"
                 data-ui-key={item.id}
                 onClick={() => onOpenItem(item)}
-                className={`ui-control group flex flex-col justify-between gap-2 rounded-2xl border px-4 py-2.5 text-left backdrop-blur-lg cursor-pointer ${cardSurface} ${
+                className={`ui-control group flex flex-col justify-between gap-3 rounded-2xl border px-5 py-4 text-left backdrop-blur-lg cursor-pointer ${cardSurface} ${
                   isSelected
                     ? isNeutral
                       ? 'ring-2 ring-zinc-900/75 bg-white/82'

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildEvaluationRecord,
+  buildWilliamsLatinSquare,
   computeSummaryMetrics,
   createExperimentSession,
   createTrialRecord,
@@ -30,6 +31,69 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     expect(new Set(p1).size).toBe(5);
     expect(p1).not.toEqual(p2);
     expect(p2).not.toEqual(p3);
+  });
+
+  it('generates an exact 18-row Williams Balanced Latin Square for 9 UIs and balances 3x3 row zones orthogonally', () => {
+    const uis9 = ['u00', 'u02', 'u30', 'u32', 'u33', 'u34', 'u15', 'u26', 'u27'] as const;
+    const square = buildWilliamsLatinSquare([...uis9]);
+    expect(square).toHaveLength(18);
+
+    // 各列（0..8番目）に全9 UIがちょうど2回ずつ出現
+    for (let col = 0; col < 9; col++) {
+      const counts = new Map<string, number>();
+      for (const row of square) {
+        counts.set(row[col], (counts.get(row[col]) ?? 0) + 1);
+      }
+      expect(counts.size).toBe(9);
+      for (const cnt of counts.values()) {
+        expect(cnt).toBe(2);
+      }
+    }
+
+    // 全72通りの有向隣接ペア (A -> B, A != B) がちょうど2回ずつ出現
+    const pairCounts = new Map<string, number>();
+    for (const row of square) {
+      for (let i = 0; i < row.length - 1; i++) {
+        const key = `${row[i]}->${row[i + 1]}`;
+        pairCounts.set(key, (pairCounts.get(key) ?? 0) + 1);
+      }
+    }
+    expect(pairCounts.size).toBe(72);
+    for (const cnt of pairCounts.values()) {
+      expect(cnt).toBe(2);
+    }
+
+    // 9 UI × 3問 + 練習3問 のセッションで全ブロックに上・中・下ゾーンとタスク3型が1回ずつ，全9ペアが3回ずつ
+    const session = createExperimentSession({
+      participantId: 'P05',
+      seed: 'williams-9',
+      enabledUiIds: [...uis9],
+      trialsPerBlock: 3,
+      practiceCount: 3,
+      includeMissTrials: false,
+      triggerMode: 'static',
+      chromeMode: 'distinct-identities',
+      baselineOrderMode: 'balanced-random'
+    });
+    expect(session.williamsOrderRow).toBe(4);
+    expect(session.plannedTrials.filter(t => t.isPractice)).toHaveLength(3);
+    const mainTrials = session.plannedTrials.filter(t => !t.isPractice);
+    expect(mainTrials).toHaveLength(27);
+
+    const cellCounts = new Map<string, number>();
+    for (let b = 0; b < 9; b++) {
+      const blockTrials = mainTrials.filter(t => t.blockIndex === b);
+      expect(new Set(blockTrials.map(t => t.mission.taskType)).size).toBe(3);
+      expect(new Set(blockTrials.map(t => t.mission.targetRowZone)).size).toBe(3);
+      for (const tr of blockTrials) {
+        const k = `${tr.mission.taskType}:${tr.mission.targetRowZone}`;
+        cellCounts.set(k, (cellCounts.get(k) ?? 0) + 1);
+      }
+    }
+    expect(cellCounts.size).toBe(9);
+    for (const cnt of cellCounts.values()) {
+      expect(cnt).toBe(3);
+    }
   });
 
   it('implements Y history-triggered transition (Trial 0 baseline u00 -> Trial 1+ target UI) and post-trigger Z Miss', () => {

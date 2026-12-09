@@ -20,6 +20,7 @@ interface UploadPayload {
   finished_at_iso: string | null;
   final_preference: FinalPreferenceSurveyResponse | null;
   post_experiment_note: string;
+  is_note_update?: boolean;
   ui_order: string[];
   trials_csv: string;
   evaluations_csv: string;
@@ -49,7 +50,8 @@ export function hasConfiguredRemoteEndpoint(): boolean {
 }
 
 export async function uploadSessionResult(
-  session: ExperimentSession
+  session: ExperimentSession,
+  options?: { isNoteUpdate?: boolean }
 ): Promise<UploadResult> {
   const sessionId = `${session.config.participantId}_${session.startedAtIso}`;
   const payload: UploadPayload = {
@@ -61,6 +63,7 @@ export async function uploadSessionResult(
     finished_at_iso: session.finishedAtIso ?? new Date().toISOString(),
     final_preference: session.finalPreference ?? null,
     post_experiment_note: session.postExperimentNote ?? session.finalPreference?.reasonNote ?? '',
+    is_note_update: Boolean(options?.isNoteUpdate),
     ui_order: session.uiOrder,
     trials_csv: exportTrialsCsv(session),
     evaluations_csv: exportEvaluationsCsv(session),
@@ -87,6 +90,13 @@ export async function uploadSessionResult(
           message: '回答データのサーバ自動保存（Vercel Blob）が完了しました．'
         };
       }
+    }
+    if (res.status === 409) {
+      return {
+        state: 'uploaded',
+        target: 'vercel-blob',
+        message: 'この回答はすでにサーバへ記録済みです（重複送信は防止されました）．'
+      };
     }
     // ローカル Vite dev 環境（404 や text/html 応答）の場合は下のフォールバックへ進む
     if (res.status >= 500 && contentType.includes('application/json')) {

@@ -1,4 +1,4 @@
-import type { DomainAreaId, TaskMission, TaskType, WorkItem } from '../types/experiment';
+import type { DomainAreaId, TargetRowZone, TaskMission, TaskType, WorkItem } from '../types/experiment';
 
 interface SeedTemplate {
   title: string;
@@ -575,13 +575,19 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
   ]
 };
 
-const COMPARE_SCORES_LOW = ['54点', '63点', '68点', '72点', '76点', '80点', '84点', '88点', '92点', '96点'];
-const COMPARE_SCORES_HIGH = ['98点', '61点', '65点', '70点', '74点', '78点', '82点', '86点', '90点', '94点'];
-const COMPARE_DEADLINES_URGENT = ['明日 18:00', '2日後', '3日後', '4日後', '5日後', '6日後', '7日後', '8日後', '10日後', '12日後'];
-const COMPARE_DEADLINES_LATEST = ['14日後', '明日 18:00', '2日後', '3日後', '4日後', '5日後', '6日後', '7日後', '8日後', '10日後'];
-const COURSE_SLOTS = ['月曜 2限', '月曜 4限', '火曜 2限', '火曜 3限', '水曜 1限', '水曜 3限', '木曜 1限', '木曜 4限', '金曜 2限', '金曜 4限'];
-const ANNOUNCE_SLOTS = ['月曜 13:00', '月曜 16:00', '火曜 10:30', '火曜 14:30', '水曜 10:00', '水曜 15:00', '木曜 11:00', '木曜 15:30', '金曜 14:00', '金曜 16:30'];
-const ALERT_SLOTS = ['緊急連絡', '重要連絡', '安全通知', '課題関連', '履修関連', '予約関連', '補講連絡', '給付関連', '試験関連', '貸出関連'];
+export const ITEMS_PER_DOMAIN = 8;
+
+const COMPARE_SCORES_LOW = ['54点', '63点', '68点', '72点', '76点', '80点', '84点', '90点'];
+const COMPARE_SCORES_HIGH = ['98点', '61点', '65点', '70点', '74点', '78点', '82点', '88点'];
+const COMPARE_DEADLINES_URGENT = ['明日 18:00', '2日後', '3日後', '4日後', '5日後', '6日後', '8日後', '10日後'];
+const COMPARE_DEADLINES_LATEST = ['14日後', '明日 18:00', '2日後', '3日後', '4日後', '5日後', '7日後', '10日後'];
+const COURSE_SLOTS = ['月曜 2限', '月曜 4限', '火曜 2限', '火曜 3限', '水曜 1限', '水曜 3限', '木曜 1限', '金曜 2限'];
+const ANNOUNCE_SLOTS = ['月曜 13:00', '月曜 16:00', '火曜 10:30', '火曜 14:30', '水曜 10:00', '水曜 15:00', '木曜 11:00', '金曜 14:00'];
+const ALERT_SLOTS = ['緊急連絡', '重要連絡', '安全通知', '課題関連', '履修関連', '予約関連', '補講連絡', '給付関連'];
+
+function getActivePool(domain: DomainAreaId): SeedTemplate[] {
+  return DOMAIN_POOL[domain].slice(0, ITEMS_PER_DOMAIN);
+}
 
 // 12ブロック（36問）で5領域がほぼ完全均等（7, 7, 7, 7, 8）かつ各ブロック内3領域すべて重複ゼロになる配分表
 const BALANCED_BLOCK_DOMAINS: Array<{
@@ -632,7 +638,7 @@ export function buildItemsForDomain(
   seedKey: string
 ): WorkItem[] {
   const rng = seededRandom(`${seedKey}-${domain}`);
-  const pool = DOMAIN_POOL[domain];
+  const pool = getActivePool(domain);
 
   const activeItems: WorkItem[] = pool.map((tpl, idx) => ({
     id: `${domain}-2026-${idx}`,
@@ -733,7 +739,24 @@ export function buildItemsForDomain(
     }
   }
 
-  return shuffleWithRng(activeItems, rng);
+  const shuffled = shuffleWithRng(activeItems, rng);
+
+  // 正解行位置の 3 ゾーン（上 1-3 / 中 4-5 / 下 6-8）ラテン方格統制
+  if (domain === mission.domain && mission.targetRowZone && shuffled.length >= 8) {
+    const zoneIndices: Record<TargetRowZone, number[]> = {
+      top: [0, 1, 2],
+      mid: [3, 4],
+      bottom: [5, 6, 7]
+    };
+    const slots = zoneIndices[mission.targetRowZone];
+    const desiredIdx = slots[Math.floor(rng() * slots.length)];
+    const currentIdx = shuffled.findIndex(i => i.id === mission.targetItemId);
+    if (currentIdx >= 0 && currentIdx !== desiredIdx) {
+      [shuffled[currentIdx], shuffled[desiredIdx]] = [shuffled[desiredIdx], shuffled[currentIdx]];
+    }
+  }
+
+  return shuffled;
 }
 
 /**
@@ -773,7 +796,8 @@ const DOMAIN_SHORT_LABEL: Record<DomainAreaId, string> = {
 export function buildMissionForSlot(
   seedKey: string,
   slotIndex: number,
-  forcedTaskType?: TaskType
+  forcedTaskType?: TaskType,
+  forcedRowZone?: TargetRowZone
 ): TaskMission {
   const rng = seededRandom(`${seedKey}-mixA-v2-slot-${slotIndex}`);
   const cycleTypes: TaskType[] = ['compare-pick', 'slot-match', 'open-branch'];
@@ -785,7 +809,7 @@ export function buildMissionForSlot(
   if (taskType === 'compare-pick') {
     const domain: DomainAreaId = blockSchedule.compare;
     const useEvaluations = domain === 'evaluations';
-    const pool = DOMAIN_POOL[domain];
+    const pool = getActivePool(domain);
     const candidateIdx = Math.floor(rng() * pool.length);
     const decoyIdx = (candidateIdx + 1 + Math.floor(rng() * (pool.length - 1))) % pool.length;
     const tpl = pool[candidateIdx];
@@ -810,6 +834,7 @@ export function buildMissionForSlot(
         settingLabel: tpl.settingLabel,
         targetOption,
         targetDateLabel,
+        targetRowZone: forcedRowZone,
         cueBadge: '点数を見比べて選択',
         shortGoal,
         fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -833,6 +858,7 @@ export function buildMissionForSlot(
       settingLabel: tpl.settingLabel,
       targetOption,
       targetDateLabel,
+      targetRowZone: forcedRowZone,
       cueBadge: '締切を見比べて選択',
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -841,7 +867,7 @@ export function buildMissionForSlot(
 
   if (taskType === 'slot-match') {
     const domain: DomainAreaId = blockSchedule.slot;
-    const pool = DOMAIN_POOL[domain];
+    const pool = getActivePool(domain);
     const slotPool =
       domain === 'courses'
         ? COURSE_SLOTS
@@ -873,6 +899,7 @@ export function buildMissionForSlot(
       settingLabel: tpl.settingLabel,
       targetOption,
       targetDateLabel: targetSlot,
+      targetRowZone: forcedRowZone,
       cueBadge: `対象枠：${targetSlot}`,
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -881,7 +908,7 @@ export function buildMissionForSlot(
 
   // open-branch（コメント確認：全5領域を対象に均等配分）
   const domain: DomainAreaId = blockSchedule.branch;
-  const pool = DOMAIN_POOL[domain];
+  const pool = getActivePool(domain);
   const candidateIdx = Math.floor(rng() * pool.length);
   const decoyIdx = (candidateIdx + 1 + Math.floor(rng() * (pool.length - 1))) % pool.length;
   const tpl = pool[candidateIdx];
@@ -906,6 +933,7 @@ export function buildMissionForSlot(
       settingLabel: tpl.settingLabel,
       targetOption,
       targetVerdict,
+      targetRowZone: forcedRowZone,
       cueBadge: '詳細の教員コメントを確認',
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -928,6 +956,7 @@ export function buildMissionForSlot(
       settingLabel: tpl.settingLabel,
       targetOption,
       targetVerdict,
+      targetRowZone: forcedRowZone,
       cueBadge: '詳細のチェック結果を確認',
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -950,6 +979,7 @@ export function buildMissionForSlot(
       settingLabel: tpl.settingLabel,
       targetOption,
       targetVerdict,
+      targetRowZone: forcedRowZone,
       cueBadge: '詳細の案内を確認',
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -972,6 +1002,7 @@ export function buildMissionForSlot(
       settingLabel: tpl.settingLabel,
       targetOption,
       targetVerdict,
+      targetRowZone: forcedRowZone,
       cueBadge: '詳細の履修案内を確認',
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -993,6 +1024,7 @@ export function buildMissionForSlot(
     settingLabel: tpl.settingLabel,
     targetOption,
     targetVerdict,
+    targetRowZone: forcedRowZone,
     cueBadge: '詳細の案内を確認',
     shortGoal,
     fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`

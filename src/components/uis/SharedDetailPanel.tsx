@@ -432,18 +432,18 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
   if (!isNeutral && uiId === 'u01') {
     return (
       <div className="font-ui-rounded animate-panel-reveal space-y-4">
-        <div className="flex items-center justify-between border-b border-[#dadce0] pb-3">
-          <span className="text-sm font-medium text-[#5f6368]">
-            クラス ＞ {item.contextLabel} ＞ 課題設定
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dadce0] pb-3">
           <button
             type="button"
             onClick={onBack}
-            className="ui-control inline-flex items-center gap-1.5 rounded-md border border-[#dadce0] bg-white px-3.5 py-1.5 text-sm font-semibold text-[#137333] hover:bg-[#f1f8f3] whitespace-nowrap cursor-pointer"
+            className="ui-control inline-flex items-center gap-1.5 rounded-lg border-2 border-[#137333] bg-[#f1f8f3] px-4 py-1.5 text-sm font-bold text-[#137333] hover:bg-[#e6f4ea] whitespace-nowrap cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            <span>クラス一覧に戻る</span>
+            <span>一覧に戻る</span>
           </button>
+          <span className="text-sm font-medium text-[#5f6368]">
+            クラス ＞ {item.contextLabel} ＞ 課題設定
+          </span>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px] items-start">

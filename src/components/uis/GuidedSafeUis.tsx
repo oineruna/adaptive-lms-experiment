@@ -114,7 +114,7 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-6 py-3">
+        <main className="mx-auto max-w-5xl px-6 py-4">
           {selectedItem ? (
             <SharedDetailPanel
               item={selectedItem}
@@ -136,7 +136,7 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
                   領域選択・項目選択・詳細設定の3ステップで順番に進めます．
                 </p>
               </div>
-              <div data-ui-role="nav-container" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div data-ui-role="nav-container" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {DOMAIN_AREAS.map(area => (
                   <button
                     key={area.id}
@@ -164,10 +164,10 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
               </div>
             </section>
           ) : (
-            <section className="animate-panel-reveal space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-green-200 pb-2">
+            <section className="animate-panel-reveal space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-green-200 pb-2.5">
                 <div className="flex flex-wrap items-baseline gap-3">
-                  <h1 className="text-lg font-bold text-zinc-950">
+                  <h1 className="text-xl font-bold text-zinc-950">
                     Step 2：{areaDef.label}の項目を選択
                   </h1>
                   <span className="text-sm text-zinc-600">
@@ -177,12 +177,12 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setWizardStep(1)}
-                  className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1 text-sm font-semibold text-zinc-700 hover:bg-zinc-100 whitespace-nowrap cursor-pointer"
+                  className="ui-control rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-100 whitespace-nowrap cursor-pointer"
                 >
                   Step 1（領域選択）へ戻る
                 </button>
               </div>
-              <div data-ui-role="list-container" className="space-y-1.5">
+              <div data-ui-role="list-container" className="space-y-2.5">
                 {items.map(item => (
                   <button
                     key={item.id}
@@ -190,7 +190,7 @@ export const GuidedSafeUis: React.FC<AdaptiveUiViewProps> = ({
                     data-ui-role="work-item"
                     data-ui-key={item.id}
                     onClick={() => onOpenItem(item)}
-                    className={`ui-control flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-2 text-left cursor-pointer ${
+                    className={`ui-control flex w-full items-center justify-between gap-3 rounded-xl border px-5 py-3 text-left cursor-pointer ${
                       item.isArchived
                         ? 'border-zinc-200 bg-zinc-100 hover:border-zinc-400'
                         : 'border-zinc-200 bg-white hover:border-[#14532d]'

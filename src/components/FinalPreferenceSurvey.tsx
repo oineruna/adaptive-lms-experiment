@@ -14,11 +14,11 @@ interface FinalPreferenceSurveyProps {
 function participantFriendlyCaption(uiId: UiVariantId): string {
   switch (uiId) {
     case 'u00':
-      return '左メニュー・2列カード';
+      return 'CampusDesk（左メニュー・2列カード）';
     case 'u01':
       return '緑ヘッダ・1列リスト';
     case 'u02':
-      return '青ヘッダ・3列ボード';
+      return 'TaskBoard（青ヘッダ・3列ボード）';
     case 'u03':
       return '白ヘッダ・予定表リスト';
     case 'u05':
@@ -28,17 +28,27 @@ function participantFriendlyCaption(uiId: UiVariantId): string {
     case 'u08':
       return '1件ずつ集中ページ送り';
     case 'u15':
-      return '濃紺×黄・くっきり文字リスト';
+      return 'FormSheet（濃紺×黄・角ばりリスト）';
     case 'u16':
-      return '3列フォルダ・カラム連動';
+      return 'ColumnView（3列フォルダ連動）';
     case 'u20':
-      return '3ステップ段階誘導';
+      return 'StepFlow（3ステップ誘導）';
     case 'u26':
-      return '透過ガラス・浮遊カード';
+      return 'GlassView（透過ガラスカード）';
+    case 'u27':
+      return 'BlockBoard（太黒枠・イエローカード）';
+    case 'u29':
+      return 'MonoPad（無枠・凹凸ソフトカード）';
     case 'u30':
-      return '右から引き出す詳細パネル';
+      return 'SidePanel（右引き出し詳細パネル）';
+    case 'u32':
+      return 'StepFlow（グリーン・丸ピル3段階）';
+    case 'u33':
+      return 'MonoPad（無枠凹凸・縦ラジオ詳細）';
+    case 'u34':
+      return 'FoldList（オレンジ・行内展開）';
     default:
-      return UI_CATALOG_MAP[uiId]?.shortLabel ?? uiId.toUpperCase();
+      return UI_CATALOG_MAP[uiId]?.brandTitle ?? uiId.toUpperCase();
   }
 }
 
@@ -174,6 +184,29 @@ const MiniPreviewThumb: React.FC<{ uiId: UiVariantId }> = ({ uiId }) => {
           </div>
         </div>
       );
+    case 'u27':
+      return (
+        <div className="flex h-11 w-full flex-col overflow-hidden rounded border-2 border-[#111111] bg-[#fdf6e3]">
+          <div className="h-2.5 border-b border-[#111111] bg-[#fffbeb] flex items-center px-1 gap-1">
+            <div className="h-1.5 w-3 bg-[#facc15] border border-[#111111]" />
+          </div>
+          <div className="grid flex-1 grid-cols-3 gap-1 p-1">
+            <div className="border border-[#111111] bg-white" />
+            <div className="border border-[#111111] bg-[#facc15]" />
+            <div className="border border-[#111111] bg-white" />
+          </div>
+        </div>
+      );
+    case 'u29':
+      return (
+        <div className="flex h-11 w-full flex-col justify-between rounded bg-[#e8edf3] p-1">
+          <div className="h-2 rounded bg-[#e8edf3] shadow-[2px_2px_4px_#c5cdd8,-2px_-2px_4px_#ffffff]" />
+          <div className="grid grid-cols-2 gap-1 flex-1 mt-1">
+            <div className="rounded bg-[#e8edf3] shadow-[2px_2px_4px_#c5cdd8,-2px_-2px_4px_#ffffff]" />
+            <div className="rounded bg-[#e8edf3] shadow-[inset_2px_2px_3px_#c5cdd8,inset_-2px_-2px_3px_#ffffff]" />
+          </div>
+        </div>
+      );
     case 'u30':
       return (
         <div className="flex h-11 w-full flex-col overflow-hidden rounded border border-slate-200 bg-[#f4f7f8]">
@@ -185,6 +218,43 @@ const MiniPreviewThumb: React.FC<{ uiId: UiVariantId }> = ({ uiId }) => {
             </div>
             <div className="w-7 border-l border-slate-300 bg-white p-1">
               <div className="h-2 rounded-xs bg-[#0f4c5c]" />
+            </div>
+          </div>
+        </div>
+      );
+    case 'u32':
+      return (
+        <div className="flex h-11 w-full flex-col justify-between overflow-hidden rounded border border-[#b7dfc2] bg-[#f4faf6] p-1">
+          <div className="flex gap-1">
+            <div className="h-1.5 flex-1 rounded-full bg-[#137333]" />
+            <div className="h-1.5 flex-1 rounded-full bg-[#e6f4ea]" />
+            <div className="h-1.5 flex-1 rounded-full bg-[#eef6f0]" />
+          </div>
+          <div className="grid grid-cols-2 gap-1 flex-1 mt-1">
+            <div className="rounded-md border border-[#b7dfc2] bg-white" />
+            <div className="rounded-md border border-[#b7dfc2] bg-white" />
+          </div>
+        </div>
+      );
+    case 'u33':
+      return (
+        <div className="flex h-11 w-full flex-col justify-between rounded bg-[#e8edf3] p-1">
+          <div className="h-2 rounded bg-[#e8edf3] shadow-[2px_2px_4px_#c5cdd8,-2px_-2px_4px_#ffffff]" />
+          <div className="grid grid-cols-2 gap-1 flex-1 mt-1">
+            <div className="rounded bg-[#e8edf3] shadow-[2px_2px_4px_#c5cdd8,-2px_-2px_4px_#ffffff]" />
+            <div className="rounded bg-[#dce7f7] shadow-[inset_2px_2px_3px_#b9c7da,inset_-2px_-2px_3px_#ffffff]" />
+          </div>
+        </div>
+      );
+    case 'u34':
+      return (
+        <div className="flex h-11 w-full flex-col overflow-hidden rounded border border-amber-200 bg-[#fdf8f3]">
+          <div className="h-2.5 bg-[#131921] border-b border-[#d97706]" />
+          <div className="flex-1 p-1 space-y-1">
+            <div className="h-1.5 rounded-xs bg-white border border-amber-200" />
+            <div className="h-3 rounded-xs border border-[#b45309] bg-[#fffaf2] px-1 flex items-center justify-between">
+              <div className="h-1.5 w-8 rounded-xs bg-amber-200" />
+              <div className="h-1.5 w-4 rounded-xs bg-[#c2410c]" />
             </div>
           </div>
         </div>
@@ -202,12 +272,14 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
   const [easiestUiId, setEasiestUiId] = useState<UiVariantId | null>(null);
   const [hardestUiId, setHardestUiId] = useState<UiVariantId | null>(null);
   const [reasonNote, setReasonNote] = useState<string>('');
+  const [submitted, setSubmitted] = useState<boolean>(false);
 
   const allAnswered = Boolean(favoriteUiId && easiestUiId && hardestUiId);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!favoriteUiId || !easiestUiId || !hardestUiId) return;
+    if (!favoriteUiId || !easiestUiId || !hardestUiId || submitted) return;
+    setSubmitted(true);
     onSubmit({
       favoriteUiId,
       easiestUiId,
@@ -361,10 +433,10 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           </span>
           <button
             type="submit"
-            disabled={!allAnswered}
+            disabled={!allAnswered || submitted}
             className="ui-control rounded-xl bg-[#1d4ed8] px-7 py-3 text-base font-bold text-white hover:bg-[#1e40af] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
           >
-            回答を送信して実験を完了する
+            {submitted ? '送信中...' : '回答を送信して実験を完了する'}
           </button>
         </div>
       </form>

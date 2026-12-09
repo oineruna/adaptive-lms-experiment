@@ -7,8 +7,8 @@
 
 :root {
   color-scheme: light;
-  /* 全UIの切替モーション時間（500ms 統一・2D平面移動＋フェードのみ・Z軸拡大なし） */
-  --ui-motion-ms: 500ms;
+  /* 全UIの切替モーション時間（800ms 統一・純粋イージング透過のみ・上下移動／Z軸拡大なし） */
+  --ui-motion-ms: 800ms;
 }
 
 body {
@@ -36,7 +36,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* 2D平面上の落ち着いた 500ms 出現アニメーション（手前に飛び出す scale は一切使わない） */
+/* 純粋な不透明度イージング中心（上から降る translateY や Z軸拡大 scale は一切使わない） */
 @keyframes uiStageEnter {
   from {
     opacity: 0;
@@ -60,11 +60,9 @@ body {
 @keyframes panelReveal {
   from {
     opacity: 0;
-    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 

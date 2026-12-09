@@ -70,20 +70,20 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
                 <span className="h-3 w-3 rounded-full bg-green-500" />
               </div>
               <span className="text-base font-bold text-[#1e3a8a]">
-                ColumnDesk
+                ColumnView
               </span>
               <span className="text-sm text-slate-600">
-                / 2026年度後期 / {areaDef.label}
+                / {areaDef.label}
                 {selectedItem ? ` / ${selectedItem.title}` : ''}
               </span>
             </div>
-            <span className="text-sm font-medium text-blue-800">3列カラム同期ナビ</span>
+            <span aria-hidden="true" />
           </header>
 
           <div className="grid flex-1 grid-cols-1 divide-y divide-slate-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-            <nav data-ui-role="nav-container" aria-label="カラム領域メニュー" className="bg-[#f8f9fb] p-3 lg:col-span-3 flex flex-col">
-              <div className="px-2.5 pb-2 text-sm font-bold text-zinc-500">領域フォルダ</div>
-              <div className="my-auto space-y-1.5 py-2">
+            <nav data-ui-role="nav-container" aria-label="カラム領域メニュー" className="bg-[#f8f9fb] p-3.5 lg:col-span-3 flex flex-col">
+              <div className="px-2.5 pb-2.5 text-sm font-bold text-zinc-500">領域フォルダ</div>
+              <div className="space-y-1.5">
                 {DOMAIN_AREAS.map(area => {
                   const active = area.id === activeDomain;
                   return (
@@ -108,8 +108,8 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
               </div>
             </nav>
 
-            <section data-ui-role="list-container" aria-label="項目リストカラム" className="bg-white p-2.5 lg:col-span-4 space-y-1">
-              <div className="flex items-center justify-between px-2.5 pb-1 text-sm font-bold text-zinc-500">
+            <section data-ui-role="list-container" aria-label="項目リストカラム" className="bg-white p-3.5 lg:col-span-4 space-y-1.5">
+              <div className="flex items-center justify-between px-2.5 pb-1.5 text-sm font-bold text-zinc-500">
                 <span>{areaDef.label}の項目</span>
                 <span className="tabular-nums">{items.length}件</span>
               </div>
@@ -122,7 +122,7 @@ export const ExtendedPlatformUis: React.FC<AdaptiveUiViewProps> = ({
                     data-ui-role="work-item"
                     data-ui-key={item.id}
                     onClick={() => onOpenItem(item)}
-                    className={`ui-control flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left cursor-pointer ${
+                    className={`ui-control flex w-full items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-left cursor-pointer ${
                       active
                         ? activeBadge
                         : item.isArchived

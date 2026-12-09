@@ -58,45 +58,39 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
 
     return (
       <div className="font-lms-standard animate-stage-enter flex min-h-screen bg-[#f6f6f5] text-zinc-900">
-        <aside data-ui-role="nav-container" className="w-56 shrink-0 bg-slate-900 text-slate-100 flex flex-col justify-between px-4 py-4">
-          <div className="border-b border-slate-700 pb-3">
-            <div className="text-base font-bold tracking-tight text-white">Academic Desk</div>
-            <div className="text-sm text-slate-400">2026年度後期</div>
+        <aside data-ui-role="nav-container" className="w-56 shrink-0 bg-slate-900 text-slate-100 flex flex-col justify-between px-4 py-5">
+          <div className="space-y-5">
+            <div className="border-b border-slate-700 pb-3.5">
+              <div className="text-base font-bold tracking-tight text-white">CampusDesk</div>
+            </div>
+            <nav aria-label="主要メニュー" className="space-y-1.5">
+              {DOMAIN_AREAS.map(area => {
+                const active = area.id === activeDomain;
+                return (
+                  <button
+                    key={area.id}
+                    type="button"
+                    data-ui-role="nav-item"
+                    data-ui-key={area.id}
+                    onClick={() => onSelectDomain(area.id)}
+                    className={`ui-control flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-[15px] font-medium whitespace-nowrap cursor-pointer ${
+                      active
+                        ? activeRailClass
+                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    }`}
+                  >
+                    {domainIcon(area.id, 'h-4 w-4 shrink-0')}
+                    <span>{area.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
           </div>
-          <nav aria-label="主要メニュー" className="my-auto space-y-1.5 py-4">
-            {DOMAIN_AREAS.map(area => {
-              const active = area.id === activeDomain;
-              return (
-                <button
-                  key={area.id}
-                  type="button"
-                  data-ui-role="nav-item"
-                  data-ui-key={area.id}
-                  onClick={() => onSelectDomain(area.id)}
-                  className={`ui-control flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-[15px] font-medium whitespace-nowrap cursor-pointer ${
-                    active
-                      ? activeRailClass
-                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                  }`}
-                >
-                  {domainIcon(area.id, 'h-4 w-4 shrink-0')}
-                  <span>{area.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-          <div className="text-sm text-slate-500 border-t border-slate-800 pt-3">標準レイアウト</div>
         </aside>
 
-        <main className="flex-1 px-6 py-3 pb-4">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200 pb-2">
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h1 className="text-lg font-bold text-zinc-950">{areaDef.heading}</h1>
-              <span className="text-sm text-zinc-600">{areaDef.subtitle}</span>
-            </div>
-            <span className="text-sm font-semibold text-zinc-600 tabular-nums whitespace-nowrap">
-              表示件数：{items.length}件
-            </span>
+        <main className="flex-1 px-7 py-5 pb-4">
+          <div className="mb-4 border-b border-zinc-200 pb-2.5">
+            <h1 className="text-xl font-bold text-zinc-950">{areaDef.label}</h1>
           </div>
 
           {selectedItem ? (
@@ -111,7 +105,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
               />
             </div>
           ) : (
-            <div data-ui-role="list-container" className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+            <div data-ui-role="list-container" className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {items.map(item => (
                 <button
                   key={item.id}
@@ -119,7 +113,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                   data-ui-role="work-item"
                   data-ui-key={item.id}
                   onClick={() => onOpenItem(item)}
-                  className={`ui-control group flex flex-col justify-between gap-2 rounded-lg border px-4 py-2.5 text-left cursor-pointer ${
+                  className={`ui-control group flex flex-col justify-between gap-3 rounded-xl border px-5 py-4 text-left cursor-pointer ${
                     item.isArchived
                       ? 'border-zinc-200 bg-zinc-100 hover:border-zinc-400'
                       : `border-zinc-200 bg-white ${cardHoverBorder}`
@@ -209,10 +203,10 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-6 py-3 space-y-2.5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200 pb-2">
+        <main className="mx-auto max-w-5xl px-6 py-4 space-y-3.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200 pb-2.5">
             <div className="flex flex-wrap items-baseline gap-3">
-              <h1 className="text-lg font-bold text-zinc-950">{areaDef.heading}</h1>
+              <h1 className="text-xl font-bold text-zinc-950">{areaDef.heading}</h1>
               <span className="text-sm text-zinc-600">{areaDef.subtitle}</span>
             </div>
             <span className="text-sm font-semibold text-[#137333] tabular-nums whitespace-nowrap">
@@ -230,7 +224,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
               onSubmitOption={onSubmitOption}
             />
           ) : (
-            <div data-ui-role="list-container" className="space-y-1.5">
+            <div data-ui-role="list-container" className="space-y-2.5">
               {items.map(item => (
                 <button
                   key={item.id}
@@ -238,7 +232,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                   data-ui-role="work-item"
                   data-ui-key={item.id}
                   onClick={() => onOpenItem(item)}
-                  className={`ui-control flex w-full items-center justify-between gap-3 rounded-lg border border-[#dadce0] bg-white px-4 py-2 text-left cursor-pointer ${
+                  className={`ui-control flex w-full items-center justify-between gap-3 rounded-xl border border-[#dadce0] bg-white px-5 py-3 text-left cursor-pointer ${
                     isNeutral
                       ? 'hover:border-zinc-900 hover:bg-zinc-50'
                       : 'hover:border-[#137333] hover:bg-[#f1f8f3]/60'
@@ -336,7 +330,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-2 justify-self-start">
               <Columns3 className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span className="text-base font-bold whitespace-nowrap">StageBoard</span>
+              <span className="text-base font-bold whitespace-nowrap">TaskBoard</span>
             </div>
             <nav aria-label="ボード切替" className="flex flex-wrap items-center justify-center gap-1.5 justify-self-center">
               {DOMAIN_AREAS.map(area => {
@@ -362,29 +356,27 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                 );
               })}
             </nav>
-            <span className="hidden lg:inline-block justify-self-end text-sm text-white/85 whitespace-nowrap">
-              {areaDef.label}ボード
-            </span>
+            <span className="hidden lg:inline-block justify-self-end" aria-hidden="true" />
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1400px] px-5 py-3">
-          <div data-ui-role="list-container" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <main className="mx-auto max-w-[1400px] px-6 py-4">
+          <div data-ui-role="list-container" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {lanes.map(lane => (
               <section
                 key={lane.key}
-                className="flex flex-col rounded-xl border border-slate-300/70 bg-[#ebecf0] p-3 space-y-2"
+                className="flex flex-col rounded-xl border border-slate-300/70 bg-[#ebecf0] p-4 space-y-3"
               >
                 <div className="flex items-center justify-between px-1">
                   <div className="flex items-center gap-2">
                     <span className={`h-2.5 w-2.5 rounded-full ${isNeutral ? 'bg-zinc-600' : lane.dotColor}`} />
-                    <h2 className="text-[15px] font-bold text-[#172b4d]">{lane.title}</h2>
+                    <h2 className="text-base font-bold text-[#172b4d]">{lane.title}</h2>
                   </div>
-                  <span className="rounded bg-white/80 px-2 py-0.5 text-sm font-bold text-slate-700 tabular-nums">
+                  <span className="rounded bg-white/80 px-2.5 py-0.5 text-sm font-bold text-slate-700 tabular-nums">
                     {lane.list.length}
                   </span>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {lane.list.map(item => (
                     <button
                       key={item.id}
@@ -392,7 +384,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                       data-ui-role="work-item"
                       data-ui-key={item.id}
                       onClick={() => onOpenItem(item)}
-                      className={`ui-control w-full rounded-lg border px-3.5 py-2.5 text-left shadow-[0_1px_1px_rgba(9,30,66,0.22)] cursor-pointer ${
+                      className={`ui-control w-full rounded-xl border px-4 py-3.5 text-left shadow-[0_1px_1px_rgba(9,30,66,0.22)] cursor-pointer ${
                         selectedItem?.id === item.id
                           ? 'border-2 border-[#026aa7] bg-sky-50'
                           : item.isArchived
@@ -500,10 +492,10 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-3 space-y-2.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#dadce0] pb-2">
+      <main className="mx-auto max-w-5xl px-6 py-4 space-y-3.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#dadce0] pb-2.5">
           <div className="flex flex-wrap items-baseline gap-3">
-            <h1 className="text-lg font-bold text-[#202124]">{areaDef.heading}</h1>
+            <h1 className="text-xl font-bold text-[#202124]">{areaDef.heading}</h1>
             <span className="text-sm text-[#5f6368]">期限・実施日順のスケジュールリスト</span>
           </div>
           <span className="text-sm font-semibold text-[#5f6368] tabular-nums whitespace-nowrap">
@@ -542,13 +534,13 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                   data-ui-role="work-item"
                   data-ui-key={item.id}
                   onClick={() => onOpenItem(item)}
-                  className="ui-control flex w-full items-center gap-3 px-4 py-1.5 text-left hover:bg-[#f8f9fa] cursor-pointer"
+                  className="ui-control flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-[#f8f9fa] cursor-pointer"
                 >
                   <span className="w-32 shrink-0 text-sm font-semibold text-[#3c4043] tabular-nums whitespace-nowrap">
                     {item.dateLabel}
                   </span>
                   <span
-                    className={`flex flex-1 items-center justify-between gap-3 rounded-lg px-3.5 py-1.5 ${
+                    className={`flex flex-1 items-center justify-between gap-3 rounded-lg px-4 py-2 ${
                       item.isArchived
                         ? 'bg-[#f1f3f4] text-[#5f6368]'
                         : isNeutral

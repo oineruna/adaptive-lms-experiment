@@ -231,35 +231,37 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
 
     return (
       <div className={`animate-stage-enter flex min-h-screen bg-white text-[#252423] ${rootFont}`}>
-        <aside data-ui-role="nav-container" className={`w-44 shrink-0 text-white flex flex-col justify-between py-4 ${railClass}`}>
-          <div className="text-base font-bold tracking-tight text-white/95 px-4">
-            {isNeutral ? 'Academic' : 'SplitMail'}
+        <aside data-ui-role="nav-container" className={`w-44 shrink-0 text-white flex flex-col justify-between py-5 ${railClass}`}>
+          <div className="space-y-4">
+            <div className="text-base font-bold tracking-tight text-white/95 px-4">
+              {isNeutral ? 'Academic' : 'SplitMail'}
+            </div>
+            <nav aria-label="領域メニュー" className="w-full px-2.5 space-y-1.5">
+              {DOMAIN_AREAS.map(area => {
+                const active = area.id === activeDomain;
+                return (
+                  <button
+                    key={area.id}
+                    type="button"
+                    data-ui-role="nav-item"
+                    data-ui-key={area.id}
+                    onClick={() => onSelectDomain(area.id)}
+                    className={`ui-control flex w-full items-center gap-2.5 rounded-lg py-2.5 px-3 text-left text-sm font-medium whitespace-nowrap cursor-pointer ${
+                      active ? 'bg-white text-zinc-950 font-bold' : 'text-white/90 hover:bg-white/15'
+                    }`}
+                  >
+                    {domainIcon(area.id, 'h-4 w-4 shrink-0')}
+                    <span>{area.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
           </div>
-          <nav aria-label="領域メニュー" className="my-auto w-full px-2.5 space-y-1.5 py-4">
-            {DOMAIN_AREAS.map(area => {
-              const active = area.id === activeDomain;
-              return (
-                <button
-                  key={area.id}
-                  type="button"
-                  data-ui-role="nav-item"
-                  data-ui-key={area.id}
-                  onClick={() => onSelectDomain(area.id)}
-                  className={`ui-control flex w-full items-center gap-2.5 rounded-lg py-2.5 px-3 text-left text-sm font-medium whitespace-nowrap cursor-pointer ${
-                    active ? 'bg-white text-zinc-950 font-bold' : 'text-white/90 hover:bg-white/15'
-                  }`}
-                >
-                  {domainIcon(area.id, 'h-4 w-4 shrink-0')}
-                  <span>{area.label}</span>
-                </button>
-              );
-            })}
-          </nav>
           <div className="px-4 text-sm text-white/60">常設3ペイン</div>
         </aside>
 
         <section className="w-80 lg:w-96 shrink-0 border-r border-[#edebe9] bg-white flex flex-col">
-          <div className="border-b border-[#edebe9] bg-[#faf9f8] px-4 py-2.5 flex items-baseline justify-between gap-2">
+          <div className="border-b border-[#edebe9] bg-[#faf9f8] px-4 py-3 flex items-baseline justify-between gap-2">
             <h1 className="text-base font-bold text-[#252423]">{areaDef.label} 一覧</h1>
             <span className="text-sm text-[#605e5c] tabular-nums">{items.length}件</span>
           </div>
@@ -276,7 +278,7 @@ export const DensityPaneUis: React.FC<AdaptiveUiViewProps> = ({
                     setSplitActiveId(item.id);
                     onOpenItem(item);
                   }}
-                  className={`ui-control w-full px-3.5 py-2 text-left cursor-pointer ${
+                  className={`ui-control w-full px-4 py-3 text-left cursor-pointer ${
                     current ? selectedAccentBg : 'hover:bg-[#f3f2f1]'
                   }`}
                 >

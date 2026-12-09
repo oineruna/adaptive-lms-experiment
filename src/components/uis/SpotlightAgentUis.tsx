@@ -267,7 +267,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-700 whitespace-nowrap">
                     <span>{trayExpanded ? 'トレイを閉じる' : 'すべて表示する'}</span>
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-150 ${trayExpanded ? 'rotate-180' : ''}`}
+                      className={`h-4 w-4 transition-transform duration-[800ms] ${trayExpanded ? 'rotate-180' : ''}`}
                       aria-hidden="true"
                     />
                   </span>
@@ -323,7 +323,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
           <div className="flex items-center gap-2 justify-self-start">
             <Type className="h-5 w-5 text-amber-400 shrink-0" aria-hidden="true" />
             <span className="text-base font-bold text-white whitespace-nowrap">
-              ClearRead Campus
+              FormSheet
             </span>
           </div>
           <nav aria-label="領域選択タブ" className="flex flex-wrap items-center justify-center gap-1.5 justify-self-center">
@@ -348,22 +348,12 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
               );
             })}
           </nav>
-          <span className="hidden lg:inline-block justify-self-end border border-amber-400 bg-amber-100 px-2.5 py-0.5 text-sm font-bold text-slate-950 whitespace-nowrap">
-            公的標準レイアウト
-          </span>
+          <span className="hidden lg:inline-block justify-self-end" aria-hidden="true" />
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-3 space-y-2.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h1 className="text-lg font-bold text-slate-950">{areaDef.heading}</h1>
-            <span className="text-sm text-slate-700">{areaDef.subtitle}</span>
-          </div>
-          <span className="text-sm font-bold text-slate-800 tabular-nums whitespace-nowrap">
-            全 {items.length} 件
-          </span>
-        </div>
+      <main className="mx-auto max-w-5xl px-6 py-4 space-y-3">
+        <h1 className="text-xl font-bold text-slate-950">{areaDef.label}</h1>
 
         {selectedItem ? (
           <SharedDetailPanel
@@ -384,7 +374,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
                 data-ui-role="work-item"
                 data-ui-key={item.id}
                 onClick={() => onOpenItem(item)}
-                className={`ui-control group flex w-full items-center justify-between gap-3 py-1.5 px-3 text-left cursor-pointer ${
+                className={`ui-control group flex w-full items-center justify-between gap-3 py-2.5 px-4 text-left cursor-pointer ${
                   item.isArchived ? 'bg-slate-100 hover:bg-slate-200/70' : 'bg-white hover:bg-amber-50/40'
                 }`}
               >

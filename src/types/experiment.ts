@@ -37,7 +37,10 @@ export type UiVariantId =
   | 'u28'
   | 'u29'
   | 'u30'
-  | 'u31';
+  | 'u31'
+  | 'u32'
+  | 'u33'
+  | 'u34';
 
 export type UiGroupCategory =
   | '基準モデル'
@@ -135,6 +138,8 @@ export interface WorkItem {
 
 export type TaskType = 'compare-pick' | 'slot-match' | 'open-branch';
 
+export type TargetRowZone = 'top' | 'mid' | 'bottom';
+
 export interface TaskMission {
   id: string;
   taskType: TaskType;
@@ -147,6 +152,7 @@ export interface TaskMission {
   targetOption: string;
   targetDateLabel?: string;
   targetVerdict?: string;
+  targetRowZone?: TargetRowZone;
   cueBadge: string;
   shortGoal: string;
   fullInstruction: string;
@@ -206,6 +212,7 @@ export interface TrialRecord {
   revertAtMs: number | null;
   missionId: string;
   taskType: TaskType;
+  targetRowZone?: TargetRowZone;
   targetDomain: DomainAreaId;
   targetItemId: string;
   targetOption: string;
@@ -255,6 +262,8 @@ export interface BlockEvaluation {
   preferenceRating: number;
   naturalnessRating: number;
   meanScore: number;
+  adoptionDecision?: 'keep' | 'revert';
+  impressionTags?: string[];
   triggerPerceptionNote?: string;
   comment: string;
   submittedAtIso: string;
@@ -285,6 +294,7 @@ export interface ExperimentSession {
   schemaVersion: string;
   config: ExperimentConfig;
   uiOrder: UiVariantId[];
+  williamsOrderRow?: number;
   plannedTrials: PlannedTrial[];
   currentTrialIndex: number;
   pendingEvaluationBlockIndex: number | null;
