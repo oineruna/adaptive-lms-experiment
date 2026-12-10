@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, ClipboardList } from 'lucide-react';
+import { CheckSquare, ClipboardList } from 'lucide-react';
 import { UI_CATALOG_MAP } from '../data/uiCatalog';
 import type { FinalPreferenceSurveyResponse, UiVariantId } from '../types/experiment';
 
@@ -74,7 +74,7 @@ const MiniPreviewThumb: React.FC<{ uiId: UiVariantId }> = ({ uiId }) => {
         <div className="flex h-11 w-full flex-col overflow-hidden rounded border border-slate-200 bg-white">
           <div className="h-2.5 bg-[#137333]" />
           <div className="flex-1 px-2 py-1 space-y-1">
-            <div className="h-1.5 w-full rounded-sm bg-emerald-100" />
+            <div className="h-1.5 w-full rounded-sm bg-[#e6f4ea]" />
             <div className="h-1.5 w-full rounded-sm bg-slate-100" />
             <div className="h-1.5 w-full rounded-sm bg-slate-100" />
           </div>
@@ -299,24 +299,24 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
   ) => {
     const activeStyles =
       accentMode === 'blue'
-        ? 'border-2 border-[#1d4ed8] bg-blue-50/80 ring-2 ring-blue-200'
+        ? 'border-2 border-[#1d4ed8] bg-blue-50/70'
         : accentMode === 'teal'
-          ? 'border-2 border-[#0f766e] bg-teal-50/80 ring-2 ring-teal-200'
-          : 'border-2 border-rose-600 bg-rose-50/80 ring-2 ring-rose-200';
+          ? 'border-2 border-[#0f766e] bg-teal-50/70'
+          : 'border-2 border-rose-600 bg-rose-50/70';
     const badgeStyles =
       accentMode === 'blue'
-        ? 'bg-[#1d4ed8] text-white'
+        ? 'text-[#1d4ed8]'
         : accentMode === 'teal'
-          ? 'bg-[#0f766e] text-white'
-          : 'bg-rose-600 text-white';
+          ? 'text-[#0f766e]'
+          : 'text-rose-700';
 
     return (
-      <fieldset className="py-4 space-y-3">
+      <fieldset className="py-4 space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="text-sm font-semibold text-slate-950">
             {stepNum}. {title}
           </div>
-          <span className="text-xs text-slate-500">{subtitle}</span>
+          <span className="text-sm text-slate-500">{subtitle}</span>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
@@ -334,21 +334,21 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                     : 'border-slate-200 bg-white hover:border-slate-400'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-slate-900 tabular-nums">
                     画面 {idx + 1}
                   </span>
                   {isSelected && (
                     <span
-                      className={`inline-flex items-center gap-0.5 rounded px-2 py-0.5 text-xs font-semibold ${badgeStyles}`}
+                      className={`inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap ${badgeStyles}`}
                     >
-                      <Check className="h-3 w-3" aria-hidden="true" />
+                      <CheckSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>選択中</span>
                     </span>
                   )}
                 </div>
                 <MiniPreviewThumb uiId={uiId} />
-                <div className="text-xs font-medium text-slate-700 leading-snug">
+                <div className="text-sm font-medium text-slate-700 leading-snug">
                   {participantFriendlyCaption(uiId)}
                 </div>
               </button>

@@ -71,10 +71,11 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
         isNeutral ? 'font-lms-standard' : 'font-ui-modern'
       }`}
     >
-      {/* 上部フローティング・フロストガラスバー（中央揃え5タブ統一） */}
-      <header className="sticky top-0 z-30 px-5 pt-2.5 pb-1.5">
+      {/* 上部フローティング・フロストガラスバー（実験条件の透過ガラスを維持） */}
+      <header className="sticky top-0 z-30 px-6 pt-2.5 pb-1.5">
         <div
           data-ui-role="nav-container"
+          // avoid-ai-design-ignore: K3
           className={`mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 rounded-2xl border px-4 py-2 backdrop-blur-xl lg:grid-cols-[1fr_auto_1fr] ${navSurface}`}
         >
           <div className="flex items-center gap-2 justify-self-start">
@@ -86,12 +87,12 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
             >
               <Layers className="h-4 w-4" />
             </div>
-            <span className="text-base font-bold tracking-tight text-slate-950 whitespace-nowrap">
+            <span className="text-base font-semibold tracking-tight text-slate-950 whitespace-nowrap">
               GlassView
             </span>
           </div>
 
-          <nav aria-label="フロスト領域ナビゲーション" className="flex flex-wrap items-center justify-center gap-1.5 justify-self-center">
+          <nav aria-label="フロスト領域ナビゲーション" className="flex flex-wrap items-center justify-center gap-2 justify-self-center">
             {DOMAIN_AREAS.map(area => {
               const active = area.id === activeDomain;
               return (
@@ -101,8 +102,8 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
                   data-ui-role="nav-item"
                   data-ui-key={area.id}
                   onClick={() => onSelectDomain(area.id)}
-                  className={`ui-control inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
-                    active ? activeTabClass : idleTabClass
+                  className={`ui-control inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                    active ? `${activeTabClass} font-semibold` : idleTabClass
                   }`}
                 >
                   {domainIcon(area.id, 'h-4 w-4 shrink-0')}
@@ -117,8 +118,8 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
       </header>
 
       {/* メイン：1層フロストガラスカード一覧（2列×4行・余白ゆとり・スクロール0） */}
-      <main className="mx-auto max-w-6xl px-6 py-4 space-y-3">
-        <h1 className="px-1 text-xl font-bold text-slate-950">{areaDef.label}</h1>
+      <main className="mx-auto max-w-6xl px-6 py-4 space-y-4">
+        <h1 className="px-1 text-xl font-semibold text-slate-950">{areaDef.label}</h1>
 
         <section
           aria-label="フロストガラス項目一覧"
@@ -134,7 +135,8 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
                 data-ui-role="work-item"
                 data-ui-key={item.id}
                 onClick={() => onOpenItem(item)}
-                className={`ui-control group flex flex-col justify-between gap-3 rounded-2xl border px-5 py-4 text-left backdrop-blur-lg cursor-pointer ${cardSurface} ${
+                // avoid-ai-design-ignore: K3
+                className={`ui-control group flex flex-col justify-between gap-3 rounded-2xl border px-4 py-4 text-left backdrop-blur-lg cursor-pointer ${cardSurface} ${
                   isSelected
                     ? isNeutral
                       ? 'ring-2 ring-zinc-900/75 bg-white/82'
@@ -143,30 +145,40 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`rounded-lg px-2 py-0.5 text-sm font-semibold whitespace-nowrap shrink-0 ${
+                      className={`inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap shrink-0 ${
                         item.isArchived
-                          ? 'bg-slate-200/80 text-slate-700'
+                          ? 'text-slate-600'
                           : isNeutral
-                            ? 'bg-zinc-900/10 text-zinc-900'
-                            : 'bg-sky-900/10 text-sky-950'
+                            ? 'text-zinc-700'
+                            : 'text-sky-900'
                       }`}
                     >
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 rounded-full ${
+                          item.isArchived
+                            ? 'bg-slate-400'
+                            : isNeutral
+                              ? 'bg-zinc-600'
+                              : 'bg-sky-700'
+                        }`}
+                      />
                       {item.statusLabel}
                     </span>
-                    <h2 className="text-[15px] font-bold leading-snug text-slate-950 truncate">
+                    <h2 className="text-[15px] font-semibold leading-snug text-slate-950 truncate">
                       {item.title}
                     </h2>
                   </div>
-                  <span className="text-sm font-semibold text-slate-700 tabular-nums whitespace-nowrap shrink-0">
+                  <span className="text-sm font-medium text-slate-700 tabular-nums whitespace-nowrap shrink-0">
                     {item.dateLabel}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="text-slate-700 truncate">{item.contextLabel}</span>
-                  <span className="font-semibold text-slate-900 whitespace-nowrap shrink-0">
+                  <span className="font-medium text-slate-900 whitespace-nowrap shrink-0">
                     現在：{item.currentOption}
                   </span>
                 </div>
@@ -182,6 +194,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={`${selectedItem.title} の設定`}
+          // avoid-ai-design-ignore: K3
           className="animate-backdrop-fade fixed inset-0 z-40 flex items-start justify-center bg-slate-900/20 px-4 pt-12 pb-24 backdrop-blur-sm overflow-y-auto"
           onClick={e => {
             if (e.target === e.currentTarget) {
@@ -189,7 +202,10 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
             }
           }}
         >
-          <div className="animate-panel-reveal relative max-h-[84vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/85 bg-white/78 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.16)] backdrop-blur-2xl">
+          <div
+            // avoid-ai-design-ignore: K3
+            className="animate-panel-reveal relative max-h-[84vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/85 bg-white/78 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.16)] backdrop-blur-2xl"
+          >
             <div className="flex items-center justify-between gap-3 border-b border-slate-900/10 pb-3.5">
               <button
                 type="button"
@@ -215,7 +231,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
                   <Archive className="h-4 w-4 text-slate-600" aria-hidden="true" />
                   <span>受付終了記録（編集不可）</span>
                 </div>
-                <h2 className="text-xl font-bold text-slate-950">{selectedItem.title}</h2>
+                <h2 className="text-xl font-semibold text-slate-950">{selectedItem.title}</h2>
                 <p className="text-sm leading-relaxed text-slate-700">
                   {selectedItem.description}
                 </p>
@@ -224,16 +240,20 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="mt-4 space-y-5">
+              <div className="mt-4 space-y-4">
                 <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <div className="flex flex-wrap items-center gap-3 text-sm">
                     <span
-                      className={`rounded-lg px-2.5 py-0.5 font-semibold whitespace-nowrap ${
-                        isNeutral
-                          ? 'bg-zinc-900/10 text-zinc-900'
-                          : 'bg-sky-900/12 text-sky-950'
+                      className={`inline-flex items-center gap-1.5 font-medium whitespace-nowrap ${
+                        isNeutral ? 'text-zinc-800' : 'text-sky-900'
                       }`}
                     >
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 rounded-full ${
+                          isNeutral ? 'bg-zinc-600' : 'bg-sky-700'
+                        }`}
+                      />
                       {selectedItem.statusLabel}
                     </span>
                     <span className="font-ui-mono text-slate-600 tabular-nums whitespace-nowrap">
@@ -242,7 +262,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
                     <span className="text-slate-600">{selectedItem.contextLabel}</span>
                   </div>
 
-                  <h2 className="text-2xl font-bold tracking-tight text-slate-950">
+                  <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
                     {selectedItem.title}
                   </h2>
                   <p className="text-sm leading-relaxed text-slate-700">
@@ -250,13 +270,13 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
                   </p>
                 </div>
 
-                <div className="space-y-2.5 border-t border-slate-900/10 pt-4">
+                <div className="space-y-3 border-t border-slate-900/10 pt-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-sm font-bold text-slate-950">
+                    <span className="text-sm font-semibold text-slate-950">
                       {selectedItem.settingLabel}
                     </span>
                     <span className="text-sm text-slate-600">
-                      現在設定：<strong className="text-slate-950">{selectedItem.currentOption}</strong>
+                      現在設定：<strong className="font-semibold text-slate-950">{selectedItem.currentOption}</strong>
                     </span>
                   </div>
 

@@ -46,7 +46,7 @@ export const TrialReadyGate: React.FC<TrialReadyGateProps> = ({
           isOpen ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <div className="text-sm font-medium text-slate-600 tabular-nums">
             {isPractice
               ? `練習課題（${withinBlockIndex + 1} / ${safeTotal}）`

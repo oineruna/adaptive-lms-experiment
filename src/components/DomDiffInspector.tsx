@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Code2, Copy, Crosshair, RotateCcw, X } from 'lucide-react';
+import { CheckSquare, Code2, Copy, Crosshair, RotateCcw, X } from 'lucide-react';
 import type { DomLayoutSnapshot, DomTransitionDiff, RelativeDir } from '../core/domMetrics';
 import type { UiVariantId } from '../types/experiment';
 
@@ -60,7 +60,7 @@ export const DomDiffInspector: React.FC<DomDiffInspectorProps> = ({
   return (
     <aside
       aria-label="DOM差分インスペクタ"
-      className="animate-panel-reveal fixed right-5 bottom-5 z-50 flex max-h-[82vh] w-[460px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-zinc-300 bg-white/96 text-zinc-900 shadow-2xl backdrop-blur-md"
+      className="animate-panel-reveal fixed right-5 bottom-5 z-50 flex max-h-[82vh] w-[460px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl border border-zinc-300 bg-white text-zinc-900 shadow-xl"
     >
       <div className="flex items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50 px-4 py-3">
         <div className="min-w-0">
@@ -235,7 +235,7 @@ export const DomDiffInspector: React.FC<DomDiffInspectorProps> = ({
                 >
                   {copied ? (
                     <>
-                      <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                      <CheckSquare className="h-4 w-4 text-zinc-900" aria-hidden="true" />
                       <span>コピー済み</span>
                     </>
                   ) : (

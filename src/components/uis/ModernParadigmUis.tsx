@@ -104,20 +104,20 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-4 space-y-3.5">
+        <main className="mx-auto max-w-6xl px-6 py-4 space-y-4">
           <div className="border-b-2 border-[#111111] pb-2">
             <h1 className="text-xl font-bold text-[#111111]">{areaDef.label}</h1>
           </div>
 
           {selectedItem ? (
-            <div className="animate-panel-reveal grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_1fr] items-start">
+            <div className="animate-panel-reveal grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr] items-start">
               <div className="border-2 border-[#111111] bg-white p-6 shadow-[5px_5px_0_#111111] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#111111] pb-3">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="border-2 border-[#111111] bg-[#facc15] px-2.5 py-0.5 font-bold whitespace-nowrap">
                       {selectedItem.statusLabel}
                     </span>
-                    <span className="font-ui-mono font-bold text-stone-800 tabular-nums whitespace-nowrap">
+                    <span className="font-ui-mono font-semibold text-stone-800 tabular-nums whitespace-nowrap">
                       {metricUnitLabel(selectedItem.domain)}：{selectedItem.dateLabel}
                     </span>
                   </div>
@@ -132,16 +132,16 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                 </div>
 
                 <div>
-                  <div className="text-sm font-bold text-stone-600">{selectedItem.contextLabel}</div>
+                  <div className="text-sm font-medium text-stone-600">{selectedItem.contextLabel}</div>
                   <h2 className="mt-1 text-2xl font-bold text-[#111111]">{selectedItem.title}</h2>
                 </div>
                 <p className="text-base leading-relaxed text-stone-800">{selectedItem.description}</p>
               </div>
 
-              <aside className="border-2 border-[#111111] bg-[#fffbeb] p-5 shadow-[5px_5px_0_#111111] space-y-4">
-                <div className="border-b-2 border-[#111111] pb-2.5">
+              <aside className="border-2 border-[#111111] bg-[#fffbeb] p-6 shadow-[5px_5px_0_#111111] space-y-4">
+                <div className="border-b-2 border-[#111111] pb-3">
                   <div className="text-base font-bold text-[#111111]">{selectedItem.settingLabel}</div>
-                  <div className="text-sm font-medium text-stone-700">
+                  <div className="mt-1 text-sm font-medium text-stone-700">
                     現在値：<strong>{selectedItem.currentOption}</strong>
                   </div>
                 </div>
@@ -597,14 +597,14 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
   if (uiId === 'u30') {
     return (
       <div className="font-ui-modern animate-stage-enter min-h-screen bg-[#f4f7f8] text-slate-900 pb-4">
-        <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b border-slate-200 bg-[#0f4c5c] text-white px-5 py-2">
+        <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b border-slate-200 bg-[#0f4c5c] text-white px-6 py-2">
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-2 justify-self-start">
               <PanelRight className="h-5 w-5 text-amber-300 shrink-0" aria-hidden="true" />
-              <span className="text-base font-bold whitespace-nowrap">SidePanel</span>
+              <span className="text-base font-semibold whitespace-nowrap">SidePanel</span>
             </div>
 
-            <nav aria-label="ドロワー領域メニュー" className="flex flex-wrap items-center justify-center gap-1.5 justify-self-center">
+            <nav aria-label="ドロワー領域メニュー" className="flex flex-wrap items-center justify-center gap-2 justify-self-center">
               {DOMAIN_AREAS.map(area => {
                 const active = area.id === activeDomain;
                 return (
@@ -614,9 +614,9 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                     data-ui-role="nav-item"
                     data-ui-key={area.id}
                     onClick={() => onSelectDomain(area.id)}
-                    className={`ui-control inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                    className={`ui-control inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-white text-[#0f4c5c] font-bold'
+                        ? 'bg-white text-[#0f4c5c] font-semibold'
                         : 'text-slate-100 hover:bg-white/15'
                     }`}
                   >
@@ -631,8 +631,8 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-6 py-4 space-y-3">
-          <h1 className="text-xl font-bold text-slate-950">{areaDef.label}</h1>
+        <main className="mx-auto max-w-5xl px-6 py-4 space-y-4">
+          <h1 className="text-xl font-semibold text-slate-950">{areaDef.label}</h1>
 
           <div data-ui-role="list-container" className="overflow-hidden rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
             {items.map((item) => {
@@ -644,23 +644,26 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   data-ui-role="work-item"
                   data-ui-key={item.id}
                   onClick={() => onOpenItem(item)}
-                  className={`ui-control flex w-full items-center justify-between gap-3 px-5 py-3 text-left cursor-pointer ${
+                  className={`ui-control flex w-full items-center justify-between gap-4 px-4 py-3 text-left cursor-pointer ${
                     active
                       ? 'bg-[#e6f2f5] border-l-4 border-l-[#0f4c5c]'
                       : 'hover:bg-slate-50'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-[15px] font-bold text-slate-950 whitespace-nowrap">
+                    <span className="text-[15px] font-semibold text-slate-950 whitespace-nowrap">
                       {item.title}
                     </span>
                     <span className="text-sm text-slate-600 truncate">
                       {item.contextLabel} ・ 現在：{item.currentOption}
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0 text-sm">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 whitespace-nowrap"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-slate-500" />{item.statusLabel}</span>
-                    <span className="font-semibold text-[#0f4c5c] tabular-nums whitespace-nowrap">
+                  <div className="flex items-center gap-4 shrink-0 text-sm">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 whitespace-nowrap">
+                      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-slate-500" />
+                      {item.statusLabel}
+                    </span>
+                    <span className="font-medium text-[#0f4c5c] tabular-nums whitespace-nowrap">
                       {item.dateLabel}
                     </span>
                     <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
@@ -682,8 +685,8 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
               aria-label={`${selectedItem.title} の詳細設定`}
               className="animate-drawer-in fixed top-[57px] right-0 bottom-0 z-40 w-full max-w-[420px] border-l border-slate-300 bg-white shadow-2xl overflow-y-auto pb-10"
             >
-              <div className="flex items-center justify-between border-b border-slate-200 bg-[#f8fafb] px-5 py-3.5">
-                <span className="text-sm font-bold text-[#0f4c5c] whitespace-nowrap">
+              <div className="flex items-center justify-between border-b border-slate-200 bg-[#f8fafb] px-6 py-3">
+                <span className="text-sm font-semibold text-[#0f4c5c] whitespace-nowrap">
                   詳細パネル
                 </span>
                 <button
@@ -696,17 +699,18 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                 </button>
               </div>
 
-            <div className="p-5 space-y-4">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="rounded bg-[#e6f2f5] px-2.5 py-0.5 font-semibold text-[#0f4c5c] whitespace-nowrap">
+            <div className="p-6 space-y-4">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#0f4c5c] whitespace-nowrap">
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#0f4c5c]" />
                     {selectedItem.statusLabel}
                   </span>
-                  <span className="font-ui-mono font-semibold text-slate-600 tabular-nums whitespace-nowrap">
+                  <span className="font-ui-mono font-medium text-slate-600 tabular-nums whitespace-nowrap">
                     {metricUnitLabel(selectedItem.domain)}：{selectedItem.dateLabel}
                   </span>
                 </div>
-                <h2 className="text-xl font-bold text-slate-950">{selectedItem.title}</h2>
+                <h2 className="text-xl font-semibold text-slate-950">{selectedItem.title}</h2>
                 <div className="text-sm text-slate-600">{selectedItem.contextLabel}</div>
                 <p className="pt-1 text-sm leading-relaxed text-slate-700">
                   {selectedItem.description}
@@ -714,13 +718,13 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
               </div>
 
               {selectedItem.isArchived ? (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-700">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
                   終了済み記録のため変更できません．
                 </div>
               ) : (
                 <div className="border-t border-slate-200 pt-4 space-y-3">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-bold text-slate-900">{selectedItem.settingLabel}</span>
+                    <span className="font-semibold text-slate-900">{selectedItem.settingLabel}</span>
                     <span className="text-slate-600">現在：{selectedItem.currentOption}</span>
                   </div>
 
@@ -734,14 +738,14 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                           role="radio"
                           aria-checked={active}
                           onClick={() => setChosenOption(opt)}
-                          className={`ui-control flex w-full items-center justify-between rounded-lg border px-3.5 py-2.5 text-left text-sm font-semibold cursor-pointer ${
+                          className={`ui-control flex w-full items-center justify-between rounded-lg border px-4 py-2.5 text-left text-sm font-medium cursor-pointer ${
                             active
-                              ? 'border-2 border-[#0f4c5c] bg-[#e6f2f5] text-[#0f4c5c]'
+                              ? 'border-2 border-[#0f4c5c] bg-[#e6f2f5] text-[#0f4c5c] font-semibold'
                               : 'border-slate-300 bg-white text-slate-800 hover:border-[#0f4c5c]'
                           }`}
                         >
                           <span>{opt}</span>
-                          {active && <span className="text-sm font-bold">選択中</span>}
+                          {active && <span className="text-sm font-semibold">選択中</span>}
                         </button>
                       );
                     })}
@@ -757,7 +761,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onSubmitOption(selectedItem, chosenOption)}
-                    className="ui-control w-full rounded-lg bg-[#0f4c5c] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0b3b47] cursor-pointer"
+                    className="ui-control w-full rounded-lg bg-[#0f4c5c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0b3b47] cursor-pointer"
                   >
                     設定を保存する
                   </button>

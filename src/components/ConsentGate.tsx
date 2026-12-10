@@ -74,14 +74,14 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
             </p>
           </section>
 
-          <section className="py-4 space-y-1.5">
+          <section className="py-4 space-y-2">
             <h2 className="text-sm font-semibold text-slate-950">2. 記録するデータとプライバシー保護</h2>
             <p>
               実験中は，各課題の操作時間・クリックやマウス移動などの画面操作ログ・アンケート回答を記録します．氏名や学籍番号などの個人を特定する情報は取得せず，匿名化された識別コードのみで管理します．収集したデータは学術研究および論文発表の目的以外には使用しません．
             </p>
           </section>
 
-          <section className="py-4 space-y-1.5">
+          <section className="py-4 space-y-2">
             <h2 className="text-sm font-semibold text-slate-950">3. 任意参加と途中中断の自由</h2>
             <p>
               本実験への参加は完全に任意です．開始前・実験中を問わず，疲労や不快感を感じた場合はいつでも理由を問わず中断・辞退でき，それによる不利益は一切ありません．普段のポータル操作と同様に，落ち着いて確認しながら操作してください．

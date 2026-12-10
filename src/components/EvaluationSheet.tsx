@@ -113,7 +113,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                   <span className="text-sm font-semibold leading-relaxed text-slate-900">
                     Q{idx + 1}. {q.label}
                   </span>
-                  <span className="text-xs text-slate-500 whitespace-nowrap">
+                  <span className="text-sm text-slate-500 whitespace-nowrap">
                     {q.lowAnchor} 〜 {q.highAnchor}
                   </span>
                 </div>
