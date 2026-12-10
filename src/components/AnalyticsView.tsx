@@ -2,9 +2,8 @@ import React from 'react';
 import { ClipboardList, Download, RotateCcw } from 'lucide-react';
 import type { UploadResult } from '../core/resultUploader';
 import {
-  computeSummaryMetrics,
-  exportEvaluationsCsv,
-  exportTrialsCsv
+  buildCanonicalSessionExport,
+  computeSummaryMetrics
 } from '../core/sessionEngine';
 import { UI_CATALOG_MAP } from '../data/uiCatalog';
 import type { ExperimentSession } from '../types/experiment';
@@ -72,7 +71,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               セッション完了・客観動作指標 × 主観評価サマリー
             </h1>
             <p className="text-sm text-slate-600">
-              各UIの完了時間・初動停止・クリック数・移動距離・DOM差分・主観評価・最終選好を CSV／JSON で出力できます．
+              各UIの完了時間・生マウス軌跡・最小移動距離・DOM差分・Zスコア付き主観評価・最終選好を 1 つの JSON ファイルで出力できます．
             </p>
             {session.finalPreference && (
               <div className="pt-1 flex flex-wrap gap-2 text-sm">
@@ -94,43 +93,15 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               type="button"
               onClick={() =>
                 downloadFile(
-                  `${session.config.participantId}_trials.csv`,
-                  exportTrialsCsv(session),
-                  'text/csv;charset=utf-8'
+                  `${session.config.participantId}_full_data.json`,
+                  JSON.stringify(buildCanonicalSessionExport(session), null, 2),
+                  'application/json'
                 )
               }
               className="ui-control inline-flex items-center gap-2 rounded-lg bg-[#1d4ed8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1e40af] whitespace-nowrap cursor-pointer"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              <span>試行ログ CSV</span>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                downloadFile(
-                  `${session.config.participantId}_evaluations.csv`,
-                  exportEvaluationsCsv(session),
-                  'text/csv;charset=utf-8'
-                )
-              }
-              className="ui-control inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>主観評価 CSV</span>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                downloadFile(
-                  `${session.config.participantId}_session.json`,
-                  JSON.stringify(session, null, 2),
-                  'application/json'
-                )
-              }
-              className="ui-control inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>全体 JSON</span>
+              <span>全データ JSON 出力</span>
             </button>
             <button
               type="button"

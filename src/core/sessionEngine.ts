@@ -153,7 +153,9 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
       `${config.seed}-practice`,
       p,
       mixCycle[p % mixCycle.length],
-      zoneCycle[p % zoneCycle.length]
+      zoneCycle[p % zoneCycle.length],
+      0,
+      0
     );
     plannedTrials.push({
       globalIndex,
@@ -202,7 +204,8 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
         missionSlot,
         forcedType,
         forcedZone,
-        participantOffset
+        participantOffset,
+        blockIndex + 1
       );
 
       plannedTrials.push({
@@ -245,7 +248,8 @@ export function createTrialRecord(
   trial: PlannedTrial,
   chromeMode: ExperimentConfig['chromeMode'],
   nowMs: number,
-  instructionMode: InstructionMode = 'accuracy-priority'
+  instructionMode: InstructionMode = 'accuracy-priority',
+  readyWaitMs: number | null = null
 ): TrialRecord {
   const preTargetDomainReady =
     trial.initialDisplayUiId === 'u07' || trial.initialDisplayUiId === 'u22';
@@ -282,6 +286,7 @@ export function createTrialRecord(
     targetItemId: trial.mission.targetItemId,
     targetOption: trial.mission.targetOption,
     instructionShownAtMs: nowMs,
+    readyWaitMs,
     readTimeMs: null,
     startedAtMs: nowMs,
     firstActionAtMs: null,
@@ -313,6 +318,15 @@ export function createTrialRecord(
     clickIntervalMeanMs: null,
     viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 0,
     viewportHeight: typeof window !== 'undefined' ? window.innerHeight : 0,
+    itemHoverCount: 0,
+    uniqueItemsHovered: 0,
+    pointerTypesUsed: [],
+    startClickPos: null,
+    optimalMouseDistancePx: null,
+    mousePathEfficiencyRatio: null,
+    maxDeviationPx: null,
+    pointerTrajectory: [],
+    clickEvents: [],
     actionTrace: []
   };
 }
@@ -342,12 +356,22 @@ export function mergeTelemetrySnapshot(
       ? Math.max(0, Math.round(firstActionAtMs - record.startedAtMs))
       : record.firstActionLatencyMs;
 
+  const roundedDist = Math.round(snap.mouseDistancePx);
+  const optimalDist =
+    typeof snap.optimalMouseDistancePx === 'number' && snap.optimalMouseDistancePx > 0
+      ? Math.round(snap.optimalMouseDistancePx)
+      : record.optimalMouseDistancePx ?? null;
+  const pathEfficiency =
+    optimalDist && optimalDist > 0 && roundedDist > 0
+      ? Number((roundedDist / optimalDist).toFixed(3))
+      : snap.mousePathEfficiencyRatio ?? record.mousePathEfficiencyRatio ?? null;
+
   return {
     ...record,
     firstActionAtMs,
     firstActionLatencyMs,
     totalMouseClicks: snap.totalMouseClicks,
-    mouseDistancePx: Math.round(snap.mouseDistancePx),
+    mouseDistancePx: roundedDist,
     mouseDirectionChanges: snap.mouseDirectionChanges,
     scrollEventCount: snap.scrollEventCount,
     scrollDistancePx: Math.round(snap.scrollDistancePx),
@@ -357,6 +381,18 @@ export function mergeTelemetrySnapshot(
     optionChangeClicks: snap.optionChangeClicks,
     windowBlurCount: snap.windowBlurCount ?? record.windowBlurCount ?? 0,
     clickIntervalMeanMs: snap.clickIntervalMeanMs ?? record.clickIntervalMeanMs ?? null,
+    itemHoverCount: snap.itemHoverCount ?? record.itemHoverCount ?? 0,
+    uniqueItemsHovered: snap.uniqueItemsHovered ?? record.uniqueItemsHovered ?? 0,
+    pointerTypesUsed: snap.pointerTypesUsed ?? record.pointerTypesUsed ?? [],
+    startClickPos: snap.startClickPos ?? record.startClickPos ?? null,
+    optimalMouseDistancePx: optimalDist,
+    mousePathEfficiencyRatio: pathEfficiency,
+    maxDeviationPx:
+      typeof snap.maxDeviationPx === 'number'
+        ? Math.round(snap.maxDeviationPx)
+        : record.maxDeviationPx ?? null,
+    pointerTrajectory: snap.pointerTrajectory ?? record.pointerTrajectory ?? [],
+    clickEvents: snap.clickEvents ?? record.clickEvents ?? [],
     actionTrace: snap.actionTrace ?? record.actionTrace ?? []
   };
 }
@@ -948,6 +984,7 @@ export function buildEvaluationRecord(
   extra?: {
     adoptionDecision?: 'keep' | 'revert';
     impressionTags?: string[];
+    evaluationDurationMs?: number | null;
   }
 ): BlockEvaluation {
   const meanScore =
@@ -968,10 +1005,104 @@ export function buildEvaluationRecord(
     preferenceRating: ratings.preferenceRating,
     naturalnessRating: ratings.naturalnessRating,
     meanScore,
+    evaluationDurationMs: extra?.evaluationDurationMs ?? null,
     adoptionDecision: extra?.adoptionDecision,
     impressionTags: extra?.impressionTags,
     triggerPerceptionNote,
     comment,
     submittedAtIso: new Date().toISOString()
+  };
+}
+
+/**
+ * 1参加者＝1ファイルの単一 JSON 出力（分析用の派生指標＋Zスコア＋生マウス軌跡をすべて内包）
+ */
+export function buildCanonicalSessionExport(session: ExperimentSession) {
+  const computeStats = (vals: number[]) => {
+    if (vals.length < 2) return null;
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const variance = vals.reduce((acc, v) => acc + (v - mean) ** 2, 0) / (vals.length - 1);
+    return { mean, sd: Math.sqrt(variance) };
+  };
+  const calcZ = (val: number, stats: { mean: number; sd: number } | null): number | null => {
+    if (!stats) return null;
+    if (stats.sd === 0) return 0;
+    return Number(((val - stats.mean) / stats.sd).toFixed(3));
+  };
+
+  const easeStats = computeStats(session.evaluations.map(e => e.easeRating));
+  const findStats = computeStats(session.evaluations.map(e => e.findabilityRating));
+  const natStats = computeStats(session.evaluations.map(e => e.naturalnessRating));
+  const prefStats = computeStats(session.evaluations.map(e => e.preferenceRating));
+  const meanStats = computeStats(session.evaluations.map(e => e.meanScore));
+
+  const trials = session.trialRecords.map(r => {
+    const firstDomainLatencyMs =
+      r.firstTargetDomainAtMs !== null
+        ? Math.max(0, Math.round(r.firstTargetDomainAtMs - r.startedAtMs))
+        : null;
+    const decisionLatencyMs =
+      r.firstTargetItemAtMs !== null
+        ? Math.max(0, Math.round(r.firstTargetItemAtMs - r.startedAtMs))
+        : null;
+    const detailOperationMs =
+      r.completedAtMs !== null && r.firstTargetItemAtMs !== null
+        ? Math.max(0, Math.round(r.completedAtMs - r.firstTargetItemAtMs))
+        : null;
+    const mouseAvgSpeedPxS =
+      r.totalMs && r.totalMs > 0 ? Math.round(((r.mouseDistancePx ?? 0) / r.totalMs) * 1000) : 0;
+    const spec = UI_CATALOG_MAP[r.targetUiId];
+    return {
+      ...r,
+      uiName: spec?.name ?? r.targetUiId,
+      changeAxis: spec?.changeAxis ?? '',
+      logTotalMs: r.totalMs && r.totalMs > 0 ? Number(Math.log(r.totalMs).toFixed(4)) : null,
+      firstDomainLatencyMs,
+      decisionLatencyMs,
+      detailOperationMs,
+      mouseAvgSpeedPxS
+    };
+  });
+
+  const evaluations = session.evaluations.map(ev => {
+    const spec = UI_CATALOG_MAP[ev.uiId];
+    const domSnap = session.blockDomSummaries?.[ev.uiId] ?? null;
+    return {
+      ...ev,
+      uiName: spec?.name ?? ev.uiId,
+      changeAxis: spec?.changeAxis ?? '',
+      zEase: calcZ(ev.easeRating, easeStats),
+      zFindability: calcZ(ev.findabilityRating, findStats),
+      zNaturalness: calcZ(ev.naturalnessRating, natStats),
+      zPreference: calcZ(ev.preferenceRating, prefStats),
+      zMean: calcZ(ev.meanScore, meanStats),
+      domSnapshot: domSnap
+    };
+  });
+
+  const finishedIso = session.finishedAtIso ?? new Date().toISOString();
+  const totalElapsedMs = Math.max(
+    0,
+    Math.round(new Date(finishedIso).getTime() - new Date(session.startedAtIso).getTime())
+  );
+
+  return {
+    session_id: `${session.config.participantId}_${session.startedAtIso}`,
+    participant_id: session.config.participantId,
+    schema_version: session.schemaVersion,
+    williams_order_row: session.williamsOrderRow ?? null,
+    consented_at_iso: session.consentedAtIso ?? null,
+    started_at_iso: session.startedAtIso,
+    finished_at_iso: finishedIso,
+    total_elapsed_ms: totalElapsedMs,
+    environment: session.environment ?? null,
+    ui_order: session.uiOrder,
+    final_preference: session.finalPreference ?? null,
+    post_experiment_note: session.postExperimentNote ?? session.finalPreference?.reasonNote ?? '',
+    ui_summaries: computeSummaryMetrics(session),
+    dom_summaries: session.blockDomSummaries ?? {},
+    evaluations,
+    trials,
+    config: session.config
   };
 }

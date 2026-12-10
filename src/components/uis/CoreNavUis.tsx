@@ -89,63 +89,65 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
         </aside>
 
         <main className="flex-1 px-6 py-4 pb-4">
-          <div className="mb-4 border-b border-zinc-200 pb-3">
-            <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
-          </div>
+          <div className="max-w-5xl">
+            <div className="mb-4 border-b border-zinc-200 pb-3">
+              <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
+            </div>
 
-          {selectedItem ? (
-            <div className="max-w-4xl">
-              <SharedDetailPanel
-                item={selectedItem}
-                uiId={uiId}
-                chromeMode={chromeMode}
-                errorFeedback={errorFeedback}
-                onBack={onBackToList}
-                onSubmitOption={onSubmitOption}
-              />
-            </div>
-          ) : (
-            <div data-ui-role="list-container" className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {items.map(item => (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-ui-role="work-item"
-                  data-ui-key={item.id}
-                  onClick={() => onOpenItem(item)}
-                  className={`ui-control group flex flex-col justify-between gap-3 rounded-xl border px-4 py-4 text-left cursor-pointer ${
-                    item.isArchived
-                      ? 'border-zinc-200 bg-zinc-100 hover:border-zinc-400'
-                      : `border-zinc-200 bg-white ${cardHoverBorder}`
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 whitespace-nowrap shrink-0">
-                        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-zinc-500" />
-                        {item.statusLabel}
+            {selectedItem ? (
+              <div className="max-w-4xl">
+                <SharedDetailPanel
+                  item={selectedItem}
+                  uiId={uiId}
+                  chromeMode={chromeMode}
+                  errorFeedback={errorFeedback}
+                  onBack={onBackToList}
+                  onSubmitOption={onSubmitOption}
+                />
+              </div>
+            ) : (
+              <div data-ui-role="list-container" className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {items.map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-ui-role="work-item"
+                    data-ui-key={item.id}
+                    onClick={() => onOpenItem(item)}
+                    className={`ui-control group flex flex-col justify-between gap-3 rounded-xl border px-4 py-4 text-left cursor-pointer ${
+                      item.isArchived
+                        ? 'border-zinc-200 bg-zinc-100 hover:border-zinc-400'
+                        : `border-zinc-200 bg-white ${cardHoverBorder}`
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 whitespace-nowrap shrink-0">
+                          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-zinc-500" />
+                          {item.statusLabel}
+                        </span>
+                        <h2 className="text-[15px] font-semibold text-zinc-950 group-hover:underline truncate">
+                          {item.title}
+                        </h2>
+                      </div>
+                      <span className="text-sm font-medium text-zinc-700 tabular-nums whitespace-nowrap shrink-0">
+                        {item.dateLabel}
                       </span>
-                      <h2 className="text-[15px] font-semibold text-zinc-950 group-hover:underline truncate">
-                        {item.title}
-                      </h2>
                     </div>
-                    <span className="text-sm font-medium text-zinc-700 tabular-nums whitespace-nowrap shrink-0">
-                      {item.dateLabel}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 text-sm">
-                    <span className="text-zinc-600 truncate">
-                      {item.contextLabel} ・ 設定：{item.currentOption}
-                    </span>
-                    <span className={`inline-flex items-center gap-0.5 font-medium whitespace-nowrap shrink-0 ${detailLinkColor}`}>
-                      <span>詳細</span>
-                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
+                    <div className="flex items-center justify-between gap-2 text-sm">
+                      <span className="text-zinc-600 truncate">
+                        {item.contextLabel} ・ 設定：{item.currentOption}
+                      </span>
+                      <span className={`inline-flex items-center gap-0.5 font-medium whitespace-nowrap shrink-0 ${detailLinkColor}`}>
+                        <span>詳細</span>
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </main>
       </div>
     );
@@ -294,28 +296,25 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
       alerts: ['教務・成績系', '課題・履修系', '設備・安全系']
     };
     const [laneTitle0, laneTitle1, laneTitle2] = laneTitlesByDomain[activeDomain];
-    const getNeutralLaneIdx = (item: WorkItem): number => {
-      const suffix = Number.parseInt(item.id.split('-').pop() ?? '0', 10);
-      return Number.isFinite(suffix) ? suffix % 3 : 0;
-    };
+    // 配列順 idx % 3 で 3 列へ均等配分し，targetRowZone（上・中・下）の空間統制を U02 でも厳密に維持する
     const lanes: { key: string; title: string; dotColor: string; list: WorkItem[] }[] = [
       {
         key: 'group-0',
         title: laneTitle0,
         dotColor: 'bg-[#0c66e4]',
-        list: items.filter(i => getNeutralLaneIdx(i) === 0)
+        list: items.filter((_, idx) => idx % 3 === 0)
       },
       {
         key: 'group-1',
         title: laneTitle1,
         dotColor: 'bg-[#0284c7]',
-        list: items.filter(i => getNeutralLaneIdx(i) === 1)
+        list: items.filter((_, idx) => idx % 3 === 1)
       },
       {
         key: 'group-2',
         title: laneTitle2,
         dotColor: 'bg-[#5e6c84]',
-        list: items.filter(i => getNeutralLaneIdx(i) === 2)
+        list: items.filter((_, idx) => idx % 3 === 2)
       }
     ];
 
@@ -361,20 +360,17 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1400px] px-6 py-4">
-          <div data-ui-role="list-container" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <main className="mx-auto max-w-6xl px-6 py-4">
+          <div data-ui-role="list-container" className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {lanes.map(lane => (
-              <section
-                key={lane.key}
-                className="flex flex-col rounded-xl border border-slate-300/70 bg-[#ebecf0] p-4 space-y-3"
-              >
-                <div className="flex items-center justify-between px-1">
+              <section key={lane.key} className="flex flex-col space-y-3">
+                <div className="flex items-center justify-between border-b-2 border-slate-300/80 pb-2 px-1">
                   <div className="flex items-center gap-2">
                     <span className={`h-2.5 w-2.5 rounded-full ${isNeutral ? 'bg-zinc-600' : lane.dotColor}`} />
                     <h2 className="text-base font-semibold text-[#172b4d]">{lane.title}</h2>
                   </div>
-                  <span className="rounded bg-white/80 px-2 py-0.5 text-sm font-medium text-slate-700 tabular-nums">
-                    {lane.list.length}
+                  <span className="text-sm font-medium text-slate-500 tabular-nums">
+                    {lane.list.length} 件
                   </span>
                 </div>
                 <div className="space-y-3">
@@ -385,7 +381,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                       data-ui-role="work-item"
                       data-ui-key={item.id}
                       onClick={() => onOpenItem(item)}
-                      className={`ui-control w-full rounded-xl border px-4 py-3 text-left shadow-[0_1px_1px_rgba(9,30,66,0.22)] cursor-pointer ${
+                      className={`ui-control w-full rounded-lg border px-4 py-3 text-left cursor-pointer ${
                         selectedItem?.id === item.id
                           ? 'border-2 border-[#026aa7] bg-sky-50'
                           : item.isArchived
@@ -393,14 +389,19 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                             : 'border-slate-200 bg-white hover:border-[#026aa7]'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 text-sm text-slate-600 tabular-nums">
-                        <span className="font-medium">{item.statusLabel}</span>
-                        <span className="font-medium text-slate-700">{item.dateLabel}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[15px] font-semibold text-[#172b4d] truncate">
+                          {item.title}
+                        </span>
+                        <span className="text-sm font-medium text-slate-700 tabular-nums whitespace-nowrap shrink-0">
+                          {item.dateLabel}
+                        </span>
                       </div>
-                      <div className="mt-1 text-[15px] font-semibold text-[#172b4d]">{item.title}</div>
-                      <div className="mt-1 flex items-center justify-between gap-2 text-sm">
-                        <span className="text-slate-600 truncate">{item.contextLabel}</span>
-                        <span className={`font-medium whitespace-nowrap ${isNeutral ? 'text-zinc-900' : 'text-[#026aa7]'}`}>
+                      <div className="mt-1.5 flex items-center justify-between gap-2 text-sm">
+                        <span className="text-slate-600 truncate">
+                          {item.statusLabel} ・ {item.contextLabel}
+                        </span>
+                        <span className={`font-medium whitespace-nowrap shrink-0 ${isNeutral ? 'text-zinc-900' : 'text-[#026aa7]'}`}>
                           {item.currentOption}
                         </span>
                       </div>

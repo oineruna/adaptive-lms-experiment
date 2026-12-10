@@ -46,12 +46,12 @@ export function parseRuntimeUrlContext(): RuntimeUrlContext {
   const isLocalHost =
     host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.endsWith('.local');
 
-  const resolvedPid =
-    rawPid && rawPid.toLowerCase() === 'auto' ? generateParticipantCode() : rawPid;
+  const isAutoParam = Boolean(rawPid && rawPid.toLowerCase() === 'auto');
+  const resolvedPid = isAutoParam ? null : rawPid;
 
-  // オンライン本番環境（非localhost）で ?admin=1 が無い場合，または ?pid=... が明示された場合は
+  // オンライン本番環境（非localhost）で ?admin=1 が無い場合，または ?pid=...（auto含む）が明示された場合は
   // 自動的に被験者直通モード（同意画面直行・ID非表示）にする
-  const isParticipantDirectMode = !adminMode && (Boolean(resolvedPid) || !isLocalHost);
+  const isParticipantDirectMode = !adminMode && (isAutoParam || Boolean(resolvedPid) || !isLocalHost);
 
   return {
     urlPid: resolvedPid,

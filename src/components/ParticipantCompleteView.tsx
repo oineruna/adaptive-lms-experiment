@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { CheckSquare, ClipboardList, Lock, RefreshCw } from 'lucide-react';
 import type { UploadResult } from '../core/resultUploader';
 import type { ExperimentSession } from '../types/experiment';
@@ -8,39 +8,33 @@ interface ParticipantCompleteViewProps {
   uploadResult: UploadResult;
   showResearcherLink: boolean;
   alreadySubmittedLock?: boolean;
-  onSavePostNote: (note: string) => void;
   onRetryUpload: () => void;
   onOpenResearcherAnalytics: () => void;
 }
 
+/**
+ * 実験完了モーダルウィンドウ（別ページ遷移せず最終アンケートの上に中央表示）
+ */
 export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = ({
   session,
   uploadResult,
   showResearcherLink,
   alreadySubmittedLock = false,
-  onSavePostNote,
   onRetryUpload,
   onOpenResearcherAnalytics
 }) => {
-  const [note, setNote] = useState<string>(session.postExperimentNote ?? '');
-  const [noteSubmitted, setNoteSubmitted] = useState<boolean>(
-    alreadySubmittedLock || Boolean(session.postExperimentNote?.trim())
-  );
-
-  const handleSaveNote = () => {
-    if (noteSubmitted || !note.trim()) return;
-    setNoteSubmitted(true);
-    onSavePostNote(note.trim());
-  };
-
-  const isUploading = uploadResult.state === 'uploading';
   const isError = uploadResult.state === 'error';
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] px-6 py-6 text-slate-900 flex items-center justify-center">
-      <div className="animate-stage-enter w-full max-w-2xl rounded-xl border border-slate-300 bg-white p-6 shadow-xs">
-        <div className="space-y-2 border-b border-slate-200 pb-4">
-          <div className="inline-flex items-center gap-2 text-sm font-medium text-[#1d4ed8]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="実験完了ウィンドウ"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-6 text-slate-900"
+    >
+      <div className="w-full max-w-xl rounded-xl border border-slate-300 bg-white p-6 shadow-[0_20px_50px_rgba(15,23,42,0.22)]">
+        <div className="space-y-1.5 border-b border-slate-200 pb-4">
+          <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#1d4ed8]">
             <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{alreadySubmittedLock ? '送信済み（再回答ロック中）' : '全工程完了'}</span>
           </div>
@@ -48,7 +42,7 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
             すべての課題とアンケートが完了しました
           </h1>
           <p className="text-sm leading-relaxed text-slate-600">
-            長時間のご協力，誠にありがとうございました．
+            ご協力いただき，誠にありがとうございました．
           </p>
         </div>
 
@@ -64,9 +58,7 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
               }`}
             >
               <CheckSquare
-                className={`h-4 w-4 shrink-0 ${
-                  isError ? 'text-rose-700' : 'text-[#1d4ed8]'
-                }`}
+                className={`h-4 w-4 shrink-0 ${isError ? 'text-rose-700' : 'text-[#1d4ed8]'}`}
                 aria-hidden="true"
               />
               <span>{uploadResult.message}</span>
@@ -109,41 +101,9 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
             </div>
           )}
 
-          {!alreadySubmittedLock && (
-            <div className="py-4 space-y-2">
-              <label htmlFor="post-exp-note" className="block text-sm font-semibold text-slate-950">
-                追記したい感想があれば（任意・1回のみ送信可能）
-              </label>
-              <textarea
-                id="post-exp-note"
-                rows={3}
-                disabled={noteSubmitted || isUploading}
-                value={note}
-                onChange={e => setNote(e.target.value)}
-                placeholder="例：一覧と詳細が同時に見られる画面がやりやすかった，など"
-                className="w-full rounded-md border border-slate-300 bg-white px-4 py-2 text-sm leading-relaxed text-slate-900 focus:border-[#1d4ed8] focus:outline-none disabled:bg-slate-100 disabled:text-slate-600"
-              />
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                <span className="text-sm text-slate-600">
-                  {noteSubmitted
-                    ? '感想は記録済みです（重複防止のため再送信はできません）．'
-                    : '未記入のまま終了しても問題ありません．'}
-                </span>
-                <button
-                  type="button"
-                  disabled={noteSubmitted || isUploading || !note.trim()}
-                  onClick={handleSaveNote}
-                  className="ui-control rounded-md bg-[#1d4ed8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1e40af] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
-                >
-                  {noteSubmitted ? '送信済み' : '感想を送信する'}
-                </button>
-              </div>
-            </div>
-          )}
-
           <div className="pt-4 space-y-4">
             <p className="text-sm leading-relaxed text-slate-600">
-              重複送信を防ぐため，このブラウザからの回答受付は完了ロックされています．このままタブを閉じて終了してください．
+              回答は正常に記録されました．このままブラウザのタブを閉じて終了してください．
             </p>
 
             {showResearcherLink && (
@@ -154,7 +114,7 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
                   className="ui-control inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
                 >
                   <Lock className="h-4 w-4 text-slate-500" aria-hidden="true" />
-                  <span>実験担当者用：結果・CSV/JSON 出力画面を開く</span>
+                  <span>実験担当者用：集計・JSON 出力画面を開く</span>
                 </button>
               </div>
             )}

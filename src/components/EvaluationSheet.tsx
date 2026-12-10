@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ClipboardList, Send } from 'lucide-react';
 import { EVALUATION_QUESTIONS, buildEvaluationRecord } from '../core/sessionEngine';
 import { UI_CATALOG_MAP } from '../data/uiCatalog';
@@ -33,6 +33,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
   const [impressionTags, setImpressionTags] = useState<string[]>([]);
   const [triggerNote, setTriggerNote] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
+  const openedAtRef = useRef<number>(performance.now());
 
   const spec = UI_CATALOG_MAP[uiId];
   const allAnswered =
@@ -66,7 +67,8 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
         askTriggerNotice ? triggerNote.trim() : undefined,
         {
           adoptionDecision,
-          impressionTags
+          impressionTags,
+          evaluationDurationMs: Math.max(0, Math.round(performance.now() - openedAtRef.current))
         }
       )
     );

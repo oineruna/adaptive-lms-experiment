@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ClipboardList, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ClipboardList, RotateCcw } from 'lucide-react';
+import { DOMAIN_AREAS } from '../data/uiCatalog';
 import type { InstructionMode, PlannedTrial, TrialRecord } from '../types/experiment';
 
 interface CornerMissionWidgetProps {
@@ -27,7 +28,7 @@ function renderHighlightedInstruction(text: string): React.ReactNode {
       return (
         <span
           key={idx}
-          className="mx-1.5 inline-block rounded-md border-2 border-[#1d4ed8] bg-white px-2.5 py-0.5 font-extrabold text-[#1e3a8a] shadow-2xs"
+          className="mx-1 inline-block rounded-md border-2 border-[#1d4ed8] bg-white px-2.5 py-0.5 font-bold text-[#1e3a8a]"
         >
           {inner}
         </span>
@@ -40,7 +41,6 @@ function renderHighlightedInstruction(text: string): React.ReactNode {
 export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
   trial,
   record,
-  instructionMode,
   blockProgressLabel,
   withinBlockIndex,
   totalInBlock,
@@ -73,6 +73,8 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
   const safeTotal = Math.max(1, totalInBlock);
   const progressUnits = isReadyGateOpen ? withinBlockIndex : withinBlockIndex + 1;
   const gaugePercent = Math.min(100, Math.max(0, (progressUnits / safeTotal) * 100));
+  const domainLabel =
+    DOMAIN_AREAS.find(a => a.id === trial.mission.domain)?.label ?? trial.mission.domain;
 
   return (
     <aside
@@ -80,27 +82,26 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
       className="relative z-50 shrink-0 border-b border-blue-200 bg-[#eef4ff] text-slate-950"
     >
       <div className="relative mx-auto flex min-h-[54px] max-w-[1440px] items-center justify-center px-5 py-2.5">
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-[#1d4ed8] px-3 py-1 text-sm font-bold text-white tabular-nums whitespace-nowrap shadow-2xs">
+        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-[#1d4ed8] px-3 py-1 text-sm font-semibold text-white tabular-nums whitespace-nowrap">
             <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{trial.isPractice ? `練習 ${blockProgressLabel}` : `課題 ${blockProgressLabel}`}</span>
           </span>
           {isReadyGateOpen ? (
-            <p className="text-base font-semibold text-slate-600">
-              中央の開始ボタンを押すと課題指示と画面が表示されます
+            <p className="text-base font-medium text-slate-600">
+              中央のボタンを押すと課題指示と画面が表示されます
             </p>
           ) : (
-            <p
+            <div
               key={trial.globalIndex}
-              className="animate-stage-enter text-[17px] font-bold leading-snug text-slate-950"
+              className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[16px] font-semibold leading-snug text-slate-950"
             >
-              {renderHighlightedInstruction(trial.mission.fullInstruction)}
-            </p>
-          )}
-          {!isReadyGateOpen && instructionMode === 'accuracy-priority' && (
-            <span className="rounded bg-white/80 border border-blue-200 px-2 py-0.5 text-sm font-semibold text-[#1e40af] whitespace-nowrap">
-              確認してから保存
-            </span>
+              <span className="inline-flex items-center rounded-md bg-slate-900 px-2.5 py-0.5 text-sm font-semibold text-white whitespace-nowrap">
+                {domainLabel}
+              </span>
+              <ArrowRight className="h-4 w-4 text-slate-500 shrink-0" aria-hidden="true" />
+              <span>{renderHighlightedInstruction(trial.mission.shortGoal)}</span>
+            </div>
           )}
         </div>
 
@@ -138,10 +139,10 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
         </div>
       </div>
 
-      {/* 下辺 3px 進捗ライン（800ms 純粋イージング伸長） */}
+      {/* 下辺 3px 進捗ライン */}
       <div className="h-[3px] w-full bg-blue-200/70 overflow-hidden" aria-hidden="true">
         <div
-          className="h-full bg-[#1d4ed8] transition-[width] duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="h-full bg-[#1d4ed8] transition-[width] duration-200 ease-out"
           style={{ width: `${gaugePercent}%` }}
         />
       </div>

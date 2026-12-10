@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildCanonicalSessionExport,
   buildEvaluationRecord,
   buildWilliamsLatinSquare,
   computeSummaryMetrics,
@@ -321,5 +322,126 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
       expect(cnt).toBeGreaterThanOrEqual(6);
       expect(cnt).toBeLessThanOrEqual(7);
     }
+  });
+
+  it('prevents duplicate target domains within any 3-trial main block even when practiceCount is 2', () => {
+    const uis9 = ['u00', 'u02', 'u30', 'u32', 'u33', 'u34', 'u15', 'u26', 'u27'] as const;
+    const session = createExperimentSession({
+      participantId: '8QWTT9',
+      seed: 'practice2-domain-check',
+      enabledUiIds: [...uis9],
+      trialsPerBlock: 3,
+      practiceCount: 2,
+      includeMissTrials: false,
+      triggerMode: 'static',
+      chromeMode: 'distinct-identities',
+      baselineOrderMode: 'balanced-random'
+    });
+
+    const practiceTrials = session.plannedTrials.filter(t => t.isPractice);
+    expect(practiceTrials).toHaveLength(2);
+    expect(new Set(practiceTrials.map(t => t.mission.domain)).size).toBe(2);
+
+    const mainTrials = session.plannedTrials.filter(t => !t.isPractice);
+    expect(mainTrials).toHaveLength(27);
+    for (let b = 0; b < 9; b++) {
+      const blockTrials = mainTrials.filter(t => t.blockIndex === b);
+      expect(blockTrials).toHaveLength(3);
+      expect(new Set(blockTrials.map(t => t.mission.domain)).size).toBe(3);
+      expect(new Set(blockTrials.map(t => t.mission.taskType)).size).toBe(3);
+      expect(new Set(blockTrials.map(t => t.mission.targetRowZone)).size).toBe(3);
+    }
+  });
+
+  it('builds a unified JSON-only canonical export with raw telemetry, optimal mouse efficiency, and z-scored evaluations', () => {
+    const session = createExperimentSession({
+      participantId: 'P12',
+      seed: 'canonical-json',
+      enabledUiIds: ['u00', 'u33'],
+      trialsPerBlock: 1,
+      practiceCount: 0,
+      includeMissTrials: false,
+      triggerMode: 'static',
+      chromeMode: 'distinct-identities'
+    });
+    session.environment = {
+      userAgent: 'TestAgent/1.0',
+      platform: 'Win32',
+      devicePixelRatio: 1,
+      screenWidth: 1920,
+      screenHeight: 1080,
+      viewportWidth: 1920,
+      viewportHeight: 1080,
+      maxTouchPoints: 0,
+      pointerTypesUsed: ['mouse']
+    };
+
+    for (const trial of session.plannedTrials) {
+      let rec = createTrialRecord(trial, 'distinct-identities', 1000, 'accuracy-priority', 850);
+      const items = buildItemsForDomain(trial.mission, trial.mission.domain, `c-${trial.globalIndex}`);
+      const target = items.find(i => i.id === trial.mission.targetItemId)!;
+      rec = logNavClick(rec, trial, trial.mission.domain, 1500);
+      rec = logItemSelect(rec, trial, target, 2200);
+      rec = mergeTelemetrySnapshot(rec, {
+        totalMouseClicks: 4,
+        mouseDistancePx: 1200,
+        mouseDirectionChanges: 3,
+        scrollEventCount: 0,
+        scrollDistancePx: 0,
+        keyPressCount: 0,
+        hesitationPauseCount: 0,
+        maxPauseMs: 600,
+        optionChangeClicks: 1,
+        firstActionAtMs: 1450,
+        itemHoverCount: 3,
+        uniqueItemsHovered: 2,
+        pointerTypesUsed: ['mouse'],
+        startClickPos: [960, 540],
+        optimalMouseDistancePx: 960,
+        mousePathEfficiencyRatio: 1.25,
+        maxDeviationPx: 42,
+        pointerTrajectory: [[0, 960, 540], [500, 400, 200]],
+        clickEvents: [
+          {
+            tMs: 500,
+            x: 400,
+            y: 200,
+            pointerType: 'mouse',
+            targetRole: 'nav',
+            targetKey: 'courses',
+            targetLabel: '受講科目'
+          }
+        ]
+      });
+      session.trialRecords.push(
+        evaluateOptionSubmit(rec, trial, target, trial.mission.targetOption, 3500).updatedRecord
+      );
+    }
+
+    session.evaluations.push(
+      buildEvaluationRecord(0, 'u00', 'static', false, {
+        easeRating: 3, findabilityRating: 3, controlRating: 3, preferenceRating: 3, naturalnessRating: 3
+      }, '', undefined, { evaluationDurationMs: 4200 }),
+      buildEvaluationRecord(1, 'u33', 'static', false, {
+        easeRating: 5, findabilityRating: 5, controlRating: 5, preferenceRating: 5, naturalnessRating: 5
+      }, '', undefined, { evaluationDurationMs: 3800 })
+    );
+
+    const payload = buildCanonicalSessionExport(session);
+    expect(payload.schema_version).toBe('2026.12-adaptive-studio-v16');
+    expect('trials_csv' in payload).toBe(false);
+    expect('evaluations_csv' in payload).toBe(false);
+    expect(payload.environment?.viewportWidth).toBe(1920);
+    expect(payload.trials).toHaveLength(2);
+    expect(payload.trials[0].readyWaitMs).toBe(850);
+    expect(payload.trials[0].optimalMouseDistancePx).toBe(960);
+    expect(payload.trials[0].mousePathEfficiencyRatio).toBe(1.25);
+    expect(payload.trials[0].pointerTrajectory).toHaveLength(2);
+    expect(payload.trials[0].clickEvents).toHaveLength(1);
+    expect(payload.trials[0].logTotalMs).not.toBeNull();
+    expect(payload.evaluations).toHaveLength(2);
+    expect(payload.evaluations[0].evaluationDurationMs).toBe(4200);
+    expect(payload.evaluations[0].zMean).toBe(-0.707);
+    expect(payload.evaluations[1].zMean).toBe(0.707);
   });
 });

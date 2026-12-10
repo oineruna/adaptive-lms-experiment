@@ -798,14 +798,19 @@ export function buildMissionForSlot(
   slotIndex: number,
   forcedTaskType?: TaskType,
   forcedRowZone?: TargetRowZone,
-  domainScheduleOffset = 0
+  domainScheduleOffset = 0,
+  explicitBlockScheduleIndex?: number
 ): TaskMission {
   const rng = seededRandom(`${seedKey}-mixA-v2-slot-${slotIndex}`);
   const cycleTypes: TaskType[] = ['compare-pick', 'slot-match', 'open-branch'];
   const taskType: TaskType = forcedTaskType ?? cycleTypes[slotIndex % 3];
 
+  const baseBlockIdx =
+    typeof explicitBlockScheduleIndex === 'number'
+      ? Math.max(0, explicitBlockScheduleIndex)
+      : Math.floor(slotIndex / 3);
   const scheduleIdx =
-    (Math.floor(slotIndex / 3) + Math.max(0, domainScheduleOffset)) %
+    (baseBlockIdx + Math.max(0, domainScheduleOffset)) %
     BALANCED_BLOCK_DOMAINS.length;
   const blockSchedule = BALANCED_BLOCK_DOMAINS[scheduleIdx];
 

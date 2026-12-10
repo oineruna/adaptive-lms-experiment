@@ -1,5 +1,5 @@
-import { exportEvaluationsCsv, exportTrialsCsv } from './sessionEngine';
-import type { ExperimentSession, FinalPreferenceSurveyResponse } from '../types/experiment';
+import { buildCanonicalSessionExport } from './sessionEngine';
+import type { ExperimentSession } from '../types/experiment';
 
 export type UploadState = 'idle' | 'uploading' | 'uploaded' | 'local-only' | 'error';
 
@@ -11,21 +11,9 @@ export interface UploadResult {
 
 const LOCAL_BACKUP_KEY = 'adaptive-ui-submitted-backups-v1';
 
-interface UploadPayload {
-  session_id: string;
-  participant_id: string;
-  schema_version: string;
-  consented_at_iso: string | null;
-  started_at_iso: string;
-  finished_at_iso: string | null;
-  final_preference: FinalPreferenceSurveyResponse | null;
-  post_experiment_note: string;
+type UploadPayload = ReturnType<typeof buildCanonicalSessionExport> & {
   is_note_update?: boolean;
-  ui_order: string[];
-  trials_csv: string;
-  evaluations_csv: string;
-  session_json: ExperimentSession;
-}
+};
 
 function saveLocalBackup(payload: UploadPayload) {
   try {
@@ -53,21 +41,9 @@ export async function uploadSessionResult(
   session: ExperimentSession,
   options?: { isNoteUpdate?: boolean }
 ): Promise<UploadResult> {
-  const sessionId = `${session.config.participantId}_${session.startedAtIso}`;
   const payload: UploadPayload = {
-    session_id: sessionId,
-    participant_id: session.config.participantId,
-    schema_version: session.schemaVersion,
-    consented_at_iso: session.consentedAtIso ?? null,
-    started_at_iso: session.startedAtIso,
-    finished_at_iso: session.finishedAtIso ?? new Date().toISOString(),
-    final_preference: session.finalPreference ?? null,
-    post_experiment_note: session.postExperimentNote ?? session.finalPreference?.reasonNote ?? '',
-    is_note_update: Boolean(options?.isNoteUpdate),
-    ui_order: session.uiOrder,
-    trials_csv: exportTrialsCsv(session),
-    evaluations_csv: exportEvaluationsCsv(session),
-    session_json: session
+    ...buildCanonicalSessionExport(session),
+    is_note_update: Boolean(options?.isNoteUpdate)
   };
 
   // 万一の通信障害に備えて端末側にも必ずバックアップを残す

@@ -80,6 +80,7 @@ type AppStage =
 const STORAGE_KEY = 'adaptive-ui-studio-session-v16';
 const CONFIG_STORAGE_KEY = 'adaptive-ui-studio-draft-config-v13';
 const COMPLETED_LOCK_KEY = 'adaptive-ui-completed-lock-v1';
+const AUTO_PID_SESSION_KEY = 'adaptive-ui-auto-pid-v1';
 
 // 本番実験で採用する確定 9 UI（Williams 18パターン対応）
 export const MAIN_12_SET: UiVariantId[] = ACTIVE_EXPERIMENT_UI_IDS;
@@ -183,6 +184,7 @@ interface MutableTelemetry extends TrialTelemetrySnapshot {
   trialStartAtMs: number;
   lastPointerX: number | null;
   lastPointerY: number | null;
+  lastSampleAtMs: number;
   lastVecX: number;
   lastVecY: number;
   lastScrollY: number;
@@ -191,9 +193,22 @@ interface MutableTelemetry extends TrialTelemetrySnapshot {
   lastClickAtMs: number | null;
   clickIntervalSumMs: number;
   clickIntervalCount: number;
+  hoveredItemKeys: Set<string>;
+  lastHoveredKey: string | null;
+  pointerTypeSet: Set<string>;
+  optimalWaypoints: {
+    start?: [number, number];
+    nav?: [number, number];
+    item?: [number, number];
+    option?: [number, number];
+    submit?: [number, number];
+  };
 }
 
-function createEmptyTelemetry(nowMs: number): MutableTelemetry {
+function createEmptyTelemetry(
+  nowMs: number,
+  startClickPos: [number, number] | null = null
+): MutableTelemetry {
   return {
     trialStartAtMs: nowMs,
     totalMouseClicks: 0,
@@ -208,9 +223,19 @@ function createEmptyTelemetry(nowMs: number): MutableTelemetry {
     firstActionAtMs: null,
     windowBlurCount: 0,
     clickIntervalMeanMs: null,
+    itemHoverCount: 0,
+    uniqueItemsHovered: 0,
+    pointerTypesUsed: [],
+    startClickPos,
+    optimalMouseDistancePx: null,
+    mousePathEfficiencyRatio: null,
+    maxDeviationPx: null,
+    pointerTrajectory: startClickPos ? [[0, startClickPos[0], startClickPos[1]]] : [],
+    clickEvents: [],
     actionTrace: [],
-    lastPointerX: null,
-    lastPointerY: null,
+    lastPointerX: startClickPos ? startClickPos[0] : null,
+    lastPointerY: startClickPos ? startClickPos[1] : null,
+    lastSampleAtMs: nowMs,
     lastVecX: 0,
     lastVecY: 0,
     lastScrollY: typeof window !== 'undefined' ? window.scrollY : 0,
@@ -218,7 +243,63 @@ function createEmptyTelemetry(nowMs: number): MutableTelemetry {
     lastActivityAtMs: nowMs,
     lastClickAtMs: null,
     clickIntervalSumMs: 0,
-    clickIntervalCount: 0
+    clickIntervalCount: 0,
+    hoveredItemKeys: new Set<string>(),
+    lastHoveredKey: null,
+    pointerTypeSet: new Set<string>(),
+    optimalWaypoints: startClickPos ? { start: startClickPos } : {}
+  };
+}
+
+function computeTelemetryDerivedMetrics(t: MutableTelemetry) {
+  const pts: [number, number][] = [];
+  if (t.optimalWaypoints.start) pts.push(t.optimalWaypoints.start);
+  if (t.optimalWaypoints.nav) pts.push(t.optimalWaypoints.nav);
+  if (t.optimalWaypoints.item) pts.push(t.optimalWaypoints.item);
+  if (t.optimalWaypoints.option) pts.push(t.optimalWaypoints.option);
+  if (t.optimalWaypoints.submit) pts.push(t.optimalWaypoints.submit);
+
+  let optimalDist = 0;
+  for (let i = 1; i < pts.length; i++) {
+    optimalDist += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  }
+  t.optimalMouseDistancePx = optimalDist > 0 ? Math.round(optimalDist) : null;
+
+  // 最大逸脱距離（始点→終点直線からの最大垂線距離，クリック間セグメントごと）
+  const traj = t.pointerTrajectory ?? [];
+  let maxDev = 0;
+  if (traj.length >= 3 && pts.length >= 2) {
+    const pStart = [traj[0][1], traj[0][2]];
+    const pEnd = [traj[traj.length - 1][1], traj[traj.length - 1][2]];
+    const segDx = pEnd[0] - pStart[0];
+    const segDy = pEnd[1] - pStart[1];
+    const segLen = Math.hypot(segDx, segDy);
+    if (segLen > 1) {
+      for (let i = 1; i < traj.length - 1; i++) {
+        const px = traj[i][1];
+        const py = traj[i][2];
+        const dev = Math.abs(segDy * px - segDx * py + pEnd[0] * pStart[1] - pEnd[1] * pStart[0]) / segLen;
+        if (dev > maxDev) maxDev = dev;
+      }
+    }
+  }
+  t.maxDeviationPx = maxDev > 0 ? Math.round(maxDev) : 0;
+  t.uniqueItemsHovered = t.hoveredItemKeys.size;
+  t.pointerTypesUsed = Array.from(t.pointerTypeSet);
+}
+
+function captureEnvironmentMeta() {
+  if (typeof window === 'undefined') return undefined;
+  return {
+    userAgent: navigator.userAgent,
+    platform: navigator.platform || '',
+    devicePixelRatio: Number((window.devicePixelRatio || 1).toFixed(2)),
+    screenWidth: window.screen?.width ?? 0,
+    screenHeight: window.screen?.height ?? 0,
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+    maxTouchPoints: navigator.maxTouchPoints ?? 0,
+    pointerTypesUsed: [] as string[]
   };
 }
 
@@ -294,7 +375,7 @@ function saveSessionState(session: ExperimentSession | null) {
   }
 }
 
-function loadCompletedLock(): ExperimentSession | null {
+function loadCompletedLock(explicitUrlPid: string | null): ExperimentSession | null {
   try {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -306,9 +387,33 @@ function loadCompletedLock(): ExperimentSession | null {
     const raw = localStorage.getItem(COMPLETED_LOCK_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as ExperimentSession;
-    return parsed && parsed.finishedAtIso ? parsed : null;
+    if (!parsed || !parsed.finishedAtIso) return null;
+    // 明示的な ?pid=... が前回完了IDと一致する場合のみロック（最初のページを開き直した場合は新規IDで再実施可能）
+    if (explicitUrlPid && parsed.config?.participantId === explicitUrlPid) {
+      return parsed;
+    }
+    return null;
   } catch {
     return null;
+  }
+}
+
+function resolveInitialFirstPagePid(urlPid: string | null): string {
+  try {
+    const prevAuto = typeof sessionStorage !== 'undefined'
+      ? sessionStorage.getItem(AUTO_PID_SESSION_KEY)
+      : null;
+    // URLに明示指定が無い，または最初のページで自動発行したIDのまま再読み込みした場合は毎回新規IDを発行
+    if (!urlPid || (prevAuto && urlPid === prevAuto)) {
+      const fresh = generateParticipantCode();
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(AUTO_PID_SESSION_KEY, fresh);
+      }
+      return fresh;
+    }
+    return urlPid;
+  } catch {
+    return urlPid || generateParticipantCode();
   }
 }
 
@@ -322,14 +427,14 @@ function saveCompletedLock(session: ExperimentSession) {
 
 export default function App() {
   const runtimeCtx = useMemo(() => parseRuntimeUrlContext(), []);
-  const existingCompletedLock = useMemo(
-    () => (runtimeCtx.isParticipantDirectMode ? loadCompletedLock() : null),
-    [runtimeCtx.isParticipantDirectMode]
-  );
   const initialDirectPid = useMemo(() => {
     if (!runtimeCtx.isParticipantDirectMode) return null;
-    return runtimeCtx.urlPid || generateParticipantCode();
+    return resolveInitialFirstPagePid(runtimeCtx.urlPid);
   }, [runtimeCtx]);
+  const existingCompletedLock = useMemo(
+    () => (runtimeCtx.isParticipantDirectMode ? loadCompletedLock(initialDirectPid) : null),
+    [runtimeCtx.isParticipantDirectMode, initialDirectPid]
+  );
 
   const [stage, setStage] = useState<AppStage>(() => {
     if (existingCompletedLock) return 'complete';
@@ -376,7 +481,7 @@ export default function App() {
     initialDirectPid ? { ...DEFAULT_CONFIG, participantId: initialDirectPid } : null
   );
   const [session, setSession] = useState<ExperimentSession | null>(() => existingCompletedLock);
-  const [alreadySubmittedLock, setAlreadySubmittedLock] = useState<boolean>(() =>
+  const [alreadySubmittedLock] = useState<boolean>(() =>
     Boolean(existingCompletedLock)
   );
   const [activeRecord, setActiveRecord] = useState<TrialRecord | null>(null);
@@ -384,7 +489,7 @@ export default function App() {
   const [expSelectedItem, setExpSelectedItem] = useState<WorkItem | null>(null);
   const [expFeedback, setExpFeedback] = useState<string>('');
   const [trialReady, setTrialReady] = useState<boolean>(false);
-  const [justSavedPrevTrial, setJustSavedPrevTrial] = useState<boolean>(false);
+  const readyGateShownAtRef = useRef<number>(performance.now());
   const [uploadResult, setUploadResult] = useState<UploadResult>(() =>
     existingCompletedLock
       ? {
@@ -428,6 +533,7 @@ export default function App() {
   useEffect(() => {
     if (stage !== 'experiment' || !session || !activeTrial) return;
     setTrialReady(false);
+    readyGateShownAtRef.current = performance.now();
     setActiveRecord(null);
     const targetDomainIdx = DOMAIN_AREAS.findIndex(a => a.id === activeTrial.mission.domain);
     const fallbackNonTarget =
@@ -441,22 +547,108 @@ export default function App() {
     setExpFeedback('');
   }, [stage, session?.currentTrialIndex]);
 
-  const handleBeginActiveTrial = () => {
+  const handleBeginActiveTrial = (startPos?: [number, number]) => {
     if (!session || !activeTrial) return;
     const now = performance.now();
+    const readyWaitMs = Math.max(0, Math.round(now - readyGateShownAtRef.current));
     const initialRecord = createTrialRecord(
       activeTrial,
       session.config.chromeMode,
       now,
-      session.config.instructionMode ?? 'accuracy-priority'
+      session.config.instructionMode ?? 'accuracy-priority',
+      readyWaitMs
     );
-    telemetryRef.current = createEmptyTelemetry(now);
+    const fallbackStart: [number, number] =
+      startPos ??
+      (typeof window !== 'undefined'
+        ? [Math.round(window.innerWidth / 2), Math.round(window.innerHeight / 2)]
+        : [640, 360]);
+    telemetryRef.current = createEmptyTelemetry(now, fallbackStart);
+
+    // ターゲット領域タブの中心座標を最適経路ウェイポイントとして計測
+    window.requestAnimationFrame(() => {
+      const stageEl = expStageRef.current;
+      if (!stageEl) return;
+      const navEl = stageEl.querySelector<HTMLElement>(
+        `[data-ui-role="nav-item"][data-ui-key="${activeTrial.mission.domain}"]`
+      );
+      if (navEl) {
+        const r = navEl.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          telemetryRef.current.optimalWaypoints.nav = [
+            Math.round(r.left + r.width / 2),
+            Math.round(r.top + r.height / 2)
+          ];
+        }
+      }
+    });
+
     setActiveRecord(initialRecord);
-    setJustSavedPrevTrial(false);
     setTrialReady(true);
   };
 
-  // 操作中の全客観行動ログ（クリック数・マウス移動距離・方向転換・スクロール・キー入力・迷い停止）を収集
+  // ターゲット領域描画時・詳細画面描画時に最適経路ウェイポイント（項目・選択肢・保存ボタン中心）を自動計測
+  useEffect(() => {
+    if (stage !== 'experiment' || !trialReady || !activeTrial) return;
+    const timer = window.setTimeout(() => {
+      const stageEl = expStageRef.current;
+      if (!stageEl) return;
+      const t = telemetryRef.current;
+      if (expDomain === activeTrial.mission.domain && !t.optimalWaypoints.item) {
+        const itemEl = stageEl.querySelector<HTMLElement>(
+          `[data-ui-role="work-item"][data-ui-key="${activeTrial.mission.targetItemId}"]`
+        );
+        if (itemEl) {
+          const r = itemEl.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            t.optimalWaypoints.item = [
+              Math.round(r.left + r.width / 2),
+              Math.round(r.top + r.height / 2)
+            ];
+          }
+        }
+      }
+      if (expSelectedItem && expSelectedItem.id === activeTrial.mission.targetItemId) {
+        if (!t.optimalWaypoints.option) {
+          const radios = Array.from(
+            stageEl.querySelectorAll<HTMLElement>('[role="radio"], [role="radiogroup"] button')
+          );
+          const targetRadio =
+            radios.find(el => el.innerText?.trim() === activeTrial.mission.targetOption) ??
+            radios.find(el => el.innerText?.includes(activeTrial.mission.targetOption));
+          if (targetRadio) {
+            const r = targetRadio.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) {
+              t.optimalWaypoints.option = [
+                Math.round(r.left + r.width / 2),
+                Math.round(r.top + r.height / 2)
+              ];
+            }
+          }
+        }
+        if (!t.optimalWaypoints.submit) {
+          const buttons = Array.from(stageEl.querySelectorAll<HTMLElement>('button'));
+          const saveBtn = buttons.find(b => {
+            const r = b.getBoundingClientRect();
+            const txt = b.innerText ?? '';
+            return r.width > 0 && r.height > 0 && (txt.includes('保存') || txt.includes('確定'));
+          });
+          if (saveBtn) {
+            const r = saveBtn.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) {
+              t.optimalWaypoints.submit = [
+                Math.round(r.left + r.width / 2),
+                Math.round(r.top + r.height / 2)
+              ];
+            }
+          }
+        }
+      }
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [stage, trialReady, activeTrial, expDomain, expSelectedItem]);
+
+  // 操作中の全客観行動ログ（20Hz生マウス軌跡・全クリック座標・ホバー数・方向転換・迷い停止）を収集
   useEffect(() => {
     if (stage !== 'experiment' || !trialReady || !activeTrial) return;
 
@@ -475,11 +667,17 @@ export default function App() {
     const pushTrace = (
       type: NonNullable<TrialTelemetrySnapshot['actionTrace']>[number]['type'],
       now: number,
-      detail?: string
+      detail?: string,
+      coords?: [number, number]
     ) => {
       const trace = telemetryRef.current.actionTrace;
       if (trace && trace.length < 200) {
-        trace.push({ tMs: Math.max(0, Math.round(now - telemetryRef.current.trialStartAtMs)), type, detail });
+        trace.push({
+          tMs: Math.max(0, Math.round(now - telemetryRef.current.trialStartAtMs)),
+          type,
+          detail,
+          ...(coords ? { x: coords[0], y: coords[1] } : {})
+        });
       }
     };
 
@@ -488,7 +686,11 @@ export default function App() {
       if (stageEl && !stageEl.contains(e.target as Node)) return;
       const now = performance.now();
       const t = telemetryRef.current;
+      const rx = Math.round(e.clientX);
+      const ry = Math.round(e.clientY);
+      const tMs = Math.max(0, Math.round(now - t.trialStartAtMs));
       recordActivity(now);
+      if (e.pointerType) t.pointerTypeSet.add(e.pointerType);
       if (t.firstActionAtMs === null) {
         t.firstActionAtMs = now;
       }
@@ -501,20 +703,44 @@ export default function App() {
       t.totalMouseClicks += 1;
 
       const el = e.target as HTMLElement | null;
+      const roleEl = el?.closest<HTMLElement>('[data-ui-role]');
+      const btnEl = el?.closest<HTMLElement>('button, [role="radio"]');
+      const rectEl = btnEl ?? roleEl ?? el;
+      const rect = rectEl?.getBoundingClientRect();
+      const label = (btnEl?.innerText || el?.innerText || '').trim().slice(0, 32);
+
+      if (t.clickEvents && t.clickEvents.length < 150) {
+        t.clickEvents.push({
+          tMs,
+          x: rx,
+          y: ry,
+          pointerType: e.pointerType || 'mouse',
+          targetRole: roleEl?.dataset.uiRole,
+          targetKey: roleEl?.dataset.uiKey,
+          targetLabel: label || undefined,
+          targetRect:
+            rect && rect.width > 0
+              ? [Math.round(rect.left), Math.round(rect.top), Math.round(rect.width), Math.round(rect.height)]
+              : undefined
+        });
+      }
+
       const isOptionControl = Boolean(
         el?.closest('[role="radiogroup"] button, [role="radio"], input[type="radio"], select')
       );
       if (isOptionControl) {
         t.optionChangeClicks += 1;
-        pushTrace('option', now, el?.innerText?.trim().slice(0, 24));
+        pushTrace('option', now, label.slice(0, 24), [rx, ry]);
       } else {
-        pushTrace('click', now, el?.closest('button')?.innerText?.trim().slice(0, 24));
+        pushTrace('click', now, label.slice(0, 24), [rx, ry]);
       }
     };
 
     const handlePointerMove = (e: PointerEvent) => {
       const now = performance.now();
       const t = telemetryRef.current;
+      if (e.pointerType) t.pointerTypeSet.add(e.pointerType);
+
       if (t.lastPointerX !== null && t.lastPointerY !== null) {
         const dx = e.clientX - t.lastPointerX;
         const dy = e.clientY - t.lastPointerY;
@@ -536,6 +762,30 @@ export default function App() {
       }
       t.lastPointerX = e.clientX;
       t.lastPointerY = e.clientY;
+
+      // 20 Hz（50ms 間隔・最大 600 点）で生マウス軌跡を記録
+      if (
+        t.pointerTrajectory &&
+        t.pointerTrajectory.length < 600 &&
+        now - t.lastSampleAtMs >= 50
+      ) {
+        t.lastSampleAtMs = now;
+        t.pointerTrajectory.push([
+          Math.max(0, Math.round(now - t.trialStartAtMs)),
+          Math.round(e.clientX),
+          Math.round(e.clientY)
+        ]);
+      }
+
+      // 項目ホバー回数の計測
+      const targetEl = e.target as HTMLElement | null;
+      const itemEl = targetEl?.closest<HTMLElement>('[data-ui-role="work-item"]');
+      const hoverKey = itemEl?.dataset.uiKey ?? null;
+      if (hoverKey && hoverKey !== t.lastHoveredKey) {
+        t.itemHoverCount = (t.itemHoverCount ?? 0) + 1;
+        t.hoveredItemKeys.add(hoverKey);
+      }
+      t.lastHoveredKey = hoverKey;
     };
 
     const handleScroll = () => {
@@ -761,16 +1011,24 @@ export default function App() {
   const handleConsentAndStart = (consentedAtIso: string) => {
     const baseCfg = pendingConfig ?? draftConfig;
     const resolvedPid = baseCfg.participantId.trim() || generateParticipantCode();
+    // 実験開始後は同一セッション中 ID を固定するため自動再発行フラグを解除
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem(AUTO_PID_SESSION_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
     syncParticipantIdToUrl(resolvedPid);
     const cfg = { ...baseCfg, participantId: resolvedPid };
     const newSession: ExperimentSession = {
       ...createExperimentSession(cfg),
       consentedAtIso,
       startedAtIso: consentedAtIso,
+      environment: captureEnvironmentMeta(),
       blockDomSummaries: {}
     };
     expDomSnapshotsRef.current = {};
-    setJustSavedPrevTrial(false);
     setTrialReady(false);
     setSession(newSession);
     setPendingConfig(null);
@@ -878,6 +1136,7 @@ export default function App() {
     if (finalPause > t.maxPauseMs) {
       t.maxPauseMs = finalPause;
     }
+    computeTelemetryDerivedMetrics(t);
     const enrichedRecord = mergeTelemetrySnapshot(activeRecord, t);
     const outcome = evaluateOptionSubmit(
       enrichedRecord,
@@ -907,7 +1166,6 @@ export default function App() {
       !activeTrial.isPractice && (!nextTrial || nextTrial.blockIndex !== activeTrial.blockIndex);
 
     if (isEndOfRealBlock) {
-      setJustSavedPrevTrial(false);
       setSession({
         ...session,
         trialRecords: completedRecords,
@@ -918,7 +1176,6 @@ export default function App() {
       return;
     }
 
-    setJustSavedPrevTrial(true);
     setSession({
       ...session,
       trialRecords: completedRecords,
@@ -962,8 +1219,14 @@ export default function App() {
 
   const handleFinalPreferenceSubmit = (response: FinalPreferenceSurveyResponse) => {
     if (!session) return;
+    const allPointerTypes = Array.from(
+      new Set(session.trialRecords.flatMap(r => r.pointerTypesUsed ?? []))
+    );
     const completedSession: ExperimentSession = {
       ...session,
+      environment: session.environment
+        ? { ...session.environment, pointerTypesUsed: allPointerTypes }
+        : captureEnvironmentMeta(),
       finalPreference: response,
       postExperimentNote: response.reasonNote || session.postExperimentNote || '',
       finishedAtIso: new Date().toISOString()
@@ -1025,7 +1288,6 @@ export default function App() {
             !activeTrial.isPractice && (!nextTrial || nextTrial.blockIndex !== activeTrial.blockIndex);
 
           if (isEndOfRealBlock) {
-            setJustSavedPrevTrial(false);
             setSession({
               ...session,
               trialRecords: completedRecords,
@@ -1034,7 +1296,6 @@ export default function App() {
             });
             setStage('evaluation');
           } else {
-            setJustSavedPrevTrial(true);
             setSession({
               ...session,
               trialRecords: completedRecords,
@@ -1069,7 +1330,6 @@ export default function App() {
             nextIndex++;
           }
           const completedRecords = [...session.trialRecords, ...skipped];
-          setJustSavedPrevTrial(false);
           if (activeTrial.isPractice) {
             setSession({
               ...session,
@@ -1392,10 +1652,9 @@ export default function App() {
           <div
             ref={expStageRef}
             aria-hidden={!trialReady}
-            className={`exp-stage-host h-full overflow-y-auto transition-[filter] duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              trialReady ? 'blur-0' : 'blur-[10px] pointer-events-none select-none'
+            className={`exp-stage-host h-full overflow-y-auto ${
+              trialReady ? '' : 'pointer-events-none select-none'
             }`}
-            style={{ transform: 'translateZ(0)' }}
           >
             <AdaptiveStageRouter
               key={`exp-${activeTrial.globalIndex}-${displayedUiId}`}
@@ -1426,7 +1685,6 @@ export default function App() {
             withinBlockIndex={activeTrial.withinBlockIndex}
             totalInBlock={totalInBlock}
             isPractice={activeTrial.isPractice}
-            justSavedPrevious={justSavedPrevTrial}
             onStartTrial={handleBeginActiveTrial}
           />
         </div>
@@ -1496,23 +1754,25 @@ export default function App() {
 
   if (stage === 'complete' && session) {
     return (
-      <ParticipantCompleteView
-        session={session}
-        uploadResult={uploadResult}
-        showResearcherLink={isResearcherView}
-        alreadySubmittedLock={alreadySubmittedLock}
-        onSavePostNote={note => {
-          const updated: ExperimentSession = { ...session, postExperimentNote: note };
-          setSession(updated);
-          if (runtimeCtx.isParticipantDirectMode) {
-            saveCompletedLock(updated);
-          }
-          setAlreadySubmittedLock(true);
-          triggerAutoUpload(updated, { isNoteUpdate: true });
-        }}
-        onRetryUpload={() => triggerAutoUpload(session)}
-        onOpenResearcherAnalytics={() => setStage('analytics')}
-      />
+      <div className="relative min-h-screen w-full overflow-hidden bg-[#f4f6f9]">
+        <div
+          aria-hidden="true"
+          className="h-screen w-full overflow-hidden pointer-events-none select-none opacity-65"
+        >
+          <FinalPreferenceSurvey
+            uiOrder={session.uiOrder}
+            onSubmit={() => {}}
+          />
+        </div>
+        <ParticipantCompleteView
+          session={session}
+          uploadResult={uploadResult}
+          showResearcherLink={isResearcherView}
+          alreadySubmittedLock={alreadySubmittedLock}
+          onRetryUpload={() => triggerAutoUpload(session)}
+          onOpenResearcherAnalytics={() => setStage('analytics')}
+        />
+      </div>
     );
   }
 

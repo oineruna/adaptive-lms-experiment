@@ -177,6 +177,34 @@ export interface TrialActionEvent {
   tMs: number;
   type: 'click' | 'nav' | 'open_item' | 'back_list' | 'option' | 'submit_wrong' | 'submit_ok' | 'revert' | 'scroll' | 'key' | 'blur' | 'recheck';
   detail?: string;
+  x?: number;
+  y?: number;
+}
+
+/** 20Hz（50ms間隔）サンプリングの生マウス軌跡 [tMs, x, y] */
+export type PointerSample = [number, number, number];
+
+export interface ClickEventLog {
+  tMs: number;
+  x: number;
+  y: number;
+  pointerType: string;
+  targetRole?: string;
+  targetKey?: string;
+  targetLabel?: string;
+  targetRect?: [number, number, number, number];
+}
+
+export interface SessionEnvironment {
+  userAgent: string;
+  platform: string;
+  devicePixelRatio: number;
+  screenWidth: number;
+  screenHeight: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  maxTouchPoints: number;
+  pointerTypesUsed: string[];
 }
 
 export interface TrialTelemetrySnapshot {
@@ -192,6 +220,15 @@ export interface TrialTelemetrySnapshot {
   firstActionAtMs: number | null;
   windowBlurCount?: number;
   clickIntervalMeanMs?: number | null;
+  itemHoverCount?: number;
+  uniqueItemsHovered?: number;
+  pointerTypesUsed?: string[];
+  startClickPos?: [number, number] | null;
+  optimalMouseDistancePx?: number | null;
+  mousePathEfficiencyRatio?: number | null;
+  maxDeviationPx?: number | null;
+  pointerTrajectory?: PointerSample[];
+  clickEvents?: ClickEventLog[];
   actionTrace?: TrialActionEvent[];
 }
 
@@ -220,6 +257,7 @@ export interface TrialRecord {
   targetItemId: string;
   targetOption: string;
   instructionShownAtMs: number;
+  readyWaitMs?: number | null;
   readTimeMs: number | null;
   startedAtMs: number;
   firstActionAtMs: number | null;
@@ -251,6 +289,15 @@ export interface TrialRecord {
   clickIntervalMeanMs?: number | null;
   viewportWidth?: number;
   viewportHeight?: number;
+  itemHoverCount?: number;
+  uniqueItemsHovered?: number;
+  pointerTypesUsed?: string[];
+  startClickPos?: [number, number] | null;
+  optimalMouseDistancePx?: number | null;
+  mousePathEfficiencyRatio?: number | null;
+  maxDeviationPx?: number | null;
+  pointerTrajectory?: PointerSample[];
+  clickEvents?: ClickEventLog[];
   actionTrace?: TrialActionEvent[];
 }
 
@@ -265,6 +312,7 @@ export interface BlockEvaluation {
   preferenceRating: number;
   naturalnessRating: number;
   meanScore: number;
+  evaluationDurationMs?: number | null;
   adoptionDecision?: 'keep' | 'revert';
   impressionTags?: string[];
   triggerPerceptionNote?: string;
@@ -309,6 +357,7 @@ export interface ExperimentSession {
   consentedAtIso?: string | null;
   finalPreference?: FinalPreferenceSurveyResponse | null;
   postExperimentNote?: string;
+  environment?: SessionEnvironment;
   blockDomSummaries?: Record<string, BlockDomSummary>;
   startedAtIso: string;
   finishedAtIso: string | null;

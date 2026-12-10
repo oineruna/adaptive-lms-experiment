@@ -548,10 +548,10 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
 
                 {isOpen && (
                   <div className="animate-panel-reveal border-t border-amber-200 bg-[#fffaf2] px-6 py-3">
-                    {/* 選択肢＋保存ボタンを右側へ横配置して展開時スクロール 0px を実現 */}
-                    <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[1fr_auto]">
-                      <div className="space-y-2 min-w-0">
-                        <p className="text-sm text-stone-700 leading-relaxed">{item.description}</p>
+                    {/* 選択肢と保存ボタンを近接横配置して不要な横往復と縦スクロールを抑制 */}
+                    <div className="space-y-2.5">
+                      <p className="text-sm text-stone-700 leading-relaxed">{item.description}</p>
+                      <div className="flex flex-wrap items-center gap-3">
                         <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={item.settingLabel}>
                           {item.options.map(opt => {
                             const active = picked === opt;
@@ -564,8 +564,8 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                                 onClick={() => setInlineChoices(prev => ({ ...prev, [item.id]: opt }))}
                                 className={`ui-control rounded-md border px-3.5 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
                                   active
-                                    ? 'border-2 border-[#b45309] bg-[#b45309] text-white font-semibold'
-                                    : 'border-amber-300 bg-white text-stone-800 hover:border-[#b45309] hover:bg-amber-50'
+                                    ? 'border-2 border-stone-900 bg-stone-900 text-white font-semibold'
+                                    : 'border-amber-300 bg-white text-stone-800 hover:border-stone-900 hover:bg-amber-50'
                                 }`}
                               >
                                 {opt}
@@ -573,13 +573,13 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                             );
                           })}
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-2 shrink-0 md:border-l md:border-amber-200 md:pl-4">
+                        <span aria-hidden="true" className="hidden h-6 w-px bg-amber-300 sm:inline-block" />
+
                         <button
                           type="button"
                           onClick={() => onSubmitOption(item, picked)}
-                          className="ui-control rounded-md bg-[#c2410c] px-5 py-2 text-sm font-semibold text-white hover:bg-[#9a3412] whitespace-nowrap cursor-pointer"
+                          className="ui-control rounded-md bg-[#c2410c] px-5 py-1.5 text-sm font-semibold text-white hover:bg-[#9a3412] whitespace-nowrap cursor-pointer"
                         >
                           設定を保存する
                         </button>
