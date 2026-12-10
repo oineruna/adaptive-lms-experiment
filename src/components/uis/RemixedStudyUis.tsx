@@ -498,7 +498,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
         <h1 className="text-lg font-bold text-stone-950">{areaDef.label}</h1>
 
         <div data-ui-role="list-container" className="overflow-hidden rounded-xl border border-amber-200 bg-white divide-y divide-amber-100">
-          {items.map((item, idx) => {
+          {items.map((item) => {
             const isOpen = expandedRowId === item.id;
             const picked = inlineChoices[item.id] ?? item.currentOption;
 
@@ -527,12 +527,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                     ) : (
                       <ChevronRight className="h-4 w-4 text-stone-400 shrink-0" aria-hidden="true" />
                     )}
-                    <span className="font-ui-mono text-sm text-amber-800/60 tabular-nums">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="rounded bg-amber-100 px-2 py-0.5 text-sm font-semibold text-[#92400e] whitespace-nowrap shrink-0">
-                      {item.statusLabel}
-                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#92400e] whitespace-nowrap shrink-0"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#b45309]" />{item.statusLabel}</span>
                     <span className="text-[15px] font-bold text-stone-950 whitespace-nowrap">
                       {item.title}
                     </span>

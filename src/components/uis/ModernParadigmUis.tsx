@@ -635,7 +635,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
           <h1 className="text-xl font-bold text-slate-950">{areaDef.label}</h1>
 
           <div data-ui-role="list-container" className="overflow-hidden rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
-            {items.map((item, idx) => {
+            {items.map((item) => {
               const active = selectedItem?.id === item.id;
               return (
                 <button
@@ -651,9 +651,6 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-sm font-medium text-slate-400 tabular-nums whitespace-nowrap">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
                     <span className="text-[15px] font-bold text-slate-950 whitespace-nowrap">
                       {item.title}
                     </span>
@@ -662,9 +659,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0 text-sm">
-                    <span className="rounded bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700 whitespace-nowrap">
-                      {item.statusLabel}
-                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 whitespace-nowrap"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-slate-500" />{item.statusLabel}</span>
                     <span className="font-semibold text-[#0f4c5c] tabular-nums whitespace-nowrap">
                       {item.dateLabel}
                     </span>
@@ -941,9 +936,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   <div>
                     <div className="flex items-center justify-between gap-2 text-sm">
                       <span className="font-medium text-slate-600 truncate">{item.contextLabel}</span>
-                      <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 whitespace-nowrap">
-                        {item.statusLabel}
-                      </span>
+                      <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 whitespace-nowrap"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-slate-500" />{item.statusLabel}</span>
                     </div>
                     <h2 className="mt-1 text-base font-bold text-slate-950 truncate">{item.title}</h2>
                   </div>

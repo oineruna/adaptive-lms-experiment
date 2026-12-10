@@ -121,15 +121,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className={`rounded px-2 py-0.5 text-sm font-semibold whitespace-nowrap ${
-                          item.isArchived
-                            ? 'bg-zinc-300 text-zinc-800'
-                            : 'bg-zinc-100 text-zinc-800'
-                        }`}
-                      >
-                        {item.statusLabel}
-                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 whitespace-nowrap"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-zinc-500" />{item.statusLabel}</span>
                       <h2 className="text-[15px] font-bold text-zinc-950 group-hover:underline truncate">
                         {item.title}
                       </h2>
