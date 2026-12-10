@@ -166,8 +166,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <text x="90" y="272" fontSize="14" fill="#334155">乖離（高速・違和感大）</text>
                 <text x="832" y="272" fontSize="14" fill="#334155" textAnchor="end">低速・低評価</text>
 
-                <text x="16" y="42" fontSize="14" fill="#334155">7.0点</text>
-                <text x="16" y="163" fontSize="14" fill="#334155">4.0点</text>
+                <text x="16" y="42" fontSize="14" fill="#334155">5.0点</text>
+                <text x="16" y="163" fontSize="14" fill="#334155">3.0点</text>
                 <text x="16" y="285" fontSize="14" fill="#334155">1.0点</text>
 
                 <text x="75" y="308" fontSize="14" fill="#334155" textAnchor="start">
@@ -187,13 +187,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   const xNorm =
                     maxMs > minMs ? ((row.plotMs as number) - minMs) / (maxMs - minMs) : 0.5;
                   const cx = 100 + Math.min(1, Math.max(0, xNorm)) * 710;
-                  const cy = 275 - (((row.meanSubjective as number) - 1) / 6) * 235;
+                  const cy = 275 - (((row.meanSubjective as number) - 1) / 4) * 235;
                   const spec = UI_CATALOG_MAP[row.uiId];
                   const nearPrev = plottable.slice(0, idx).some(prev => {
                     const pxNorm =
                       maxMs > minMs ? ((prev.plotMs as number) - minMs) / (maxMs - minMs) : 0.5;
                     const pcx = 100 + Math.min(1, Math.max(0, pxNorm)) * 710;
-                    const pcy = 275 - (((prev.meanSubjective as number) - 1) / 6) * 235;
+                    const pcy = 275 - (((prev.meanSubjective as number) - 1) / 4) * 235;
                     return Math.abs(cx - pcx) < 120 && Math.abs(cy - pcy) < 28;
                   });
                   const labelDy = nearPrev ? 22 : cy < 70 ? 22 : -14;

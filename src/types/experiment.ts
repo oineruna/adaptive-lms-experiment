@@ -164,6 +164,7 @@ export interface PlannedTrial {
   withinBlockIndex: number;
   targetUiId: UiVariantId;
   initialDisplayUiId: UiVariantId;
+  initialDomain?: DomainAreaId;
   isPostTrigger: boolean;
   triggerMode: TriggerMode;
   isPractice: boolean;
@@ -213,6 +214,8 @@ export interface TrialRecord {
   missionId: string;
   taskType: TaskType;
   targetRowZone?: TargetRowZone;
+  initialDomain?: DomainAreaId;
+  domainTabDistance?: number;
   targetDomain: DomainAreaId;
   targetItemId: string;
   targetOption: string;
@@ -286,6 +289,9 @@ export interface FinalPreferenceSurveyResponse {
   favoriteUiId: UiVariantId;
   easiestUiId: UiVariantId;
   hardestUiId: UiVariantId;
+  preferredLayoutStyle?: 'list-table' | 'card-board' | 'no-preference';
+  preferredDensityStyle?: 'compact' | 'spacious' | 'no-preference';
+  portalUsageFrequency?: 'daily' | 'weekly' | 'monthly-or-less';
   reasonNote: string;
   submittedAtIso: string;
 }

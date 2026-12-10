@@ -89,7 +89,7 @@ const DEFAULT_CONFIG: ExperimentConfig = {
   seed: 'study3-dissertation-2026',
   enabledUiIds: MAIN_12_SET,
   trialsPerBlock: 3,
-  practiceCount: 3,
+  practiceCount: 2,
   includeMissTrials: false,
   triggerMode: 'static',
   chromeMode: 'distinct-identities',
@@ -430,8 +430,12 @@ export default function App() {
     setTrialReady(false);
     setActiveRecord(null);
     const targetDomainIdx = DOMAIN_AREAS.findIndex(a => a.id === activeTrial.mission.domain);
-    const nonTargetStart =
+    const fallbackNonTarget =
       DOMAIN_AREAS[(Math.max(0, targetDomainIdx) + 1) % DOMAIN_AREAS.length]?.id ?? 'announcements';
+    const nonTargetStart =
+      activeTrial.initialDomain && activeTrial.initialDomain !== activeTrial.mission.domain
+        ? activeTrial.initialDomain
+        : fallbackNonTarget;
     setExpDomain(nonTargetStart);
     setExpSelectedItem(null);
     setExpFeedback('');
@@ -1396,7 +1400,7 @@ export default function App() {
             <AdaptiveStageRouter
               key={`exp-${activeTrial.globalIndex}-${displayedUiId}`}
               uiId={displayedUiId}
-              chromeMode={session.config.chromeMode}
+              chromeMode={activeTrial.isPractice ? 'controlled-neutral' : session.config.chromeMode}
               activeDomain={expDomain}
               items={expItems}
               allItems={expAllItems}

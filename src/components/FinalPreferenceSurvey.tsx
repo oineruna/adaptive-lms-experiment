@@ -271,19 +271,48 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
   const [favoriteUiId, setFavoriteUiId] = useState<UiVariantId | null>(null);
   const [easiestUiId, setEasiestUiId] = useState<UiVariantId | null>(null);
   const [hardestUiId, setHardestUiId] = useState<UiVariantId | null>(null);
+  const [preferredLayoutStyle, setPreferredLayoutStyle] = useState<
+    FinalPreferenceSurveyResponse['preferredLayoutStyle'] | null
+  >(null);
+  const [preferredDensityStyle, setPreferredDensityStyle] = useState<
+    FinalPreferenceSurveyResponse['preferredDensityStyle'] | null
+  >(null);
+  const [portalUsageFrequency, setPortalUsageFrequency] = useState<
+    FinalPreferenceSurveyResponse['portalUsageFrequency'] | null
+  >(null);
   const [reasonNote, setReasonNote] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
 
-  const allAnswered = Boolean(favoriteUiId && easiestUiId && hardestUiId);
+  const allAnswered = Boolean(
+    favoriteUiId &&
+      easiestUiId &&
+      hardestUiId &&
+      preferredLayoutStyle &&
+      preferredDensityStyle &&
+      portalUsageFrequency
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!favoriteUiId || !easiestUiId || !hardestUiId || submitted) return;
+    if (
+      !favoriteUiId ||
+      !easiestUiId ||
+      !hardestUiId ||
+      !preferredLayoutStyle ||
+      !preferredDensityStyle ||
+      !portalUsageFrequency ||
+      submitted
+    ) {
+      return;
+    }
     setSubmitted(true);
     onSubmit({
       favoriteUiId,
       easiestUiId,
       hardestUiId,
+      preferredLayoutStyle,
+      preferredDensityStyle,
+      portalUsageFrequency,
       reasonNote: reasonNote.trim(),
       submittedAtIso: new Date().toISOString()
     });
@@ -374,7 +403,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             体験した画面の中で，好みや使いやすさを教えてください
           </h1>
           <p className="text-sm leading-relaxed text-slate-600">
-            すべての操作課題お疲れさまでした．最後に，体験された {uiOrder.length} 種類の画面を比べて以下の 3 問（必須）と感想（任意）にお答えください．送信すると自動的に結果が記録されます．
+            すべての操作課題お疲れさまでした．最後に，体験された {uiOrder.length} 種類の画面比較と普段のツール傾向（必須）および感想（任意）にお答えください．送信すると自動的に結果が記録されます．
           </p>
         </div>
 
@@ -406,9 +435,119 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             'rose'
           )}
 
+          <fieldset className="py-4 space-y-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="text-sm font-semibold text-slate-950">
+                Q4. 普段よく使うツール・画面の傾向について教えてください
+              </div>
+              <span className="text-sm text-slate-500">各 1 つ選択（必須）</span>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-sm font-medium text-slate-800">
+                  1) 普段よく使う一覧表示の好み
+                </span>
+                <div className="grid grid-cols-3 gap-2 sm:w-[420px]" role="radiogroup" aria-label="普段よく使う一覧表示の好み">
+                  {(
+                    [
+                      { v: 'list-table', label: 'リスト・表形式' },
+                      { v: 'card-board', label: 'カード・ボード' },
+                      { v: 'no-preference', label: 'こだわらない' }
+                    ] as const
+                  ).map(opt => {
+                    const active = preferredLayoutStyle === opt.v;
+                    return (
+                      <button
+                        key={opt.v}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setPreferredLayoutStyle(opt.v)}
+                        className={`ui-control rounded-md border px-3 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                          active
+                            ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                            : 'border-slate-300 bg-white text-slate-800 hover:border-[#1d4ed8]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-sm font-medium text-slate-800">
+                  2) 画面の情報量・余白の好み
+                </span>
+                <div className="grid grid-cols-3 gap-2 sm:w-[420px]" role="radiogroup" aria-label="画面の情報量・余白の好み">
+                  {(
+                    [
+                      { v: 'compact', label: '一覧性重視' },
+                      { v: 'spacious', label: '余白重視' },
+                      { v: 'no-preference', label: 'こだわらない' }
+                    ] as const
+                  ).map(opt => {
+                    const active = preferredDensityStyle === opt.v;
+                    return (
+                      <button
+                        key={opt.v}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setPreferredDensityStyle(opt.v)}
+                        className={`ui-control rounded-md border px-3 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                          active
+                            ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                            : 'border-slate-300 bg-white text-slate-800 hover:border-[#1d4ed8]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-sm font-medium text-slate-800">
+                  3) 大学ポータル・Web ツールの利用頻度
+                </span>
+                <div className="grid grid-cols-3 gap-2 sm:w-[420px]" role="radiogroup" aria-label="大学ポータル・Webツールの利用頻度">
+                  {(
+                    [
+                      { v: 'daily', label: 'ほぼ毎日' },
+                      { v: 'weekly', label: '週に数回' },
+                      { v: 'monthly-or-less', label: '月に数回以下' }
+                    ] as const
+                  ).map(opt => {
+                    const active = portalUsageFrequency === opt.v;
+                    return (
+                      <button
+                        key={opt.v}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setPortalUsageFrequency(opt.v)}
+                        className={`ui-control rounded-md border px-3 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                          active
+                            ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                            : 'border-slate-300 bg-white text-slate-800 hover:border-[#1d4ed8]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
           <div className="py-4 space-y-2">
             <label htmlFor="final-pref-reason" className="block text-sm font-semibold text-slate-950">
-              Q4. 選んだ理由や，画面の違いで印象に残った点（任意）
+              Q5. 選んだ理由や，画面の違いで印象に残った点（任意）
             </label>
             <textarea
               id="final-pref-reason"
@@ -424,8 +563,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-4">
           <span className="text-sm text-slate-600">
             {allAnswered
-              ? '必須の 3 問が選択されました．送信して実験を完了できます．'
-              : 'Q1・Q2・Q3 の画面をそれぞれ 1 つずつ選ぶと送信ボタンが有効になります．'}
+              ? '必須項目がすべて選択されました．送信して実験を完了できます．'
+              : 'Q1〜Q4 の必須項目をすべて選ぶと送信ボタンが有効になります．'}
           </span>
           <button
             type="submit"

@@ -120,9 +120,9 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 <div
                   role="radiogroup"
                   aria-label={q.label}
-                  className="grid grid-cols-7 gap-2 tabular-nums"
+                  className="grid grid-cols-5 gap-2 tabular-nums"
                 >
-                  {[1, 2, 3, 4, 5, 6, 7].map(val => {
+                  {[1, 2, 3, 4, 5].map(val => {
                     const active = scores[q.key] === val;
                     return (
                       <button

@@ -258,10 +258,10 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
 
     session.evaluations.push(
       buildEvaluationRecord(0, 'u00', 'static', false, {
-        easeRating: 5, findabilityRating: 5, controlRating: 6, preferenceRating: 5, naturalnessRating: 6
+        easeRating: 4, findabilityRating: 4, controlRating: 5, preferenceRating: 4, naturalnessRating: 5
       }, ''),
       buildEvaluationRecord(1, 'u13', 'history-triggered', false, {
-        easeRating: 3, findabilityRating: 4, controlRating: 2, preferenceRating: 2, naturalnessRating: 2
+        easeRating: 2, findabilityRating: 3, controlRating: 2, preferenceRating: 2, naturalnessRating: 2
       }, '項目が隠れて不安')
     );
 
@@ -274,5 +274,52 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     expect(u13.divergenceLabel).toBe('主客乖離（速いが違和感）');
     expect(exportTrialsCsv(session)).toContain('instruction_mode');
     expect(exportTrialsCsv(session)).toContain('decision_latency_ms');
+    expect(exportTrialsCsv(session)).toContain('initial_domain');
+    expect(exportTrialsCsv(session)).toContain('domain_tab_distance');
+    expect(exportTrialsCsv(session)).toContain('log_total_ms');
+    const evalCsv = exportEvaluationsCsv(session);
+    expect(evalCsv).toContain('z_ease');
+    expect(evalCsv).toContain('z_mean');
+    expect(evalCsv).toContain('0.707');
+    expect(evalCsv).toContain('-0.707');
+  });
+
+  it('guarantees initialDomain !== targetDomain and balances all 4 non-target offsets across 27 main trials', () => {
+    const uis9 = ['u00', 'u02', 'u30', 'u32', 'u33', 'u34', 'u15', 'u26', 'u27'] as const;
+    const domainOrder = ['announcements', 'courses', 'submissions', 'evaluations', 'alerts'];
+    const session = createExperimentSession({
+      participantId: 'P03',
+      seed: 'init-domain-balance',
+      enabledUiIds: [...uis9],
+      trialsPerBlock: 3,
+      practiceCount: 3,
+      includeMissTrials: false,
+      triggerMode: 'static',
+      chromeMode: 'distinct-identities',
+      baselineOrderMode: 'balanced-random'
+    });
+
+    const offsetCounts = new Map<number, number>();
+    for (const tr of session.plannedTrials) {
+      expect(tr.initialDomain).toBeDefined();
+      expect(tr.initialDomain).not.toBe(tr.mission.domain);
+      if (tr.isPractice) {
+        expect(tr.targetUiId).toBe('u01');
+        expect(tr.initialDisplayUiId).toBe('u01');
+      }
+      if (!tr.isPractice) {
+        const tIdx = domainOrder.indexOf(tr.mission.domain);
+        const iIdx = domainOrder.indexOf(tr.initialDomain!);
+        const offset = (iIdx - tIdx + 5) % 5;
+        expect(offset).toBeGreaterThanOrEqual(1);
+        expect(offset).toBeLessThanOrEqual(4);
+        offsetCounts.set(offset, (offsetCounts.get(offset) ?? 0) + 1);
+      }
+    }
+    expect(offsetCounts.size).toBe(4);
+    for (const cnt of offsetCounts.values()) {
+      expect(cnt).toBeGreaterThanOrEqual(6);
+      expect(cnt).toBeLessThanOrEqual(7);
+    }
   });
 });

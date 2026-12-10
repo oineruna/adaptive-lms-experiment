@@ -1,5 +1,5 @@
 import { buildMissionForSlot } from '../data/domainTasks';
-import { UI_CATALOG_MAP } from '../data/uiCatalog';
+import { DOMAIN_AREAS, UI_CATALOG_MAP } from '../data/uiCatalog';
 import type {
   BaselineOrderMode,
   BlockEvaluation,
@@ -31,25 +31,25 @@ export const EVALUATION_QUESTIONS: EvaluationQuestion[] = [
     key: 'easeRating',
     label: '直前の画面構成は，作業を進めやすかった',
     lowAnchor: '扱いにくい (1)',
-    highAnchor: '非常に扱いやすい (7)'
+    highAnchor: '非常に扱いやすい (5)'
   },
   {
     key: 'findabilityRating',
     label: '目的の項目や設定箇所を迷わず見つけられた',
     lowAnchor: '非常に迷った (1)',
-    highAnchor: 'すぐに見つかった (7)'
+    highAnchor: 'すぐに見つかった (5)'
   },
   {
     key: 'naturalnessRating',
     label: '画面の見え方や動きが自然で，違和感がなかった',
     lowAnchor: '強い違和感がある (1)',
-    highAnchor: 'とても自然だった (7)'
+    highAnchor: 'とても自然だった (5)'
   },
   {
     key: 'preferenceRating',
     label: '普段の大学ポータルとして，この表示方式を使いたい',
     lowAnchor: '使いたくない (1)',
-    highAnchor: 'ぜひ使いたい (7)'
+    highAnchor: 'ぜひ使いたい (5)'
   }
 ];
 
@@ -140,25 +140,34 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
   const mixCycle: TaskType[] = ['compare-pick', 'slot-match', 'open-branch'];
   const zoneCycle: TargetRowZone[] = ['top', 'mid', 'bottom'];
   const participantOffset = extractOrderIndex(config.participantId);
+  const domainIds = DOMAIN_AREAS.map(a => a.id);
+
+  const pickNonTargetInitialDomain = (targetDomain: DomainAreaId, stepSeed: number): DomainAreaId => {
+    const targetIdx = Math.max(0, domainIds.indexOf(targetDomain));
+    const offset = 1 + (Math.abs(stepSeed) % (domainIds.length - 1));
+    return domainIds[(targetIdx + offset) % domainIds.length];
+  };
 
   for (let p = 0; p < config.practiceCount; p++) {
+    const mission = buildMissionForSlot(
+      `${config.seed}-practice`,
+      p,
+      mixCycle[p % mixCycle.length],
+      zoneCycle[p % zoneCycle.length]
+    );
     plannedTrials.push({
       globalIndex,
       blockIndex: -1,
       withinBlockIndex: p,
-      targetUiId: 'u00',
-      initialDisplayUiId: 'u00',
+      targetUiId: 'u01',
+      initialDisplayUiId: 'u01',
+      initialDomain: pickNonTargetInitialDomain(mission.domain, p),
       isPostTrigger: false,
       triggerMode: 'static',
       isPractice: true,
       isHit: true,
       canRevert: false,
-      mission: buildMissionForSlot(
-        `${config.seed}-practice`,
-        p,
-        mixCycle[p % mixCycle.length],
-        zoneCycle[p % zoneCycle.length]
-      )
+      mission
     });
     globalIndex++;
   }
@@ -188,23 +197,30 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
       const forcedZone =
         zoneCycle[(Math.floor(blockIndex / 3) + blockIndex + participantOffset + t) % zoneCycle.length];
 
+      const mission = buildMissionForSlot(
+        `${config.seed}-${config.participantId}`,
+        missionSlot,
+        forcedType,
+        forcedZone,
+        participantOffset
+      );
+
       plannedTrials.push({
         globalIndex,
         blockIndex,
         withinBlockIndex: t,
         targetUiId: uiId,
         initialDisplayUiId: isBaselineTrial ? 'u00' : uiId,
+        initialDomain: pickNonTargetInitialDomain(
+          mission.domain,
+          participantOffset + blockIndex * config.trialsPerBlock + t
+        ),
         isPostTrigger: useHistoryTrigger && t > 0,
         triggerMode: uiId === 'u00' ? 'static' : config.triggerMode,
         isPractice: false,
         isHit,
         canRevert,
-        mission: buildMissionForSlot(
-          `${config.seed}-${config.participantId}`,
-          missionSlot,
-          forcedType,
-          forcedZone
-        )
+        mission
       });
       globalIndex++;
     }
@@ -233,6 +249,14 @@ export function createTrialRecord(
 ): TrialRecord {
   const preTargetDomainReady =
     trial.initialDisplayUiId === 'u07' || trial.initialDisplayUiId === 'u22';
+  const domainIds = DOMAIN_AREAS.map(a => a.id);
+  const targetIdx = domainIds.indexOf(trial.mission.domain);
+  const resolvedInitialDomain =
+    trial.initialDomain ??
+    domainIds[(Math.max(0, targetIdx) + 1) % domainIds.length];
+  const initialIdx = domainIds.indexOf(resolvedInitialDomain);
+  const domainTabDistance =
+    targetIdx >= 0 && initialIdx >= 0 ? Math.abs(targetIdx - initialIdx) : undefined;
   return {
     globalIndex: trial.globalIndex,
     blockIndex: trial.blockIndex,
@@ -252,6 +276,8 @@ export function createTrialRecord(
     missionId: trial.mission.id,
     taskType: trial.mission.taskType,
     targetRowZone: trial.mission.targetRowZone,
+    initialDomain: resolvedInitialDomain,
+    domainTabDistance,
     targetDomain: trial.mission.domain,
     targetItemId: trial.mission.targetItemId,
     targetOption: trial.mission.targetOption,
@@ -503,6 +529,8 @@ export function exportTrialsCsv(session: ExperimentSession): string {
     'revert_elapsed_ms',
     'task_type',
     'target_row_zone',
+    'initial_domain',
+    'domain_tab_distance',
     'target_domain',
     'target_item_id',
     'target_option',
@@ -512,6 +540,7 @@ export function exportTrialsCsv(session: ExperimentSession): string {
     'decision_latency_ms',
     'detail_operation_ms',
     'total_ms',
+    'log_total_ms',
     'total_mouse_clicks',
     'click_interval_mean_ms',
     'mouse_distance_px',
@@ -581,6 +610,8 @@ export function exportTrialsCsv(session: ExperimentSession): string {
       revertElapsedMs,
       r.taskType,
       r.targetRowZone ?? '',
+      r.initialDomain ?? '',
+      r.domainTabDistance ?? '',
       r.targetDomain,
       r.targetItemId,
       r.targetOption,
@@ -590,6 +621,7 @@ export function exportTrialsCsv(session: ExperimentSession): string {
       decisionLatencyMs,
       detailOperationMs,
       r.totalMs ?? '',
+      r.totalMs && r.totalMs > 0 ? Math.log(r.totalMs).toFixed(4) : '',
       r.totalMouseClicks ?? 0,
       r.clickIntervalMeanMs ?? '',
       r.mouseDistancePx ?? 0,
@@ -640,12 +672,38 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
     'preference_rating',
     'naturalness_rating',
     'mean_score',
+    'z_ease',
+    'z_findability',
+    'z_naturalness',
+    'z_preference',
+    'z_mean',
     'adoption_decision',
     'impression_tags',
     'trigger_perception_note',
+    'pref_layout_style',
+    'pref_density_style',
+    'portal_usage_freq',
     'comment',
     'submitted_at_iso'
   ];
+
+  const computeStats = (vals: number[]) => {
+    if (vals.length < 2) return null;
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const variance = vals.reduce((acc, v) => acc + (v - mean) ** 2, 0) / (vals.length - 1);
+    return { mean, sd: Math.sqrt(variance) };
+  };
+  const formatZ = (val: number, stats: { mean: number; sd: number } | null): string => {
+    if (!stats) return '';
+    if (stats.sd === 0) return '0.000';
+    return ((val - stats.mean) / stats.sd).toFixed(3);
+  };
+
+  const easeStats = computeStats(session.evaluations.map(e => e.easeRating));
+  const findStats = computeStats(session.evaluations.map(e => e.findabilityRating));
+  const natStats = computeStats(session.evaluations.map(e => e.naturalnessRating));
+  const prefStats = computeStats(session.evaluations.map(e => e.preferenceRating));
+  const meanStats = computeStats(session.evaluations.map(e => e.meanScore));
 
   const rows = session.evaluations.map(ev => {
     const spec = UI_CATALOG_MAP[ev.uiId];
@@ -667,9 +725,17 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
       ev.preferenceRating,
       ev.naturalnessRating,
       ev.meanScore.toFixed(2),
+      formatZ(ev.easeRating, easeStats),
+      formatZ(ev.findabilityRating, findStats),
+      formatZ(ev.naturalnessRating, natStats),
+      formatZ(ev.preferenceRating, prefStats),
+      formatZ(ev.meanScore, meanStats),
       ev.adoptionDecision ?? '',
       (ev.impressionTags ?? []).join('|'),
       ev.triggerPerceptionNote ?? '',
+      session.finalPreference?.preferredLayoutStyle ?? '',
+      session.finalPreference?.preferredDensityStyle ?? '',
+      session.finalPreference?.portalUsageFrequency ?? '',
       ev.comment,
       ev.submittedAtIso
     ]
@@ -823,13 +889,13 @@ export function computeSummaryMetrics(session: ExperimentSession): UiSummaryMetr
       divergenceLabel = '基準（U00）';
     } else if (deltaVsU00Ms !== null && meanSubjective !== null) {
       const faster = deltaVsU00Ms <= 0;
-      const highSubj = meanSubjective >= 4.0;
+      const highSubj = meanSubjective >= 3.0;
       if (faster && highSubj) divergenceLabel = '順当改善（高速・好感）';
       else if (faster && !highSubj) divergenceLabel = '主客乖離（速いが違和感）';
       else if (!faster && highSubj) divergenceLabel = '安心感先行（遅いが好感）';
       else divergenceLabel = '要除外・悪化（遅く低評価）';
     } else if (meanSubjective !== null) {
-      divergenceLabel = meanSubjective >= 4.0 ? '高主観（比較U00なし）' : '低主観（比較U00なし）';
+      divergenceLabel = meanSubjective >= 3.0 ? '高主観（比較U00なし）' : '低主観（比較U00なし）';
     }
 
     return {

@@ -155,17 +155,17 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
   // U01：Google Classroom 風 上部中央タブ＋1行ストリーム（スクロール0・フォントそのまま）
   // ------------------------------------------------------------------
   if (uiId === 'u01') {
-    const accentBg = isNeutral ? 'bg-slate-900' : 'bg-[#137333]';
+    const accentBg = isNeutral ? 'bg-slate-900 border-slate-800' : 'bg-[#137333] border-[#0f5b28]';
     const rootFont = isNeutral ? 'font-lms-standard' : 'font-ui-rounded';
 
     return (
       <div className={`animate-stage-enter min-h-screen bg-white text-zinc-900 pb-4 ${rootFont}`}>
-        <header data-ui-role="nav-container" className={`sticky top-0 z-30 border-b border-[#0f5b28] px-5 py-2 text-white ${accentBg}`}>
+        <header data-ui-role="nav-container" className={`sticky top-0 z-30 border-b px-5 py-2 text-white ${accentBg}`}>
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-2.5 justify-self-start">
               <LayoutGrid className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span className="text-base font-bold whitespace-nowrap">
-                {isNeutral ? 'StreamDesk' : 'Classroom Stream'}
+                {isNeutral ? '練習用ポータル' : 'Classroom Stream'}
               </span>
             </div>
 
@@ -181,7 +181,9 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
                     onClick={() => onSelectDomain(area.id)}
                     className={`ui-control inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-white text-[#137333] font-bold'
+                        ? isNeutral
+                          ? 'bg-white text-slate-900 font-bold'
+                          : 'bg-white text-[#137333] font-bold'
                         : 'text-white/90 hover:bg-white/15'
                     }`}
                   >
@@ -204,8 +206,12 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
               <h1 className="text-xl font-bold text-zinc-950">{areaDef.heading}</h1>
               <span className="text-sm text-zinc-600">{areaDef.subtitle}</span>
             </div>
-            <span className="text-sm font-semibold text-[#137333] tabular-nums whitespace-nowrap">
-              ストリーム表示・全 {items.length} 件
+            <span
+              className={`text-sm font-semibold tabular-nums whitespace-nowrap ${
+                isNeutral ? 'text-slate-600' : 'text-[#137333]'
+              }`}
+            >
+              {isNeutral ? `一覧表示・全 ${items.length} 件` : `ストリーム表示・全 ${items.length} 件`}
             </span>
           </div>
 
