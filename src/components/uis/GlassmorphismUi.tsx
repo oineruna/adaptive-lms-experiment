@@ -3,7 +3,7 @@ import {
   AlertCircle,
   Archive,
   ChevronLeft,
-  Sparkles,
+  Layers,
   X
 } from 'lucide-react';
 import { DOMAIN_AREAS } from '../../data/uiCatalog';
@@ -84,7 +84,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
               }`}
               aria-hidden="true"
             >
-              <Sparkles className="h-4 w-4" />
+              <Layers className="h-4 w-4" />
             </div>
             <span className="text-base font-bold tracking-tight text-slate-950 whitespace-nowrap">
               GlassView

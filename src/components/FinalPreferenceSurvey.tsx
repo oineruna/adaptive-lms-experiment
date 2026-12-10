@@ -311,18 +311,15 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           : 'bg-rose-600 text-white';
 
     return (
-      <fieldset className="rounded-xl border border-slate-200 bg-[#fafbfc] p-4 space-y-3">
+      <fieldset className="py-4 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <legend className="text-base font-bold text-slate-950">
-            <span className="mr-2 inline-block rounded bg-slate-900 px-2 py-0.5 text-sm text-white tabular-nums">
-              {stepNum}
-            </span>
-            {title}
-          </legend>
-          <span className="text-sm text-slate-600">{subtitle}</span>
+          <div className="text-sm font-semibold text-slate-950">
+            {stepNum}. {title}
+          </div>
+          <span className="text-xs text-slate-500">{subtitle}</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
           {uiOrder.map((uiId, idx) => {
             const isSelected = selected === uiId;
             return (
@@ -331,27 +328,27 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => onSelect(uiId)}
-                className={`ui-control relative flex flex-col gap-1.5 rounded-xl border p-2.5 text-left cursor-pointer ${
+                className={`ui-control relative flex flex-col gap-2 rounded-lg border p-3 text-left cursor-pointer ${
                   isSelected
                     ? activeStyles
                     : 'border-slate-200 bg-white hover:border-slate-400'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-sm font-bold text-slate-900 tabular-nums">
+                  <span className="text-sm font-semibold text-slate-900 tabular-nums">
                     画面 {idx + 1}
                   </span>
                   {isSelected && (
                     <span
-                      className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-sm font-bold ${badgeStyles}`}
+                      className={`inline-flex items-center gap-0.5 rounded px-2 py-0.5 text-xs font-semibold ${badgeStyles}`}
                     >
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Check className="h-3 w-3" aria-hidden="true" />
                       <span>選択中</span>
                     </span>
                   )}
                 </div>
                 <MiniPreviewThumb uiId={uiId} />
-                <div className="text-sm font-medium text-slate-700 leading-snug">
+                <div className="text-xs font-medium text-slate-700 leading-snug">
                   {participantFriendlyCaption(uiId)}
                 </div>
               </button>
@@ -363,78 +360,77 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f6f9] px-6 py-6 text-slate-900">
+    <div className="min-h-screen bg-[#f5f6f8] px-6 py-6 text-slate-900">
       <form
         onSubmit={handleSubmit}
-        className="animate-stage-enter mx-auto max-w-5xl rounded-2xl border border-slate-300 bg-white p-7 shadow-sm space-y-6"
+        className="animate-stage-enter mx-auto max-w-5xl rounded-xl border border-slate-300 bg-white p-6 shadow-xs"
       >
-        <div className="space-y-2 border-b border-slate-200 pb-4">
-          <div className="inline-flex items-center gap-2 rounded-md bg-blue-50 px-3 py-1 text-sm font-bold text-[#1d4ed8]">
+        <div className="space-y-1.5 border-b border-slate-200 pb-4">
+          <div className="inline-flex items-center gap-2 text-sm font-medium text-[#1d4ed8]">
             <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>最終比較アンケート（全 {uiOrder.length} 画面の振り返り）</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-950">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-950">
             体験した画面の中で，好みや使いやすさを教えてください
           </h1>
           <p className="text-sm leading-relaxed text-slate-600">
-            すべての操作課題お疲れさまでした．最後に，体験された {uiOrder.length} 種類の画面を比べて以下の3問（必須）と感想（任意）にお答えください．送信すると自動的に結果が記録されます．
+            すべての操作課題お疲れさまでした．最後に，体験された {uiOrder.length} 種類の画面を比べて以下の 3 問（必須）と感想（任意）にお答えください．送信すると自動的に結果が記録されます．
           </p>
         </div>
 
-        {renderPickerSection(
-          'Q1',
-          '一番好き・また使いたいと思った画面はどれですか？',
-          '1つ選択（必須）',
-          favoriteUiId,
-          setFavoriteUiId,
-          'blue'
-        )}
+        <div className="divide-y divide-slate-200">
+          {renderPickerSection(
+            'Q1',
+            '一番好き・また使いたいと思った画面はどれですか？',
+            '1つ選択（必須）',
+            favoriteUiId,
+            setFavoriteUiId,
+            'blue'
+          )}
 
-        {renderPickerSection(
-          'Q2',
-          '一番操作しやすい・目的の項目を見つけやすいと感じた画面はどれですか？',
-          '1つ選択（必須・Q1と同じでも可）',
-          easiestUiId,
-          setEasiestUiId,
-          'teal'
-        )}
+          {renderPickerSection(
+            'Q2',
+            '一番操作しやすい・目的の項目を見つけやすいと感じた画面はどれですか？',
+            '1つ選択（必須・Q1と同じでも可）',
+            easiestUiId,
+            setEasiestUiId,
+            'teal'
+          )}
 
-        {renderPickerSection(
-          'Q3',
-          '一番使いにくい・苦手だと感じた画面はどれですか？',
-          '1つ選択（必須）',
-          hardestUiId,
-          setHardestUiId,
-          'rose'
-        )}
+          {renderPickerSection(
+            'Q3',
+            '一番使いにくい・苦手だと感じた画面はどれですか？',
+            '1つ選択（必須）',
+            hardestUiId,
+            setHardestUiId,
+            'rose'
+          )}
 
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-[#fafbfc] p-4">
-          <label htmlFor="final-pref-reason" className="block text-base font-bold text-slate-950">
-            <span className="mr-2 inline-block rounded bg-slate-200 px-2 py-0.5 text-sm text-slate-800">
-              Q4
-            </span>
-            選んだ理由や，画面の違いで印象に残った点（任意）
-          </label>
-          <textarea
-            id="final-pref-reason"
-            rows={3}
-            value={reasonNote}
-            onChange={e => setReasonNote(e.target.value)}
-            placeholder="例：1画面でそのまま保存できる表が速かった，右から詳細が開く画面は一覧を見失わずに安心感があった，など"
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1d4ed8] focus:outline-none"
-          />
+          <div className="py-4 space-y-2">
+            <label htmlFor="final-pref-reason" className="block text-sm font-semibold text-slate-950">
+              Q4. 選んだ理由や，画面の違いで印象に残った点（任意）
+            </label>
+            <textarea
+              id="final-pref-reason"
+              rows={3}
+              value={reasonNote}
+              onChange={e => setReasonNote(e.target.value)}
+              placeholder="例：右から詳細が開く画面は一覧を見失わずに安心感があった，など"
+              className="w-full rounded-md border border-slate-300 bg-white px-4 py-2 text-sm leading-relaxed text-slate-900 focus:border-[#1d4ed8] focus:outline-none"
+            />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-4">
-          <span className="text-sm font-medium text-slate-600">
+          <span className="text-sm text-slate-600">
             {allAnswered
-              ? '必須の3問が選択されました．送信して実験を完了できます．'
-              : 'Q1・Q2・Q3 の画面をそれぞれ1つずつ選ぶと送信ボタンが有効になります．'}
+              ? '必須の 3 問が選択されました．送信して実験を完了できます．'
+              : 'Q1・Q2・Q3 の画面をそれぞれ 1 つずつ選ぶと送信ボタンが有効になります．'}
           </span>
           <button
             type="submit"
             disabled={!allAnswered || submitted}
-            className="ui-control rounded-xl bg-[#1d4ed8] px-7 py-3 text-base font-bold text-white hover:bg-[#1e40af] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
+            className="ui-control rounded-md bg-[#1d4ed8] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1e40af] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
           >
             {submitted ? '送信中...' : '回答を送信して実験を完了する'}
           </button>
