@@ -40,8 +40,13 @@ export function parseRuntimeUrlContext(): RuntimeUrlContext {
   }
   const params = new URLSearchParams(window.location.search);
   const rawPid = params.get('pid')?.trim() || null;
-  const devMode = params.get('dev') === '1' || params.get('dev') === 'true';
-  const adminMode = params.get('admin') === '1' || params.get('admin') === 'true';
+  const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const isDebugRoute =
+    pathname === '/debug' || pathname === '/admin' || pathname === '/console';
+  const devMode =
+    isDebugRoute || params.get('dev') === '1' || params.get('dev') === 'true';
+  const adminMode =
+    isDebugRoute || params.get('admin') === '1' || params.get('admin') === 'true';
   const host = window.location.hostname;
   const isLocalHost =
     host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.endsWith('.local');
@@ -49,8 +54,8 @@ export function parseRuntimeUrlContext(): RuntimeUrlContext {
   const isAutoParam = Boolean(rawPid && rawPid.toLowerCase() === 'auto');
   const resolvedPid = isAutoParam ? null : rawPid;
 
-  // オンライン本番環境（非localhost）で ?admin=1 が無い場合，または ?pid=...（auto含む）が明示された場合は
-  // 自動的に被験者直通モード（同意画面直行・ID非表示）にする
+  // オンライン本番環境（非localhost）で /debug・/admin・/console や ?admin=1 が無い場合，
+  // または ?pid=...（auto含む）が明示された場合は自動的に被験者直通モード（同意画面直行・ID非表示）にする
   const isParticipantDirectMode = !adminMode && (isAutoParam || Boolean(resolvedPid) || !isLocalHost);
 
   return {
@@ -80,6 +85,7 @@ export function buildParticipantShareUrl(
 ): string {
   if (typeof window === 'undefined') return '';
   const url = new URL(window.location.href);
+  url.pathname = '/';
   url.search = '';
   url.hash = '';
   url.searchParams.set('pid', pid || generateParticipantCode());
