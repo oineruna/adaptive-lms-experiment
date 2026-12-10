@@ -314,7 +314,6 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
   // ------------------------------------------------------------------
   const largeHeaderBorder = 'border-b-4 border-[#b45309] bg-[#1e293b] text-white';
   const largeActiveBtn = 'border-[#f59e0b] bg-[#f59e0b] text-slate-950';
-  const largeCtaBg = 'bg-[#1e293b] text-white hover:bg-[#0f172a]';
 
   return (
     <div className="font-lms-standard animate-stage-enter min-h-screen bg-[#fffdf7] text-slate-950 pb-4">
@@ -393,8 +392,8 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
                   <span className="text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap">
                     {item.dateLabel}
                   </span>
-                  <span className={`inline-flex items-center gap-1 px-3 py-1 text-sm font-semibold whitespace-nowrap ${largeCtaBg}`}>
-                    <span>設定する</span>
+                  <span className="inline-flex items-center gap-0.5 text-sm font-semibold text-slate-900 underline-offset-2 group-hover:underline whitespace-nowrap">
+                    <span>詳細</span>
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>

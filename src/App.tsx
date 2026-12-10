@@ -49,10 +49,13 @@ import {
   buildMissionForSlot
 } from './data/domainTasks';
 import {
-  ACTIVE_EXPERIMENT_CATALOG,
   ACTIVE_EXPERIMENT_UI_IDS,
-  DOMAIN_AREAS
+  DOMAIN_AREAS,
+  UI_CATALOG
 } from './data/uiCatalog';
+
+// ギャラリー（デバッグ閲覧）は不採用UIも含めた全UIを表示
+const GALLERY_CATALOG = UI_CATALOG;
 import type {
   BlockDomSummary,
   BlockEvaluation,
@@ -1067,10 +1070,10 @@ export default function App() {
     setSavedSession(null);
   };
 
-  const currentGalleryIdx = ACTIVE_EXPERIMENT_CATALOG.findIndex(u => u.id === galleryUi);
+  const currentGalleryIdx = GALLERY_CATALOG.findIndex(u => u.id === galleryUi);
   const gallerySpec =
-    ACTIVE_EXPERIMENT_CATALOG[currentGalleryIdx >= 0 ? currentGalleryIdx : 0] ??
-    ACTIVE_EXPERIMENT_CATALOG[0];
+    GALLERY_CATALOG[currentGalleryIdx >= 0 ? currentGalleryIdx : 0] ??
+    GALLERY_CATALOG[0];
 
   const switchGalleryUi = (nextId: UiVariantId) => {
     if (!ACTIVE_EXPERIMENT_UI_IDS.includes(nextId)) return;
@@ -1239,16 +1242,21 @@ export default function App() {
     triggerAutoUpload(completedSession);
   };
 
-  // 開発者用スキップ（?dev=1 または ?admin=1 時のみ有効・本番被験者URLでは完全無効）：
-  // C（または F9）       : 現在の1問を即スキップ（評価画面なら次UIへ）
-  // Shift + C（または F10）: 現在のUIブロック残りをまるごとスキップ（評価画面なら次UIへ）
+  // 開発者用スキップ：
+  // Ctrl + Shift + Alt + I : 全URL・全画面（同意/実験/評価/最終アンケート）で有効な緊急スキップ
+  // C（または F9） / Shift + C（または F10）: ?dev=1 / ?admin=1 / /debug 時のみ有効
   useEffect(() => {
     const allowDevSkip = runtimeCtx.devMode || runtimeCtx.adminMode;
-    if (!allowDevSkip) return;
 
     const handleDebugHotkey = (e: KeyboardEvent) => {
+      const isGlobalForceSkip =
+        e.ctrlKey && e.shiftKey && e.altKey && e.key.toLowerCase() === 'i';
+
+      if (!isGlobalForceSkip && !allowDevSkip) return;
+
       const targetEl = e.target as HTMLElement | null;
       if (
+        !isGlobalForceSkip &&
         targetEl &&
         (targetEl.tagName === 'INPUT' ||
           targetEl.tagName === 'TEXTAREA' ||
@@ -1259,10 +1267,19 @@ export default function App() {
       }
       const noCtrlMetaAlt = !e.ctrlKey && !e.metaKey && !e.altKey;
       const isSkipOne =
-        e.key === 'F9' || (noCtrlMetaAlt && !e.shiftKey && e.key.toLowerCase() === 'c');
+        !isGlobalForceSkip &&
+        (e.key === 'F9' || (noCtrlMetaAlt && !e.shiftKey && e.key.toLowerCase() === 'c'));
       const isSkipBlock =
-        e.key === 'F10' || (noCtrlMetaAlt && e.shiftKey && e.key.toLowerCase() === 'c');
+        isGlobalForceSkip ||
+        e.key === 'F10' ||
+        (noCtrlMetaAlt && e.shiftKey && e.key.toLowerCase() === 'c');
       if (!isSkipOne && !isSkipBlock) return;
+
+      if (stage === 'consent' && isGlobalForceSkip) {
+        e.preventDefault();
+        handleConsentAndStart(new Date().toISOString());
+        return;
+      }
 
       if (stage === 'experiment' && session && activeTrial) {
         if (isSkipOne) {
@@ -1426,11 +1443,11 @@ export default function App() {
   if (stage === 'gallery') {
     const safeIdx = currentGalleryIdx >= 0 ? currentGalleryIdx : 0;
     const prevUi =
-      ACTIVE_EXPERIMENT_CATALOG[
-        (safeIdx - 1 + ACTIVE_EXPERIMENT_CATALOG.length) % ACTIVE_EXPERIMENT_CATALOG.length
+      GALLERY_CATALOG[
+        (safeIdx - 1 + GALLERY_CATALOG.length) % GALLERY_CATALOG.length
       ];
     const nextUi =
-      ACTIVE_EXPERIMENT_CATALOG[(safeIdx + 1) % ACTIVE_EXPERIMENT_CATALOG.length];
+      GALLERY_CATALOG[(safeIdx + 1) % GALLERY_CATALOG.length];
 
     return (
       <div className="relative min-h-screen">
@@ -1467,11 +1484,11 @@ export default function App() {
           {galleryPickerOpen && (
             <div className="animate-panel-reveal mb-2 max-h-[60vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl">
               <div className="mb-2 flex items-center justify-between border-b border-slate-200 pb-2 text-sm font-bold text-slate-900">
-                <span>採用{ACTIVE_EXPERIMENT_CATALOG.length}種UIダイレクト切替</span>
+                <span>採用{GALLERY_CATALOG.length}種UIダイレクト切替</span>
                 <span className="text-slate-500">クリックで即切替</span>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
-                {ACTIVE_EXPERIMENT_CATALOG.map(spec => {
+                {GALLERY_CATALOG.map(spec => {
                   const active = spec.id === galleryUi;
                   return (
                     <button

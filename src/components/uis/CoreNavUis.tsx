@@ -366,7 +366,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
               <section key={lane.key} className="flex flex-col space-y-3">
                 <div className="flex items-center justify-between border-b-2 border-slate-300/80 pb-2 px-1">
                   <div className="flex items-center gap-2">
-                    <span className={`h-2.5 w-2.5 rounded-full ${isNeutral ? 'bg-zinc-600' : lane.dotColor}`} />
+                    <span className={`h-2.5 w-2.5 rounded-full ${isNeutral ? 'bg-zinc-600' : 'bg-[#026aa7]'}`} />
                     <h2 className="text-base font-semibold text-[#172b4d]">{lane.title}</h2>
                   </div>
                   <span className="text-sm font-medium text-slate-500 tabular-nums">

@@ -18,6 +18,7 @@ import { generateBalancedUiOrder } from '../core/sessionEngine';
 import {
   ACTIVE_EXPERIMENT_CATALOG,
   ACTIVE_EXPERIMENT_UI_IDS,
+  UI_CATALOG,
   UI_CATALOG_MAP
 } from '../data/uiCatalog';
 import type {
@@ -40,9 +41,7 @@ interface StudioWorkbenchProps {
   onDiscardSaved: () => void;
 }
 
-const ACTIVE_CATEGORIES: UiGroupCategory[] = Array.from(
-  new Set(ACTIVE_EXPERIMENT_CATALOG.map(u => u.category))
-);
+type CatalogScope = 'active' | 'all';
 
 const UiSilhouettePreview: React.FC<{ uiId: UiVariantId; accentHex: string }> = ({
   uiId,
@@ -467,6 +466,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
   onDiscardSaved
 }) => {
   const [categoryFilter, setCategoryFilter] = useState<UiGroupCategory | 'すべて'>('すべて');
+  const [catalogScope, setCatalogScope] = useState<CatalogScope>('all');
   const [copiedUrlNotice, setCopiedUrlNotice] = useState<boolean>(false);
 
   const handleCopyParticipantUrl = () => {
@@ -525,10 +525,14 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
     });
   };
 
+  const scopedCatalog = catalogScope === 'all' ? UI_CATALOG : ACTIVE_EXPERIMENT_CATALOG;
+  const scopedCategories: UiGroupCategory[] = Array.from(
+    new Set(scopedCatalog.map(u => u.category))
+  );
   const visibleCatalog =
     categoryFilter === 'すべて'
-      ? ACTIVE_EXPERIMENT_CATALOG
-      : ACTIVE_EXPERIMENT_CATALOG.filter(u => u.category === categoryFilter);
+      ? scopedCatalog
+      : scopedCatalog.filter(u => u.category === categoryFilter);
 
   const totalTrials = practiceCount + enabledUiIds.length * trialsPerBlock;
   const estMinutes = Math.max(2, Math.round(totalTrials * 0.45 + enabledUiIds.length * 0.7));
@@ -567,7 +571,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
               className="ui-control inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:border-[#1d4ed8] whitespace-nowrap cursor-pointer"
             >
               <Eye className="h-4 w-4 text-slate-700" aria-hidden="true" />
-              <span>採用{ACTIVE_EXPERIMENT_CATALOG.length}種UIギャラリー</span>
+              <span>全{UI_CATALOG.length}種UIギャラリー</span>
             </button>
             <button
               type="button"
@@ -856,8 +860,34 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {(['すべて', ...ACTIVE_CATEGORIES] as const).map(cat => (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="mr-2 inline-flex overflow-hidden rounded-lg border border-slate-300 bg-white" role="radiogroup" aria-label="一覧の表示範囲">
+              {(
+                [
+                  { v: 'active', label: `採用${ACTIVE_EXPERIMENT_CATALOG.length}種` },
+                  { v: 'all', label: `全${UI_CATALOG.length}種` }
+                ] as const
+              ).map(opt => (
+                <button
+                  key={opt.v}
+                  type="button"
+                  role="radio"
+                  aria-checked={catalogScope === opt.v}
+                  onClick={() => {
+                    setCatalogScope(opt.v);
+                    setCategoryFilter('すべて');
+                  }}
+                  className={`ui-control px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                    catalogScope === opt.v
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            {(['すべて', ...scopedCategories] as const).map(cat => (
               <button
                 key={cat}
                 type="button"
@@ -919,8 +949,15 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-sm">
-                  <span className="rounded-md bg-blue-50 px-2.5 py-0.5 font-medium text-[#1d4ed8] whitespace-nowrap">
-                    {spec.category}
+                  <span className="flex items-center gap-1.5">
+                    <span className="rounded-md bg-blue-50 px-2.5 py-0.5 font-medium text-[#1d4ed8] whitespace-nowrap">
+                      {spec.category}
+                    </span>
+                    {!ACTIVE_EXPERIMENT_UI_IDS.includes(spec.id) && (
+                      <span className="rounded-md border border-slate-300 px-2 py-0.5 font-medium text-slate-600 whitespace-nowrap">
+                        不採用
+                      </span>
+                    )}
                   </span>
                   <button
                     type="button"
