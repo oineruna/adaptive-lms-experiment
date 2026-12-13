@@ -78,6 +78,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <span className="rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-semibold text-[#1d4ed8]">
                   最選好：{session.finalPreference.favoriteUiId.toUpperCase()}（{UI_CATALOG_MAP[session.finalPreference.favoriteUiId]?.shortLabel}）
                 </span>
+                {session.finalPreference.fastestUiId && (
+                  <span className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-semibold text-[#b45309]">
+                    体感最速：{session.finalPreference.fastestUiId.toUpperCase()}（{UI_CATALOG_MAP[session.finalPreference.fastestUiId]?.shortLabel}）
+                  </span>
+                )}
                 <span className="rounded-md border border-teal-200 bg-teal-50 px-2.5 py-0.5 font-semibold text-[#0f766e]">
                   最操作性：{session.finalPreference.easiestUiId.toUpperCase()}（{UI_CATALOG_MAP[session.finalPreference.easiestUiId]?.shortLabel}）
                 </span>

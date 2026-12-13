@@ -1039,9 +1039,9 @@ export default function App() {
   };
 
   const handleOpenGallery = (startUiId: UiVariantId) => {
-    const allowedStart = ACTIVE_EXPERIMENT_UI_IDS.includes(startUiId)
+    const allowedStart = GALLERY_CATALOG.some(u => u.id === startUiId)
       ? startUiId
-      : ACTIVE_EXPERIMENT_UI_IDS[0];
+      : GALLERY_CATALOG[0].id;
     setGalleryUi(allowedStart);
     setGallerySelectedItem(null);
     setGalleryFeedback('');
@@ -1076,7 +1076,7 @@ export default function App() {
     GALLERY_CATALOG[0];
 
   const switchGalleryUi = (nextId: UiVariantId) => {
-    if (!ACTIVE_EXPERIMENT_UI_IDS.includes(nextId)) return;
+    if (!GALLERY_CATALOG.some(u => u.id === nextId)) return;
     setGalleryUi(nextId);
     setGallerySelectedItem(null);
     setGalleryFeedback('');
@@ -1392,6 +1392,7 @@ export default function App() {
         const lastUi = session.uiOrder[session.uiOrder.length - 1] ?? firstUi;
         handleFinalPreferenceSubmit({
           favoriteUiId: firstUi,
+          fastestUiId: firstUi,
           easiestUiId: firstUi,
           hardestUiId: lastUi,
           reasonNote: '[DEBUG_SKIP]',
@@ -1484,12 +1485,13 @@ export default function App() {
           {galleryPickerOpen && (
             <div className="animate-panel-reveal mb-2 max-h-[60vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl">
               <div className="mb-2 flex items-center justify-between border-b border-slate-200 pb-2 text-sm font-bold text-slate-900">
-                <span>採用{GALLERY_CATALOG.length}種UIダイレクト切替</span>
+                <span>全{GALLERY_CATALOG.length}種UIダイレクト切替</span>
                 <span className="text-slate-500">クリックで即切替</span>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {GALLERY_CATALOG.map(spec => {
                   const active = spec.id === galleryUi;
+                  const isAdopted = ACTIVE_EXPERIMENT_UI_IDS.includes(spec.id);
                   return (
                     <button
                       key={spec.id}
@@ -1501,7 +1503,14 @@ export default function App() {
                           : 'border-zinc-200 bg-zinc-50 text-zinc-800 hover:bg-zinc-100'
                       }`}
                     >
-                      <div>{spec.id.toUpperCase()}：{spec.shortLabel}</div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span>{spec.id.toUpperCase()}：{spec.shortLabel}</span>
+                        {!isAdopted && (
+                          <span className={`text-xs ${active ? 'text-zinc-300' : 'text-zinc-500'}`}>
+                            不採用
+                          </span>
+                        )}
+                      </div>
                       <div className={active ? 'text-zinc-300' : 'text-zinc-500'}>
                         {spec.brandTitle}
                       </div>

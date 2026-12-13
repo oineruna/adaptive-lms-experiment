@@ -78,16 +78,24 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
           {session.finalPreference && (
             <div className="py-4 space-y-2 text-sm">
               <div className="font-semibold text-slate-950">最終比較アンケートの記録内容</div>
-              <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-3 tabular-nums">
+              <div className="grid grid-cols-2 gap-4 pt-1 sm:grid-cols-4 tabular-nums">
                 <div>
                   <div className="text-slate-500">一番好きだった画面</div>
                   <div className="mt-1 text-base font-semibold text-[#1d4ed8]">
                     画面 {session.uiOrder.indexOf(session.finalPreference.favoriteUiId) + 1}
                   </div>
                 </div>
+                {session.finalPreference.fastestUiId && (
+                  <div>
+                    <div className="text-slate-500">一番速く終わった画面</div>
+                    <div className="mt-1 text-base font-semibold text-[#b45309]">
+                      画面 {session.uiOrder.indexOf(session.finalPreference.fastestUiId) + 1}
+                    </div>
+                  </div>
+                )}
                 <div>
                   <div className="text-slate-500">一番使いやすかった画面</div>
-                  <div className="mt-1 text-base font-semibold text-[#1e40af]">
+                  <div className="mt-1 text-base font-semibold text-[#0f766e]">
                     画面 {session.uiOrder.indexOf(session.finalPreference.easiestUiId) + 1}
                   </div>
                 </div>

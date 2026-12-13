@@ -335,6 +335,7 @@ export interface ExperimentConfig {
 
 export interface FinalPreferenceSurveyResponse {
   favoriteUiId: UiVariantId;
+  fastestUiId?: UiVariantId;
   easiestUiId: UiVariantId;
   hardestUiId: UiVariantId;
   preferredLayoutStyle?: 'list-table' | 'card-board' | 'no-preference';

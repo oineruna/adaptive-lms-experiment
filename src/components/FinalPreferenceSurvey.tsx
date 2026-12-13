@@ -269,6 +269,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
   onSubmit
 }) => {
   const [favoriteUiId, setFavoriteUiId] = useState<UiVariantId | null>(null);
+  const [fastestUiId, setFastestUiId] = useState<UiVariantId | null>(null);
   const [easiestUiId, setEasiestUiId] = useState<UiVariantId | null>(null);
   const [hardestUiId, setHardestUiId] = useState<UiVariantId | null>(null);
   const [preferredLayoutStyle, setPreferredLayoutStyle] = useState<
@@ -285,6 +286,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
 
   const allAnswered = Boolean(
     favoriteUiId &&
+      fastestUiId &&
       easiestUiId &&
       hardestUiId &&
       preferredLayoutStyle &&
@@ -296,6 +298,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
     e.preventDefault();
     if (
       !favoriteUiId ||
+      !fastestUiId ||
       !easiestUiId ||
       !hardestUiId ||
       !preferredLayoutStyle ||
@@ -308,6 +311,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
     setSubmitted(true);
     onSubmit({
       favoriteUiId,
+      fastestUiId,
       easiestUiId,
       hardestUiId,
       preferredLayoutStyle,
@@ -324,20 +328,24 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
     subtitle: string,
     selected: UiVariantId | null,
     onSelect: (id: UiVariantId) => void,
-    accentMode: 'blue' | 'teal' | 'rose'
+    accentMode: 'blue' | 'amber' | 'teal' | 'rose'
   ) => {
     const activeStyles =
       accentMode === 'blue'
         ? 'border-2 border-[#1d4ed8] bg-blue-50/70'
-        : accentMode === 'teal'
-          ? 'border-2 border-[#0f766e] bg-teal-50/70'
-          : 'border-2 border-rose-600 bg-rose-50/70';
+        : accentMode === 'amber'
+          ? 'border-2 border-[#b45309] bg-amber-50/70'
+          : accentMode === 'teal'
+            ? 'border-2 border-[#0f766e] bg-teal-50/70'
+            : 'border-2 border-rose-600 bg-rose-50/70';
     const badgeStyles =
       accentMode === 'blue'
         ? 'text-[#1d4ed8]'
-        : accentMode === 'teal'
-          ? 'text-[#0f766e]'
-          : 'text-rose-700';
+        : accentMode === 'amber'
+          ? 'text-[#b45309]'
+          : accentMode === 'teal'
+            ? 'text-[#0f766e]'
+            : 'text-rose-700';
 
     return (
       <fieldset className="py-4 space-y-4">
@@ -419,15 +427,24 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
 
           {renderPickerSection(
             'Q2',
-            '一番操作しやすい・目的の項目を見つけやすいと感じた画面はどれですか？',
+            '一番速く作業が終わったと感じた画面はどれですか？',
             '1つ選択（必須・Q1と同じでも可）',
+            fastestUiId,
+            setFastestUiId,
+            'amber'
+          )}
+
+          {renderPickerSection(
+            'Q3',
+            '一番操作しやすい・目的の項目を見つけやすいと感じた画面はどれですか？',
+            '1つ選択（必須・Q1・Q2と同じでも可）',
             easiestUiId,
             setEasiestUiId,
             'teal'
           )}
 
           {renderPickerSection(
-            'Q3',
+            'Q4',
             '一番使いにくい・苦手だと感じた画面はどれですか？',
             '1つ選択（必須）',
             hardestUiId,
@@ -438,7 +455,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           <fieldset className="py-4 space-y-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div className="text-sm font-semibold text-slate-950">
-                Q4. 普段よく使うツール・画面の傾向について教えてください
+                Q5. 普段よく使うツール・画面の傾向について教えてください
               </div>
               <span className="text-sm text-slate-500">各 1 つ選択（必須）</span>
             </div>
@@ -547,7 +564,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
 
           <div className="py-4 space-y-2">
             <label htmlFor="final-pref-reason" className="block text-sm font-semibold text-slate-950">
-              Q5. 選んだ理由や，画面の違いで印象に残った点（任意）
+              Q6. 選んだ理由や，画面の違いで印象に残った点（任意）
             </label>
             <textarea
               id="final-pref-reason"
@@ -564,7 +581,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           <span className="text-sm text-slate-600">
             {allAnswered
               ? '必須項目がすべて選択されました．送信して実験を完了できます．'
-              : 'Q1〜Q4 の必須項目をすべて選ぶと送信ボタンが有効になります．'}
+              : 'Q1〜Q5 の必須項目をすべて選ぶと送信ボタンが有効になります．'}
           </span>
           <button
             type="submit"
