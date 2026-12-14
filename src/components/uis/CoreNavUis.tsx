@@ -416,11 +416,11 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
         {selectedItem && (
           <div
             onClick={onBackToList}
-            className="animate-backdrop-fade fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-950/40 p-4 pt-14 sm:p-8"
+            className="animate-backdrop-fade fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-slate-950/40 px-4 pt-16 pb-6 sm:px-8"
           >
             <div
               onClick={e => e.stopPropagation()}
-              className="animate-panel-reveal relative w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl"
+              className="animate-panel-reveal relative w-full max-w-3xl rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl"
             >
               <SharedDetailPanel
                 item={selectedItem}

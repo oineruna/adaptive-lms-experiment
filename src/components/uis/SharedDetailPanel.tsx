@@ -35,7 +35,7 @@ function metaLabelForDomain(domain: WorkItem['domain']): string {
     case 'announcements':
       return '日時';
     case 'alerts':
-      return '区分';
+      return '配信枠';
   }
 }
 
@@ -634,14 +634,14 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_230px] items-start">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_220px] items-start">
           <div className="space-y-4">
             <div className="flex flex-wrap gap-2 text-sm">
               <span className="rounded bg-[#dfe1e6] px-2.5 py-1 font-medium text-[#172b4d]">
-                科目：{item.contextLabel}
+                関連：{item.contextLabel}
               </span>
               <span className="rounded bg-sky-100 px-2.5 py-1 font-medium text-sky-900 tabular-nums">
-                期日：{item.dateLabel}
+                {metaLabelForDomain(item.domain)}：{item.dateLabel}
               </span>
             </div>
 
@@ -654,7 +654,7 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
 
             <div className="space-y-2">
               <div className="text-sm font-semibold text-[#44546f]">{item.settingLabel}</div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={item.settingLabel}>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label={item.settingLabel}>
                 {item.options.map(opt => {
                   const active = chosen === opt;
                   return (
@@ -662,10 +662,10 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
                       key={opt}
                       type="button"
                       onClick={() => handleChoose(opt)}
-                      className={`ui-control rounded-md border px-4 py-2.5 text-left text-sm cursor-pointer ${
+                      className={`ui-control rounded-md border-2 px-3.5 py-2.5 text-left text-sm whitespace-nowrap cursor-pointer ${
                         active
-                          ? 'border-2 border-[#0c66e4] bg-sky-50 font-semibold text-[#09326c]'
-                          : 'border-slate-300 bg-white text-[#172b4d] hover:bg-slate-50'
+                          ? 'border-[#0c66e4] bg-sky-50 font-semibold text-[#09326c]'
+                          : 'border-slate-200 bg-white font-medium text-[#172b4d] hover:border-slate-300 hover:bg-slate-50'
                       }`}
                     >
                       {opt}

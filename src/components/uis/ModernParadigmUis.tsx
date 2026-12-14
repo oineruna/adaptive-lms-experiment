@@ -27,7 +27,7 @@ function metricUnitLabel(domain: WorkItem['domain']): string {
     case 'announcements':
       return '日時';
     case 'alerts':
-      return '区分';
+      return '配信枠';
   }
 }
 

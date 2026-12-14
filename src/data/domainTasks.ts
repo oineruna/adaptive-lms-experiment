@@ -465,7 +465,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
     {
       title: '休講変更通知',
       contextLabel: '教務システム',
-      dateLabel: '緊急連絡',
+      dateLabel: '08:00 配信',
       urgency: 'urgent',
       statusLabel: '設定確認',
       description: '当日の休講や試験会場変更の通知設定ページです．',
@@ -476,7 +476,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
     {
       title: '成績公開通知',
       contextLabel: '学務システム',
-      dateLabel: '重要連絡',
+      dateLabel: '09:30 配信',
       urgency: 'urgent',
       statusLabel: '設定確認',
       description: '成績公開や履修修正期限の通知設定ページです．',
@@ -487,7 +487,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
     {
       title: '認証検知通知',
       contextLabel: 'セキュリティ室',
-      dateLabel: '安全通知',
+      dateLabel: '11:00 配信',
       urgency: 'urgent',
       statusLabel: '設定確認',
       description: '学外端末からのログイン検知時の通知設定ページです．',
@@ -498,7 +498,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
     {
       title: '課題差戻通知',
       contextLabel: '採点モジュール',
-      dateLabel: '課題関連',
+      dateLabel: '12:30 配信',
       urgency: 'normal',
       statusLabel: '設定確認',
       description: '提出済み課題への教員コメント通知の設定ページです．',
@@ -509,7 +509,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
     {
       title: '単位不足通知',
       contextLabel: '履修判定',
-      dateLabel: '履修関連',
+      dateLabel: '15:00 配信',
       urgency: 'normal',
       statusLabel: '設定確認',
       description: '卒業要件の自動判定結果の通知設定ページです．',
@@ -520,7 +520,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
     {
       title: '設備利用通知',
       contextLabel: '施設管理',
-      dateLabel: '予約関連',
+      dateLabel: '17:00 配信',
       urgency: 'done',
       statusLabel: '設定確認',
       description: '計算ノードの予約時間・終了前通知の設定ページです．',
@@ -531,7 +531,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
     {
       title: '補講日程通知',
       contextLabel: '教務システム',
-      dateLabel: '補講連絡',
+      dateLabel: '19:00 配信',
       urgency: 'normal',
       statusLabel: '設定確認',
       description: '休講に伴う補講日時の決定通知設定ページです．',
@@ -542,7 +542,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
     {
       title: '奨学振込通知',
       contextLabel: '学生支援室',
-      dateLabel: '給付関連',
+      dateLabel: '21:00 配信',
       urgency: 'normal',
       statusLabel: '設定確認',
       description: '奨学金振込予定および継続書類の通知設定ページです．',
@@ -553,7 +553,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
     {
       title: '試験座席通知',
       contextLabel: '試験運営課',
-      dateLabel: '試験関連',
+      dateLabel: '22:00 配信',
       urgency: 'urgent',
       statusLabel: '設定確認',
       description: '定期試験の教室・座席指定の公開通知設定ページです．',
@@ -564,7 +564,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
     {
       title: '図書返却通知',
       contextLabel: '附属図書館',
-      dateLabel: '貸出関連',
+      dateLabel: '23:00 配信',
       urgency: 'done',
       statusLabel: '設定確認',
       description: '貸出図書の返却期限リマインダー設定ページです．',
@@ -583,7 +583,7 @@ const COMPARE_DEADLINES_URGENT = ['明日 18:00', '2日後', '3日後', '4日後
 const COMPARE_DEADLINES_LATEST = ['14日後', '明日 18:00', '2日後', '3日後', '4日後', '5日後', '7日後', '10日後'];
 const COURSE_SLOTS = ['月曜 2限', '月曜 4限', '火曜 2限', '火曜 3限', '水曜 1限', '水曜 3限', '木曜 1限', '金曜 2限'];
 const ANNOUNCE_SLOTS = ['月曜 13:00', '月曜 16:00', '火曜 10:30', '火曜 14:30', '水曜 10:00', '水曜 15:00', '木曜 11:00', '金曜 14:00'];
-const ALERT_SLOTS = ['緊急連絡', '重要連絡', '安全通知', '課題関連', '履修関連', '予約関連', '補講連絡', '給付関連'];
+const ALERT_SLOTS = ['08:00 配信', '09:30 配信', '11:00 配信', '12:30 配信', '15:00 配信', '17:00 配信', '19:00 配信', '21:00 配信'];
 
 function getActivePool(domain: DomainAreaId): SeedTemplate[] {
   return DOMAIN_POOL[domain].slice(0, ITEMS_PER_DOMAIN);
