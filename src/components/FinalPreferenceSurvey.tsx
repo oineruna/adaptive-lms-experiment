@@ -1,7 +1,19 @@
-import React, { useState } from 'react';
-import { CheckSquare, ClipboardList } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { CheckSquare, ClipboardList, X, ZoomIn } from 'lucide-react';
 import { UI_CATALOG_MAP } from '../data/uiCatalog';
 import type { FinalPreferenceSurveyResponse, UiVariantId } from '../types/experiment';
+
+const REAL_SCREENSHOT_UIS = new Set<UiVariantId>([
+  'u00',
+  'u02',
+  'u15',
+  'u26',
+  'u27',
+  'u30',
+  'u32',
+  'u33',
+  'u34'
+]);
 
 interface FinalPreferenceSurveyProps {
   uiOrder: UiVariantId[];
@@ -295,6 +307,18 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
   >(null);
   const [reasonNote, setReasonNote] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
+  const [zoomedPreview, setZoomedPreview] = useState<{ uiId: UiVariantId; index: number } | null>(
+    null
+  );
+
+  useEffect(() => {
+    if (!zoomedPreview) return;
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setZoomedPreview(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomedPreview]);
 
   const allAnswered = Boolean(
     favoriteUiId &&
@@ -349,70 +373,110 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
   const renderPickerSection = (
     stepNum: string,
     title: string,
-    subtitle: string,
+    ruleBadge: string,
+    extraNote: string | null,
     selected: UiVariantId | null,
     onSelect: (id: UiVariantId) => void,
     accentMode: 'blue' | 'amber' | 'teal' | 'rose'
   ) => {
     const activeStyles =
       accentMode === 'blue'
-        ? 'border-2 border-[#1d4ed8] bg-blue-50/70'
+        ? 'border-2 border-[#1d4ed8] bg-blue-50/75 shadow-[0_0_0_2px_rgba(29,78,216,0.12)]'
         : accentMode === 'amber'
-          ? 'border-2 border-[#b45309] bg-amber-50/70'
+          ? 'border-2 border-[#b45309] bg-amber-50/75 shadow-[0_0_0_2px_rgba(180,83,9,0.12)]'
           : accentMode === 'teal'
-            ? 'border-2 border-[#0f766e] bg-teal-50/70'
-            : 'border-2 border-rose-600 bg-rose-50/70';
+            ? 'border-2 border-[#0f766e] bg-teal-50/75 shadow-[0_0_0_2px_rgba(15,118,110,0.12)]'
+            : 'border-2 border-rose-600 bg-rose-50/75 shadow-[0_0_0_2px_rgba(225,29,72,0.12)]';
     const badgeStyles =
       accentMode === 'blue'
-        ? 'text-[#1d4ed8]'
+        ? 'bg-[#1d4ed8] text-white'
         : accentMode === 'amber'
-          ? 'text-[#b45309]'
+          ? 'bg-[#b45309] text-white'
           : accentMode === 'teal'
-            ? 'text-[#0f766e]'
-            : 'text-rose-700';
+            ? 'bg-[#0f766e] text-white'
+            : 'bg-rose-600 text-white';
 
     return (
-      <fieldset className="py-4 space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div className="text-sm font-semibold text-slate-950">
+      <fieldset className="py-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="text-[15px] font-semibold text-slate-950">
             {stepNum}. {title}
           </div>
-          <span className="text-sm text-slate-500">{subtitle}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-md border border-blue-300 bg-blue-50 px-3 py-1 text-sm font-bold text-[#1d4ed8] whitespace-nowrap">
+              {ruleBadge}
+            </span>
+            {extraNote && (
+              <span className="text-sm font-medium text-slate-600 whitespace-nowrap">
+                {extraNote}
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {uiOrder.map((uiId, idx) => {
             const isSelected = selected === uiId;
+            const hasScreenshot = REAL_SCREENSHOT_UIS.has(uiId);
             return (
-              <button
-                key={uiId}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => onSelect(uiId)}
-                className={`ui-control relative flex flex-col gap-2 rounded-lg border p-3 text-left cursor-pointer ${
-                  isSelected
-                    ? activeStyles
-                    : 'border-slate-200 bg-white hover:border-slate-400'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-slate-900 tabular-nums">
-                    画面 {idx + 1}
-                  </span>
-                  {isSelected && (
-                    <span
-                      className={`inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap ${badgeStyles}`}
-                    >
-                      <CheckSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>選択中</span>
+              <div key={uiId} className="relative group">
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => onSelect(uiId)}
+                  className={`ui-control flex w-full flex-col gap-2.5 rounded-xl border p-3 text-left cursor-pointer ${
+                    isSelected
+                      ? activeStyles
+                      : 'border-slate-200 bg-white hover:border-slate-400 hover:shadow-xs'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 pr-14">
+                    <span className="text-sm font-bold text-slate-900 tabular-nums">
+                      画面 {idx + 1}
                     </span>
+                    {isSelected && (
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-sm font-semibold whitespace-nowrap ${badgeStyles}`}
+                      >
+                        <CheckSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>選択中</span>
+                      </span>
+                    )}
+                  </div>
+
+                  {hasScreenshot ? (
+                    <div className="aspect-[16/9.5] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                      <img
+                        src={`/ui-thumbs/${uiId}.png`}
+                        alt={`画面 ${idx + 1} ${participantFriendlyCaption(uiId)} の実画面プレビュー`}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-top"
+                      />
+                    </div>
+                  ) : (
+                    <MiniPreviewThumb uiId={uiId} />
                   )}
-                </div>
-                <MiniPreviewThumb uiId={uiId} />
-                <div className="text-sm font-medium text-slate-700 leading-snug">
-                  {participantFriendlyCaption(uiId)}
-                </div>
-              </button>
+
+                  <div className="text-sm font-semibold text-slate-800 leading-snug">
+                    {participantFriendlyCaption(uiId)}
+                  </div>
+                </button>
+
+                {hasScreenshot && (
+                  <button
+                    type="button"
+                    aria-label={`画面 ${idx + 1} を拡大表示`}
+                    onClick={e => {
+                      e.stopPropagation();
+                      setZoomedPreview({ uiId, index: idx });
+                    }}
+                    className="ui-control absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white/95 px-2 py-1 text-sm font-semibold text-slate-700 shadow-xs hover:border-[#1d4ed8] hover:text-[#1d4ed8] whitespace-nowrap cursor-pointer"
+                  >
+                    <ZoomIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>拡大</span>
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
@@ -443,7 +507,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           {renderPickerSection(
             'Q1',
             '一番好き・また使いたいと思った画面はどれですか？',
-            '1つ選択（必須）',
+            '1つだけ選択（必須）',
+            null,
             favoriteUiId,
             setFavoriteUiId,
             'blue'
@@ -452,7 +517,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           {renderPickerSection(
             'Q2',
             '一番速く作業が終わったと感じた画面はどれですか？',
-            '1つ選択（必須・Q1と同じでも可）',
+            '1つだけ選択（必須）',
+            '※Q1と同じでも可',
             fastestUiId,
             setFastestUiId,
             'amber'
@@ -461,7 +527,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           {renderPickerSection(
             'Q3',
             '一番操作しやすい・目的の項目を見つけやすいと感じた画面はどれですか？',
-            '1つ選択（必須・Q1・Q2と同じでも可）',
+            '1つだけ選択（必須）',
+            '※Q1・Q2と同じでも可',
             easiestUiId,
             setEasiestUiId,
             'teal'
@@ -470,18 +537,21 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           {renderPickerSection(
             'Q4',
             '一番使いにくい・苦手だと感じた画面はどれですか？',
-            '1つ選択（必須）',
+            '1つだけ選択（必須）',
+            null,
             hardestUiId,
             setHardestUiId,
             'rose'
           )}
 
-          <fieldset className="py-4 space-y-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <div className="text-sm font-semibold text-slate-950">
+          <fieldset className="py-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="text-[15px] font-semibold text-slate-950">
                 Q5. 普段よく使うツール・画面の傾向について教えてください
               </div>
-              <span className="text-sm text-slate-500">各 1 つ選択（必須）</span>
+              <span className="inline-flex items-center rounded-md border border-blue-300 bg-blue-50 px-3 py-1 text-sm font-bold text-[#1d4ed8] whitespace-nowrap">
+                各項目 1つ選択（必須）
+              </span>
             </div>
 
             <div className="space-y-3">
@@ -586,12 +656,14 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             </div>
           </fieldset>
 
-          <fieldset className="py-4 space-y-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <div className="text-sm font-semibold text-slate-950">
+          <fieldset className="py-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="text-[15px] font-semibold text-slate-950">
                 Q6. 参加者基本情報（統計集計用・匿名）
               </div>
-              <span className="text-sm text-slate-500">各 1 つ選択（必須・回答しない可）</span>
+              <span className="inline-flex items-center rounded-md border border-blue-300 bg-blue-50 px-3 py-1 text-sm font-bold text-[#1d4ed8] whitespace-nowrap">
+                各項目 1つ選択（必須・回答しない可）
+              </span>
             </div>
 
             <div className="space-y-3">
@@ -724,10 +796,15 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             </div>
           </fieldset>
 
-          <div className="py-4 space-y-2">
-            <label htmlFor="final-pref-reason" className="block text-sm font-semibold text-slate-950">
-              Q7. 選んだ理由や，画面の違いで印象に残った点（任意）
-            </label>
+          <div className="py-5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="final-pref-reason" className="block text-[15px] font-semibold text-slate-950">
+                Q7. 選んだ理由や，画面の違いで印象に残った点
+              </label>
+              <span className="inline-flex items-center rounded-md border border-slate-300 bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 whitespace-nowrap">
+                自由記述（任意）
+              </span>
+            </div>
             <textarea
               id="final-pref-reason"
               rows={3}
@@ -754,6 +831,47 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           </button>
         </div>
       </form>
+
+      {zoomedPreview && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`画面 ${zoomedPreview.index + 1} の拡大プレビュー`}
+          onClick={() => setZoomedPreview(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 sm:p-8"
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            className="w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-3.5">
+              <div className="flex items-center gap-2.5">
+                <span className="rounded-md bg-slate-900 px-2.5 py-0.5 text-sm font-bold text-white tabular-nums">
+                  画面 {zoomedPreview.index + 1}
+                </span>
+                <span className="text-base font-semibold text-slate-950">
+                  {participantFriendlyCaption(zoomedPreview.uiId)}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setZoomedPreview(null)}
+                className="ui-control inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 whitespace-nowrap cursor-pointer"
+              >
+                <X className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>閉じる</span>
+              </button>
+            </div>
+            <div className="bg-slate-100 p-4">
+              <img
+                src={`/ui-thumbs/${zoomedPreview.uiId}.png`}
+                alt={`画面 ${zoomedPreview.index + 1} ${participantFriendlyCaption(zoomedPreview.uiId)} の拡大画像`}
+                className="mx-auto max-h-[76vh] w-full rounded-lg border border-slate-300 bg-white object-contain shadow-xs"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

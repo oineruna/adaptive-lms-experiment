@@ -109,13 +109,16 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
               直前の画面（画面 {blockIndex + 1}：{spec.brandTitle}）についての評価
             </h1>
           </div>
-          <div className="flex items-center gap-3 text-sm text-slate-600 tabular-nums">
+          <div className="flex items-center gap-2.5">
             {revertedInBlock && (
-              <span className="font-medium text-[#1e40af] whitespace-nowrap">
+              <span className="font-medium text-[#1e40af] whitespace-nowrap text-sm">
                 標準表示へ戻し済み
               </span>
             )}
-            <span className="font-semibold text-slate-700 whitespace-nowrap">
+            <span className="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
+              Q1〜Q5：各1つ選択（必須）
+            </span>
+            <span className="font-semibold text-slate-700 whitespace-nowrap text-sm tabular-nums">
               {blockIndex + 1} / {totalBlocks}
             </span>
           </div>
@@ -165,10 +168,15 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
 
             {/* Q5: 適応採択意思（マウス2択・必須） */}
             <fieldset className="py-2.5 space-y-1.5">
-              <div className="text-sm font-semibold leading-relaxed text-slate-900">
-                {triggerMode === 'history-triggered'
-                  ? `Q5. 普段の大学ポータルがこの画面（${spec.brandTitle}）へ自動切替されたらどうしますか？（必須）`
-                  : `Q5. 普段の大学ポータルがこの画面構成（${spec.brandTitle}）に変更されたらどうしますか？（必須）`}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-sm font-semibold leading-relaxed text-slate-900">
+                  {triggerMode === 'history-triggered'
+                    ? `Q5. 普段の大学ポータルがこの画面（${spec.brandTitle}）へ自動切替されたらどうしますか？`
+                    : `Q5. 普段の大学ポータルがこの画面構成（${spec.brandTitle}）に変更されたらどうしますか？`}
+                </div>
+                <span className="inline-flex items-center rounded-md border border-blue-300 bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
+                  1つ選択（必須）
+                </span>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label="適応採択意思">
                 <button
@@ -205,9 +213,14 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
             {/* 印象の要因チップ（極性付き：良かった点 / 気になった点，各項目排他） */}
             <div className="py-2.5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-medium text-slate-700 whitespace-nowrap">
-                  良かった点（任意・複数可）：
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-slate-800 whitespace-nowrap">
+                    良かった点
+                  </span>
+                  <span className="inline-flex items-center rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-sm font-semibold text-emerald-900 whitespace-nowrap">
+                    複数選択可・任意
+                  </span>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {IMPRESSION_TAG_OPTIONS.map(tag => {
                     const active = positiveTags.includes(tag);
@@ -231,9 +244,14 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-medium text-slate-700 whitespace-nowrap">
-                  気になった点（任意・複数可）：
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-slate-800 whitespace-nowrap">
+                    気になった点
+                  </span>
+                  <span className="inline-flex items-center rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-sm font-semibold text-emerald-900 whitespace-nowrap">
+                    複数選択可・任意
+                  </span>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {IMPRESSION_TAG_OPTIONS.map(tag => {
                     const active = negativeTags.includes(tag);
