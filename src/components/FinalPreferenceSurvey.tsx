@@ -281,6 +281,18 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
   const [portalUsageFrequency, setPortalUsageFrequency] = useState<
     FinalPreferenceSurveyResponse['portalUsageFrequency'] | null
   >(null);
+  const [ageGroup, setAgeGroup] = useState<
+    FinalPreferenceSurveyResponse['ageGroup'] | null
+  >(null);
+  const [gender, setGender] = useState<
+    FinalPreferenceSurveyResponse['gender'] | null
+  >(null);
+  const [handedness, setHandedness] = useState<
+    FinalPreferenceSurveyResponse['handedness'] | null
+  >(null);
+  const [pointingDevice, setPointingDevice] = useState<
+    FinalPreferenceSurveyResponse['pointingDevice'] | null
+  >(null);
   const [reasonNote, setReasonNote] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
 
@@ -291,7 +303,11 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       hardestUiId &&
       preferredLayoutStyle &&
       preferredDensityStyle &&
-      portalUsageFrequency
+      portalUsageFrequency &&
+      ageGroup &&
+      gender &&
+      handedness &&
+      pointingDevice
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -304,6 +320,10 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       !preferredLayoutStyle ||
       !preferredDensityStyle ||
       !portalUsageFrequency ||
+      !ageGroup ||
+      !gender ||
+      !handedness ||
+      !pointingDevice ||
       submitted
     ) {
       return;
@@ -317,6 +337,10 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       preferredLayoutStyle,
       preferredDensityStyle,
       portalUsageFrequency,
+      ageGroup,
+      gender,
+      handedness,
+      pointingDevice,
       reasonNote: reasonNote.trim(),
       submittedAtIso: new Date().toISOString()
     });
@@ -562,9 +586,147 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             </div>
           </fieldset>
 
+          <fieldset className="py-4 space-y-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="text-sm font-semibold text-slate-950">
+                Q6. 参加者基本情報（統計集計用・匿名）
+              </div>
+              <span className="text-sm text-slate-500">各 1 つ選択（必須・回答しない可）</span>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-sm font-medium text-slate-800">1) 年代</span>
+                <div className="grid grid-cols-5 gap-2 sm:w-[480px]" role="radiogroup" aria-label="年代">
+                  {(
+                    [
+                      { v: 'under-20', label: '20歳未満' },
+                      { v: '20-24', label: '20〜24歳' },
+                      { v: '25-29', label: '25〜29歳' },
+                      { v: '30-plus', label: '30歳以上' },
+                      { v: 'no-answer', label: '回答しない' }
+                    ] as const
+                  ).map(opt => {
+                    const active = ageGroup === opt.v;
+                    return (
+                      <button
+                        key={opt.v}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setAgeGroup(opt.v)}
+                        className={`ui-control rounded-md border px-2 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                          active
+                            ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                            : 'border-slate-300 bg-white text-slate-800 hover:border-[#1d4ed8]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-sm font-medium text-slate-800">2) 性別</span>
+                <div className="grid grid-cols-4 gap-2 sm:w-[480px]" role="radiogroup" aria-label="性別">
+                  {(
+                    [
+                      { v: 'male', label: '男性' },
+                      { v: 'female', label: '女性' },
+                      { v: 'other', label: 'その他' },
+                      { v: 'no-answer', label: '回答しない' }
+                    ] as const
+                  ).map(opt => {
+                    const active = gender === opt.v;
+                    return (
+                      <button
+                        key={opt.v}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setGender(opt.v)}
+                        className={`ui-control rounded-md border px-2 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                          active
+                            ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                            : 'border-slate-300 bg-white text-slate-800 hover:border-[#1d4ed8]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-sm font-medium text-slate-800">3) 利き手</span>
+                <div className="grid grid-cols-3 gap-2 sm:w-[480px]" role="radiogroup" aria-label="利き手">
+                  {(
+                    [
+                      { v: 'right', label: '右利き' },
+                      { v: 'left', label: '左利き' },
+                      { v: 'both', label: '両利き' }
+                    ] as const
+                  ).map(opt => {
+                    const active = handedness === opt.v;
+                    return (
+                      <button
+                        key={opt.v}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setHandedness(opt.v)}
+                        className={`ui-control rounded-md border px-3 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                          active
+                            ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                            : 'border-slate-300 bg-white text-slate-800 hover:border-[#1d4ed8]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-sm font-medium text-slate-800">4) 今回の実験で使用した機器</span>
+                <div className="grid grid-cols-3 gap-2 sm:w-[480px]" role="radiogroup" aria-label="使用した機器">
+                  {(
+                    [
+                      { v: 'mouse', label: 'マウス' },
+                      { v: 'trackpad', label: 'トラックパッド' },
+                      { v: 'other', label: 'その他' }
+                    ] as const
+                  ).map(opt => {
+                    const active = pointingDevice === opt.v;
+                    return (
+                      <button
+                        key={opt.v}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setPointingDevice(opt.v)}
+                        className={`ui-control rounded-md border px-3 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                          active
+                            ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                            : 'border-slate-300 bg-white text-slate-800 hover:border-[#1d4ed8]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
           <div className="py-4 space-y-2">
             <label htmlFor="final-pref-reason" className="block text-sm font-semibold text-slate-950">
-              Q6. 選んだ理由や，画面の違いで印象に残った点（任意）
+              Q7. 選んだ理由や，画面の違いで印象に残った点（任意）
             </label>
             <textarea
               id="final-pref-reason"
@@ -581,7 +743,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           <span className="text-sm text-slate-600">
             {allAnswered
               ? '必須項目がすべて選択されました．送信して実験を完了できます．'
-              : 'Q1〜Q5 の必須項目をすべて選ぶと送信ボタンが有効になります．'}
+              : 'Q1〜Q6 の必須項目をすべて選ぶと送信ボタンが有効になります．'}
           </span>
           <button
             type="submit"

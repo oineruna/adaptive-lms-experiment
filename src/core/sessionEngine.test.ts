@@ -160,10 +160,10 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
       expect(wrongRes.reason).toBe('wrong_item');
       rec = wrongRes.updatedRecord;
 
-      if (trial.canRevert) {
+      if (trial.withinBlockIndex === 2) {
         rec = logRevertBaseline(rec, 3600);
       }
-      rec = logItemSelect(rec, trial, target, 4200, { shortcut: !trial.canRevert });
+      rec = logItemSelect(rec, trial, target, 4200, { shortcut: trial.withinBlockIndex !== 2 });
       rec = mergeTelemetrySnapshot(rec, {
         totalMouseClicks: 6,
         mouseDistancePx: 1480.4,
@@ -443,5 +443,56 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     expect(payload.evaluations[0].evaluationDurationMs).toBe(4200);
     expect(payload.evaluations[0].zMean).toBe(-0.707);
     expect(payload.evaluations[1].zMean).toBe(0.707);
+  });
+
+  it('disables canRevert in static mode (M1), covers all 3 task types in 3-trial practice (S1), and orthogonally balances option slots 1/2/3 via 3x3x3 MOLS (S2)', () => {
+    const uis9 = ['u00', 'u02', 'u30', 'u32', 'u33', 'u34', 'u15', 'u26', 'u27'] as const;
+    const session = createExperimentSession({
+      participantId: 'P07',
+      seed: 'mols-3x3x3',
+      enabledUiIds: [...uis9],
+      trialsPerBlock: 3,
+      practiceCount: 3,
+      includeMissTrials: false,
+      triggerMode: 'static',
+      chromeMode: 'distinct-identities',
+      baselineOrderMode: 'balanced-random'
+    });
+
+    // S1: 練習3問で全3タスク型・全3行ゾーン・全3選択肢スロットを網羅
+    const practice = session.plannedTrials.filter(t => t.isPractice);
+    expect(practice).toHaveLength(3);
+    expect(new Set(practice.map(t => t.mission.taskType)).size).toBe(3);
+    expect(new Set(practice.map(t => t.mission.targetRowZone)).size).toBe(3);
+    expect(new Set(practice.map(t => t.mission.targetOptionSlot)).size).toBe(3);
+
+    // M1: static モードでは全本番試行で canRevert === false
+    const main = session.plannedTrials.filter(t => !t.isPractice);
+    expect(main.every(t => t.canRevert === false)).toBe(true);
+
+    // S2: 3x3x3 相互直交ラテン方格（各ブロックで選択肢スロット 1,2,3 各1回，全ペア各3回，かつ実際の項目配列で全8項目同順・厳密一致）
+    const typeOptCounts = new Map<string, number>();
+    const zoneOptCounts = new Map<string, number>();
+    for (let b = 0; b < 9; b++) {
+      const blockTrials = main.filter(t => t.blockIndex === b);
+      expect(new Set(blockTrials.map(t => t.mission.targetOptionSlot)).size).toBe(3);
+      for (const tr of blockTrials) {
+        const slot = tr.mission.targetOptionSlot!;
+        typeOptCounts.set(`${tr.mission.taskType}:${slot}`, (typeOptCounts.get(`${tr.mission.taskType}:${slot}`) ?? 0) + 1);
+        zoneOptCounts.set(`${tr.mission.targetRowZone}:${slot}`, (zoneOptCounts.get(`${tr.mission.targetRowZone}:${slot}`) ?? 0) + 1);
+
+        const items = buildItemsForDomain(tr.mission, tr.mission.domain, `check-${tr.globalIndex}`);
+        // 全8項目で選択肢の並び順が一致し，かつ targetOption が正確に slot 番目にある
+        const firstOrder = items[0].options.join('|');
+        for (const item of items) {
+          expect(item.options.join('|')).toBe(firstOrder);
+          expect(item.options[slot]).toBe(tr.mission.targetOption);
+        }
+      }
+    }
+    expect(typeOptCounts.size).toBe(9);
+    for (const c of typeOptCounts.values()) expect(c).toBe(3);
+    expect(zoneOptCounts.size).toBe(9);
+    for (const c of zoneOptCounts.values()) expect(c).toBe(3);
   });
 });

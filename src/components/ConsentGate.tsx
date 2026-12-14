@@ -7,6 +7,7 @@ interface ConsentGateProps {
   totalTrials: number;
   estMinutes: number;
   showAdminBack?: boolean;
+  wasResetOnReload?: boolean;
   onConsentAndStart: (consentedAtIso: string) => void;
   onBackToWorkbench: () => void;
 }
@@ -16,6 +17,7 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
   totalTrials,
   estMinutes,
   showAdminBack = false,
+  wasResetOnReload = false,
   onConsentAndStart,
   onBackToWorkbench
 }) => {
@@ -31,9 +33,17 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
     <div className="min-h-screen bg-[#f5f6f8] px-6 py-4 text-slate-900 flex items-center justify-center">
       <form
         onSubmit={handleStart}
-        className="animate-stage-enter w-full max-w-3xl rounded-xl border border-slate-300 bg-white p-6 shadow-xs"
+        className="animate-stage-enter w-full max-w-3xl rounded-xl border border-slate-300 bg-white p-5 shadow-xs"
       >
-        <div className="border-b border-slate-200 pb-4">
+        <div className="border-b border-slate-200 pb-3">
+          {wasResetOnReload && (
+            <div
+              role="alert"
+              className="mb-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-semibold text-amber-950"
+            >
+              ページが再読み込みされたため，進行中のデータはリセットされました．最初からやり直してください．
+            </div>
+          )}
           <div className="inline-flex items-center gap-2 text-sm font-medium text-[#1d4ed8]">
             <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>研究参加のご説明および同意確認</span>
@@ -64,24 +74,24 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
 
         {/* 説明本文（内枠カードを廃止し，1px区切り線＋行間1.6へ） */}
         <div className="divide-y divide-slate-200 text-sm leading-relaxed text-slate-700">
-          <section className="py-4 space-y-2">
+          <section className="py-3 space-y-1.5">
             <h2 className="text-sm font-semibold text-slate-950">1. 実験の目的と進め方（マウス専用）</h2>
             <p>
               大学の学習ポータル（履修・課題提出・成績確認など）のさまざまな画面デザインを実際に操作していただき，操作のしやすさや見やすさを評価する実験です．最初に練習課題を行ったあと，本番課題に進みます．各画面の操作が終わるごとに簡単なアンケートに回答していただきます．
             </p>
             <p className="border-l-2 border-[#b45309] pl-3 font-medium text-slate-900">
-              操作条件：本実験はマウス（またはトラックパッド）のみで行ってください．キーボード操作やページ内検索（Ctrl+F 等）は使用しないでください．
+              操作条件：本実験はマウスのみで行ってください．トラックパッド・キーボード操作やページ内検索（Ctrl+F 等）は使用しないでください．
             </p>
           </section>
 
-          <section className="py-4 space-y-2">
+          <section className="py-3 space-y-1.5">
             <h2 className="text-sm font-semibold text-slate-950">2. 記録するデータとプライバシー保護</h2>
             <p>
               実験中は，各課題の操作時間・クリックやマウス移動などの画面操作ログ・アンケート回答を記録します．氏名や学籍番号などの個人を特定する情報は取得せず，匿名化された識別コードのみで管理します．収集したデータは学術研究および論文発表の目的以外には使用しません．
             </p>
           </section>
 
-          <section className="py-4 space-y-2">
+          <section className="py-3 space-y-1.5">
             <h2 className="text-sm font-semibold text-slate-950">3. 任意参加と途中中断の自由</h2>
             <p>
               本実験への参加は完全に任意です．開始前・実験中を問わず，疲労や不快感を感じた場合はいつでも理由を問わず中断・辞退でき，それによる不利益は一切ありません．普段のポータル操作と同様に，落ち着いて確認しながら操作してください．
@@ -90,7 +100,7 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
         </div>
 
         {/* 同意チェック＋開始ボタン（青枠カード廃止） */}
-        <div className="border-t border-slate-200 pt-4 space-y-4">
+        <div className="border-t border-slate-200 pt-3 space-y-3">
           <label className="flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"

@@ -737,6 +737,25 @@ export function buildItemsForDomain(
         }
       });
     }
+
+    // S2: 正解選択肢のボタン位置を 3×3 ラテン方格スロット（1, 2, 3）へ厳密統制
+    // 同一領域の全8項目へ同一順列を適用し，並び順の差異から正解項目が推測されるリークも防ぐ
+    if (mission.targetOptionSlot && activeItems.length > 0) {
+      const baseOptions = activeItems[0].options;
+      if (baseOptions.length >= 4 && baseOptions.includes(mission.targetOption)) {
+        const head = baseOptions[0];
+        const nonTargetRest = shuffleWithRng(
+          baseOptions.slice(1).filter(o => o !== mission.targetOption),
+          rng
+        );
+        const arranged = [head, ...nonTargetRest];
+        const insertIdx = Math.min(Math.max(1, mission.targetOptionSlot), arranged.length);
+        arranged.splice(insertIdx, 0, mission.targetOption);
+        activeItems.forEach(item => {
+          item.options = [...arranged];
+        });
+      }
+    }
   }
 
   const shuffled = shuffleWithRng(activeItems, rng);
@@ -799,7 +818,8 @@ export function buildMissionForSlot(
   forcedTaskType?: TaskType,
   forcedRowZone?: TargetRowZone,
   domainScheduleOffset = 0,
-  explicitBlockScheduleIndex?: number
+  explicitBlockScheduleIndex?: number,
+  forcedOptionSlot?: 1 | 2 | 3
 ): TaskMission {
   const rng = seededRandom(`${seedKey}-mixA-v2-slot-${slotIndex}`);
   const cycleTypes: TaskType[] = ['compare-pick', 'slot-match', 'open-branch'];
@@ -843,6 +863,7 @@ export function buildMissionForSlot(
         targetOption,
         targetDateLabel,
         targetRowZone: forcedRowZone,
+        targetOptionSlot: forcedOptionSlot,
         cueBadge: '点数を見比べて選択',
         shortGoal,
         fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -867,6 +888,7 @@ export function buildMissionForSlot(
       targetOption,
       targetDateLabel,
       targetRowZone: forcedRowZone,
+      targetOptionSlot: forcedOptionSlot,
       cueBadge: '締切を見比べて選択',
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -908,6 +930,7 @@ export function buildMissionForSlot(
       targetOption,
       targetDateLabel: targetSlot,
       targetRowZone: forcedRowZone,
+      targetOptionSlot: forcedOptionSlot,
       cueBadge: `対象枠：${targetSlot}`,
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -942,6 +965,7 @@ export function buildMissionForSlot(
       targetOption,
       targetVerdict,
       targetRowZone: forcedRowZone,
+      targetOptionSlot: forcedOptionSlot,
       cueBadge: '詳細の教員コメントを確認',
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -965,6 +989,7 @@ export function buildMissionForSlot(
       targetOption,
       targetVerdict,
       targetRowZone: forcedRowZone,
+      targetOptionSlot: forcedOptionSlot,
       cueBadge: '詳細のチェック結果を確認',
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -988,6 +1013,7 @@ export function buildMissionForSlot(
       targetOption,
       targetVerdict,
       targetRowZone: forcedRowZone,
+      targetOptionSlot: forcedOptionSlot,
       cueBadge: '詳細の案内を確認',
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -1011,6 +1037,7 @@ export function buildMissionForSlot(
       targetOption,
       targetVerdict,
       targetRowZone: forcedRowZone,
+      targetOptionSlot: forcedOptionSlot,
       cueBadge: '詳細の履修案内を確認',
       shortGoal,
       fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`
@@ -1033,6 +1060,7 @@ export function buildMissionForSlot(
     targetOption,
     targetVerdict,
     targetRowZone: forcedRowZone,
+    targetOptionSlot: forcedOptionSlot,
     cueBadge: '詳細の案内を確認',
     shortGoal,
     fullInstruction: `${DOMAIN_SHORT_LABEL[domain]}で${shortGoal}`

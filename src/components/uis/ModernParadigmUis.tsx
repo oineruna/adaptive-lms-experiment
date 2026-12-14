@@ -596,8 +596,8 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
   // ------------------------------------------------------------------
   if (uiId === 'u30') {
     return (
-      <div className="font-ui-modern animate-stage-enter min-h-screen bg-[#f4f7f8] text-slate-900 pb-4">
-        <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b border-slate-200 bg-[#0f4c5c] text-white px-6 py-2">
+      <div className="font-ui-modern animate-stage-enter flex min-h-full flex-col bg-[#f4f7f8] text-slate-900">
+        <header data-ui-role="nav-container" className="sticky top-0 z-30 shrink-0 border-b border-slate-200 bg-[#0f4c5c] text-white px-6 py-2">
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-2 justify-self-start">
               <PanelRight className="h-5 w-5 text-amber-300 shrink-0" aria-hidden="true" />
@@ -631,59 +631,56 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-6 py-4 space-y-4">
-          <h1 className="text-xl font-semibold text-slate-950">{areaDef.label}</h1>
+        <div className="relative flex-1 pb-4">
+          <div className={selectedItem ? 'lg:pr-[420px]' : ''}>
+            <main className="mx-auto max-w-5xl px-6 py-4 space-y-4">
+              <h1 className="text-xl font-semibold text-slate-950">{areaDef.label}</h1>
 
-          <div data-ui-role="list-container" className="overflow-hidden rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
-            {items.map((item) => {
-              const active = selectedItem?.id === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-ui-role="work-item"
-                  data-ui-key={item.id}
-                  onClick={() => onOpenItem(item)}
-                  className={`ui-control flex w-full items-center justify-between gap-4 px-4 py-3 text-left cursor-pointer ${
-                    active
-                      ? 'bg-[#e6f2f5] border-l-4 border-l-[#0f4c5c]'
-                      : 'hover:bg-slate-50'
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-[15px] font-semibold text-slate-950 whitespace-nowrap">
-                      {item.title}
-                    </span>
-                    <span className="text-sm text-slate-600 truncate">
-                      {item.contextLabel} ・ 現在：{item.currentOption}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-4 shrink-0 text-sm">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 whitespace-nowrap">
-                      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-slate-500" />
-                      {item.statusLabel}
-                    </span>
-                    <span className="font-medium text-[#0f4c5c] tabular-nums whitespace-nowrap">
-                      {item.dateLabel}
-                    </span>
-                    <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                  </div>
-                </button>
-              );
-            })}
+              <div data-ui-role="list-container" className="overflow-hidden rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+                {items.map((item) => {
+                  const active = selectedItem?.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      data-ui-role="work-item"
+                      data-ui-key={item.id}
+                      onClick={() => onOpenItem(item)}
+                      className={`ui-control flex w-full items-center justify-between gap-4 px-4 py-3 text-left cursor-pointer ${
+                        active
+                          ? 'bg-[#e6f2f5] border-l-4 border-l-[#0f4c5c]'
+                          : 'hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="text-[15px] font-semibold text-slate-950 whitespace-nowrap">
+                          {item.title}
+                        </span>
+                        <span className="text-sm text-slate-600 truncate">
+                          {item.contextLabel} ・ 現在：{item.currentOption}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-4 shrink-0 text-sm">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 whitespace-nowrap">
+                          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-slate-500" />
+                          {item.statusLabel}
+                        </span>
+                        <span className="font-medium text-[#0f4c5c] tabular-nums whitespace-nowrap">
+                          {item.dateLabel}
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </main>
           </div>
-        </main>
 
-        {selectedItem && (
-          <>
-            <div
-              aria-hidden="true"
-              onClick={onBackToList}
-              className="animate-backdrop-fade fixed inset-0 top-[57px] z-30 bg-slate-950/30 cursor-pointer"
-            />
+          {selectedItem && (
             <aside
               aria-label={`${selectedItem.title} の詳細設定`}
-              className="animate-drawer-in fixed top-[57px] right-0 bottom-0 z-40 w-full max-w-[420px] border-l border-slate-300 bg-white shadow-2xl overflow-y-auto pb-10"
+              className="animate-drawer-in absolute top-0 right-0 bottom-0 z-30 w-full max-w-[420px] border-l border-slate-300 bg-white shadow-2xl overflow-y-auto pb-8"
             >
               <div className="flex items-center justify-between border-b border-slate-200 bg-[#f8fafb] px-6 py-3">
                 <span className="text-sm font-semibold text-[#0f4c5c] whitespace-nowrap">
@@ -769,8 +766,8 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
               )}
             </div>
           </aside>
-          </>
-        )}
+          )}
+        </div>
       </div>
     );
   }

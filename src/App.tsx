@@ -20,6 +20,7 @@ import { AdaptiveStageRouter } from './components/uis/AdaptiveStageRouter';
 import {
   captureDomSnapshot,
   computeDomDiff,
+  computeRelativeRelation,
   type DomLayoutSnapshot
 } from './core/domMetrics';
 import {
@@ -84,6 +85,7 @@ const STORAGE_KEY = 'adaptive-ui-studio-session-v16';
 const CONFIG_STORAGE_KEY = 'adaptive-ui-studio-draft-config-v13';
 const COMPLETED_LOCK_KEY = 'adaptive-ui-completed-lock-v1';
 const AUTO_PID_SESSION_KEY = 'adaptive-ui-auto-pid-v1';
+const IN_PROGRESS_SESSION_KEY = 'adaptive-ui-in-progress-v1';
 
 // 本番実験で採用する確定 9 UI（Williams 18パターン対応）
 export const MAIN_12_SET: UiVariantId[] = ACTIVE_EXPERIMENT_UI_IDS;
@@ -93,7 +95,7 @@ const DEFAULT_CONFIG: ExperimentConfig = {
   seed: 'study3-dissertation-2026',
   enabledUiIds: MAIN_12_SET,
   trialsPerBlock: 3,
-  practiceCount: 2,
+  practiceCount: 3,
   includeMissTrials: false,
   triggerMode: 'static',
   chromeMode: 'distinct-identities',
@@ -224,6 +226,7 @@ function createEmptyTelemetry(
     maxPauseMs: 0,
     optionChangeClicks: 0,
     firstActionAtMs: null,
+    firstPointerMoveLatencyMs: null,
     windowBlurCount: 0,
     clickIntervalMeanMs: null,
     itemHoverCount: 0,
@@ -233,6 +236,7 @@ function createEmptyTelemetry(
     optimalMouseDistancePx: null,
     mousePathEfficiencyRatio: null,
     maxDeviationPx: null,
+    meanSegmentDeviationPx: null,
     pointerTrajectory: startClickPos ? [[0, startClickPos[0], startClickPos[1]]] : [],
     clickEvents: [],
     actionTrace: [],
@@ -268,25 +272,60 @@ function computeTelemetryDerivedMetrics(t: MutableTelemetry) {
   }
   t.optimalMouseDistancePx = optimalDist > 0 ? Math.round(optimalDist) : null;
 
-  // 最大逸脱距離（始点→終点直線からの最大垂線距離，クリック間セグメントごと）
+  // M4: クリック間セグメントごとの最大逸脱距離（MD: Maximum Deviation）を厳密算出
+  // 1試行内の各移動区間（Start→Nav, Nav→Item, Item→Option, Option→Save 等）ごとに
+  // その区間の始点→終点直線からの最大垂線距離を計算し，最大値と区間平均を記録する
   const traj = t.pointerTrajectory ?? [];
-  let maxDev = 0;
-  if (traj.length >= 3 && pts.length >= 2) {
-    const pStart = [traj[0][1], traj[0][2]];
-    const pEnd = [traj[traj.length - 1][1], traj[traj.length - 1][2]];
+  const clicks = t.clickEvents ?? [];
+  const segmentMaxDevs: number[] = [];
+
+  const calcSegmentMaxDev = (segPts: [number, number][]): number => {
+    if (segPts.length < 3) return 0;
+    const pStart = segPts[0];
+    const pEnd = segPts[segPts.length - 1];
     const segDx = pEnd[0] - pStart[0];
     const segDy = pEnd[1] - pStart[1];
     const segLen = Math.hypot(segDx, segDy);
-    if (segLen > 1) {
-      for (let i = 1; i < traj.length - 1; i++) {
-        const px = traj[i][1];
-        const py = traj[i][2];
-        const dev = Math.abs(segDy * px - segDx * py + pEnd[0] * pStart[1] - pEnd[1] * pStart[0]) / segLen;
-        if (dev > maxDev) maxDev = dev;
+    if (segLen <= 1) return 0;
+    let localMax = 0;
+    for (let i = 1; i < segPts.length - 1; i++) {
+      const [px, py] = segPts[i];
+      const dev =
+        Math.abs(segDy * px - segDx * py + pEnd[0] * pStart[1] - pEnd[1] * pStart[0]) / segLen;
+      if (dev > localMax) localMax = dev;
+    }
+    return localMax;
+  };
+
+  if (traj.length >= 2) {
+    if (clicks.length > 0) {
+      let prevT = -1;
+      let prevEnd: [number, number] = [traj[0][1], traj[0][2]];
+      for (const ck of clicks) {
+        const segPts: [number, number][] = [prevEnd];
+        for (const pt of traj) {
+          if (pt[0] > prevT && pt[0] <= ck.tMs) {
+            segPts.push([pt[1], pt[2]]);
+          }
+        }
+        segPts.push([ck.x, ck.y]);
+        segmentMaxDevs.push(calcSegmentMaxDev(segPts));
+        prevT = ck.tMs;
+        prevEnd = [ck.x, ck.y];
       }
+    } else {
+      segmentMaxDevs.push(calcSegmentMaxDev(traj.map(pt => [pt[1], pt[2]])));
     }
   }
+
+  const maxDev = segmentMaxDevs.length > 0 ? Math.max(...segmentMaxDevs) : 0;
+  const meanSegDev =
+    segmentMaxDevs.length > 0
+      ? segmentMaxDevs.reduce((s, v) => s + v, 0) / segmentMaxDevs.length
+      : 0;
+
   t.maxDeviationPx = maxDev > 0 ? Math.round(maxDev) : 0;
+  t.meanSegmentDeviationPx = meanSegDev > 0 ? Math.round(meanSegDev) : 0;
   t.uniqueItemsHovered = t.hoveredItemKeys.size;
   t.pointerTypesUsed = Array.from(t.pointerTypeSet);
 }
@@ -439,6 +478,25 @@ export default function App() {
     [runtimeCtx.isParticipantDirectMode, initialDirectPid]
   );
 
+  // M3: 途中再開はデータ不整合を招くため禁止し，再読み込み時は途中データを自動破棄して最初からやり直す
+  const [wasResetOnReload] = useState<boolean>(() => {
+    let hadInProgress = false;
+    try {
+      if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(IN_PROGRESS_SESSION_KEY) === '1') {
+        hadInProgress = true;
+        sessionStorage.removeItem(IN_PROGRESS_SESSION_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
+    const loaded = loadSavedSession();
+    if (loaded && !loaded.finishedAtIso) {
+      hadInProgress = true;
+      saveSessionState(null);
+    }
+    return hadInProgress && !existingCompletedLock;
+  });
+
   const [stage, setStage] = useState<AppStage>(() => {
     if (existingCompletedLock) return 'complete';
     return runtimeCtx.isParticipantDirectMode ? 'consent' : 'workbench';
@@ -450,10 +508,7 @@ export default function App() {
     }
     return loaded;
   });
-  const [savedSession, setSavedSession] = useState<ExperimentSession | null>(() => {
-    const loaded = loadSavedSession();
-    return loaded && !loaded.finishedAtIso ? loaded : null;
-  });
+  const [savedSession, setSavedSession] = useState<ExperimentSession | null>(null);
 
   useEffect(() => {
     if (initialDirectPid) {
@@ -511,6 +566,20 @@ export default function App() {
   const expDomSnapshotsRef = useRef<
     Record<string, { blockIndex: number; snap: DomLayoutSnapshot }>
   >({});
+  const expNavFallbackRef = useRef<Record<string, DomLayoutSnapshot['navContainer']>>({});
+
+  // M3: 実験実施中（課題・評価・最終アンケート）の誤リロード・タブ閉じに確認警告を表示
+  useEffect(() => {
+    const inActiveExperiment =
+      stage === 'experiment' || stage === 'evaluation' || stage === 'final-survey';
+    if (!inActiveExperiment) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [stage]);
 
   const activeTrial = session?.plannedTrials[session.currentTrialIndex] ?? null;
 
@@ -749,6 +818,9 @@ export default function App() {
         const dy = e.clientY - t.lastPointerY;
         const dist = Math.hypot(dx, dy);
         if (dist >= 2) {
+          if (t.firstPointerMoveLatencyMs === null) {
+            t.firstPointerMoveLatencyMs = Math.max(0, Math.round(now - t.trialStartAtMs));
+          }
           t.mouseDistancePx += dist;
           recordActivity(now);
           if (dist >= 6) {
@@ -888,9 +960,23 @@ export default function App() {
     if (session.finishedAtIso) {
       saveSessionState(null);
       setSavedSession(null);
+      try {
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.removeItem(IN_PROGRESS_SESSION_KEY);
+        }
+      } catch {
+        // ignore storage errors
+      }
     } else {
+      // M3: 途中再開はさせないが，再読み込み検知用に進行フラグと一時記録を保持
       saveSessionState(session);
-      setSavedSession(session);
+      try {
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem(IN_PROGRESS_SESSION_KEY, '1');
+        }
+      } catch {
+        // ignore storage errors
+      }
     }
   }, [session]);
 
@@ -975,9 +1061,24 @@ export default function App() {
         expDomain,
         expItems.map(i => i.id)
       );
+      // M5: U32 Step 1（領域選択のみで項目が 0 件の状態）では確定せず，ナビ座標のみ退避し Step 2 の項目一覧描画後に記録する
+      if (snap.visibleItemCount === 0) {
+        if (snap.navContainer) {
+          expNavFallbackRef.current[displayedUiId] = snap.navContainer;
+        }
+        return;
+      }
+      const fallbackNav = !snap.navContainer ? expNavFallbackRef.current[displayedUiId] ?? null : null;
+      const enrichedSnap: DomLayoutSnapshot = fallbackNav
+        ? {
+            ...snap,
+            navContainer: fallbackNav,
+            navToListRelation: computeRelativeRelation(fallbackNav, snap.listContainer).relation
+          }
+        : snap;
       expDomSnapshotsRef.current[displayedUiId] = {
         blockIndex: activeTrial.blockIndex,
-        snap
+        snap: enrichedSnap
       };
       const baseSnap = expDomSnapshotsRef.current.u00?.snap ?? null;
       const summaries: Record<string, BlockDomSummary> = {};
@@ -1032,6 +1133,14 @@ export default function App() {
       blockDomSummaries: {}
     };
     expDomSnapshotsRef.current = {};
+    expNavFallbackRef.current = {};
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(IN_PROGRESS_SESSION_KEY, '1');
+      }
+    } catch {
+      // ignore storage errors
+    }
     setTrialReady(false);
     setSession(newSession);
     setPendingConfig(null);
@@ -1423,8 +1532,8 @@ export default function App() {
     const cfg = pendingConfig ?? draftConfig;
     const totalTrials = cfg.practiceCount + cfg.enabledUiIds.length * cfg.trialsPerBlock;
     const estMinutes = Math.max(
-      2,
-      Math.round(totalTrials * 0.45 + cfg.enabledUiIds.length * 0.7)
+      5,
+      Math.round(totalTrials * 0.3 + cfg.enabledUiIds.length * 0.4)
     );
     return (
       <ConsentGate
@@ -1432,6 +1541,7 @@ export default function App() {
         totalTrials={totalTrials}
         estMinutes={estMinutes}
         showAdminBack={isResearcherView}
+        wasResetOnReload={wasResetOnReload}
         onConsentAndStart={handleConsentAndStart}
         onBackToWorkbench={() => {
           setPendingConfig(null);

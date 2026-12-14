@@ -153,6 +153,7 @@ export interface TaskMission {
   targetDateLabel?: string;
   targetVerdict?: string;
   targetRowZone?: TargetRowZone;
+  targetOptionSlot?: 1 | 2 | 3;
   cueBadge: string;
   shortGoal: string;
   fullInstruction: string;
@@ -218,6 +219,7 @@ export interface TrialTelemetrySnapshot {
   maxPauseMs: number;
   optionChangeClicks: number;
   firstActionAtMs: number | null;
+  firstPointerMoveLatencyMs?: number | null;
   windowBlurCount?: number;
   clickIntervalMeanMs?: number | null;
   itemHoverCount?: number;
@@ -227,6 +229,7 @@ export interface TrialTelemetrySnapshot {
   optimalMouseDistancePx?: number | null;
   mousePathEfficiencyRatio?: number | null;
   maxDeviationPx?: number | null;
+  meanSegmentDeviationPx?: number | null;
   pointerTrajectory?: PointerSample[];
   clickEvents?: ClickEventLog[];
   actionTrace?: TrialActionEvent[];
@@ -251,6 +254,7 @@ export interface TrialRecord {
   missionId: string;
   taskType: TaskType;
   targetRowZone?: TargetRowZone;
+  targetOptionSlot?: 1 | 2 | 3;
   initialDomain?: DomainAreaId;
   domainTabDistance?: number;
   targetDomain: DomainAreaId;
@@ -260,6 +264,7 @@ export interface TrialRecord {
   readyWaitMs?: number | null;
   readTimeMs: number | null;
   startedAtMs: number;
+  firstPointerMoveLatencyMs?: number | null;
   firstActionAtMs: number | null;
   firstActionLatencyMs: number | null;
   firstTargetDomainAtMs: number | null;
@@ -296,6 +301,7 @@ export interface TrialRecord {
   optimalMouseDistancePx?: number | null;
   mousePathEfficiencyRatio?: number | null;
   maxDeviationPx?: number | null;
+  meanSegmentDeviationPx?: number | null;
   pointerTrajectory?: PointerSample[];
   clickEvents?: ClickEventLog[];
   actionTrace?: TrialActionEvent[];
@@ -315,6 +321,8 @@ export interface BlockEvaluation {
   evaluationDurationMs?: number | null;
   adoptionDecision?: 'keep' | 'revert';
   impressionTags?: string[];
+  positiveTags?: string[];
+  negativeTags?: string[];
   triggerPerceptionNote?: string;
   comment: string;
   submittedAtIso: string;
@@ -341,6 +349,10 @@ export interface FinalPreferenceSurveyResponse {
   preferredLayoutStyle?: 'list-table' | 'card-board' | 'no-preference';
   preferredDensityStyle?: 'compact' | 'spacious' | 'no-preference';
   portalUsageFrequency?: 'daily' | 'weekly' | 'monthly-or-less';
+  ageGroup?: 'under-20' | '20-24' | '25-29' | '30-plus' | 'no-answer';
+  gender?: 'male' | 'female' | 'other' | 'no-answer';
+  handedness?: 'right' | 'left' | 'both';
+  pointingDevice?: 'mouse' | 'trackpad' | 'other';
   reasonNote: string;
   submittedAtIso: string;
 }

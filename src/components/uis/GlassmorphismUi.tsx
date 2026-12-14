@@ -291,6 +291,8 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
                         <button
                           key={opt}
                           type="button"
+                          role="radio"
+                          aria-checked={active}
                           onClick={() => setChosenOption(opt)}
                           className={`ui-control rounded-xl px-4 py-3 text-left text-sm cursor-pointer ${
                             active ? activeChoiceClass : idleChoiceClass

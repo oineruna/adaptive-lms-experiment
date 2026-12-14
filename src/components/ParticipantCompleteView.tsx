@@ -1,6 +1,7 @@
 import React from 'react';
-import { CheckSquare, ClipboardList, Lock, RefreshCw } from 'lucide-react';
+import { CheckSquare, ClipboardList, Download, Lock, RefreshCw } from 'lucide-react';
 import type { UploadResult } from '../core/resultUploader';
+import { buildCanonicalSessionExport } from '../core/sessionEngine';
 import type { ExperimentSession } from '../types/experiment';
 
 interface ParticipantCompleteViewProps {
@@ -24,6 +25,19 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
   onOpenResearcherAnalytics
 }) => {
   const isError = uploadResult.state === 'error';
+
+  const handleDownloadBackup = () => {
+    const payload = buildCanonicalSessionExport(session);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${session.config.participantId}_backup.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div
@@ -64,14 +78,24 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
               <span>{uploadResult.message}</span>
             </div>
             {isError && (
-              <button
-                type="button"
-                onClick={onRetryUpload}
-                className="ui-control inline-flex items-center gap-1.5 rounded-md border border-rose-400 bg-white px-4 py-1.5 text-sm font-semibold text-rose-900 hover:bg-rose-50 whitespace-nowrap cursor-pointer"
-              >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>再送信</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onRetryUpload}
+                  className="ui-control inline-flex items-center gap-1.5 rounded-md border border-rose-400 bg-white px-4 py-1.5 text-sm font-semibold text-rose-900 hover:bg-rose-50 whitespace-nowrap cursor-pointer"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>再送信</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadBackup}
+                  className="ui-control inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-4 py-1.5 text-sm font-semibold text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>結果 JSON を保存</span>
+                </button>
+              </div>
             )}
           </div>
 
@@ -109,10 +133,17 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
             </div>
           )}
 
-          <div className="pt-4 space-y-4">
-            <p className="text-sm leading-relaxed text-slate-600">
-              回答は正常に記録されました．このままブラウザのタブを閉じて終了してください．
-            </p>
+          <div className="pt-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+              <span>
+                {isError
+                  ? '送信エラーが解消しない場合は，上のボタンから結果 JSON を保存して実験担当者へお渡しください．'
+                  : '回答は正常に記録されました．このままブラウザのタブを閉じて終了してください．'}
+              </span>
+              <span className="font-ui-mono rounded bg-slate-100 px-2.5 py-0.5 text-sm font-semibold text-slate-700 tabular-nums whitespace-nowrap">
+                受付番号：{session.config.participantId}
+              </span>
+            </div>
 
             {showResearcherLink && (
               <div className="flex justify-end">

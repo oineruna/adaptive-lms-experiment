@@ -139,6 +139,7 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
 
   const mixCycle: TaskType[] = ['compare-pick', 'slot-match', 'open-branch'];
   const zoneCycle: TargetRowZone[] = ['top', 'mid', 'bottom'];
+  const optionSlotCycle: (1 | 2 | 3)[] = [1, 2, 3];
   const participantOffset = extractOrderIndex(config.participantId);
   const domainIds = DOMAIN_AREAS.map(a => a.id);
 
@@ -155,7 +156,8 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
       mixCycle[p % mixCycle.length],
       zoneCycle[p % zoneCycle.length],
       0,
-      0
+      0,
+      optionSlotCycle[p % optionSlotCycle.length]
     );
     plannedTrials.push({
       globalIndex,
@@ -192,12 +194,17 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
     for (let t = 0; t < config.trialsPerBlock; t++) {
       const isBaselineTrial = useHistoryTrigger && t === 0;
       const isHit = isBaselineTrial ? true : t !== missIdx;
-      const canRevert = uiId !== 'u00' && t === config.trialsPerBlock - 1;
+      // M1: 静的比較実験（static）では標準UI復帰ボタンを出さず試行欠損・要求特性バイアスを防ぐ
+      const canRevert = useHistoryTrigger && t === config.trialsPerBlock - 1;
       const missionSlot = config.practiceCount + blockIndex * config.trialsPerBlock + t;
-      // 3×3 直交ラテン方格（Graeco-Latin）：各 UI 3 試行でタスク 3 型と行ゾーン 3 区分が 1 回ずつ均等出現
+      // 3×3×3 相互直交ラテン方格（MOLS）：各 UI 3 試行でタスク3型・行ゾーン3区分・選択肢位置3スロットが各1回均等出現し，全9ブロックでペア直交
+      const row3 = Math.floor(blockIndex / 3);
+      const col3 = blockIndex % 3;
       const forcedType = mixCycle[(blockIndex + participantOffset + t) % mixCycle.length];
       const forcedZone =
-        zoneCycle[(Math.floor(blockIndex / 3) + blockIndex + participantOffset + t) % zoneCycle.length];
+        zoneCycle[(row3 + blockIndex + participantOffset + t) % zoneCycle.length];
+      const forcedOptionSlot =
+        optionSlotCycle[(col3 + row3 + blockIndex + participantOffset + t) % optionSlotCycle.length];
 
       const mission = buildMissionForSlot(
         `${config.seed}-${config.participantId}`,
@@ -205,7 +212,8 @@ export function createExperimentSession(config: ExperimentConfig): ExperimentSes
         forcedType,
         forcedZone,
         participantOffset,
-        blockIndex + 1
+        blockIndex + 1,
+        forcedOptionSlot
       );
 
       plannedTrials.push({
@@ -280,6 +288,7 @@ export function createTrialRecord(
     missionId: trial.mission.id,
     taskType: trial.mission.taskType,
     targetRowZone: trial.mission.targetRowZone,
+    targetOptionSlot: trial.mission.targetOptionSlot,
     initialDomain: resolvedInitialDomain,
     domainTabDistance,
     targetDomain: trial.mission.domain,
@@ -289,6 +298,7 @@ export function createTrialRecord(
     readyWaitMs,
     readTimeMs: null,
     startedAtMs: nowMs,
+    firstPointerMoveLatencyMs: null,
     firstActionAtMs: null,
     firstActionLatencyMs: null,
     firstTargetDomainAtMs: preTargetDomainReady ? nowMs : null,
@@ -325,6 +335,7 @@ export function createTrialRecord(
     optimalMouseDistancePx: null,
     mousePathEfficiencyRatio: null,
     maxDeviationPx: null,
+    meanSegmentDeviationPx: null,
     pointerTrajectory: [],
     clickEvents: [],
     actionTrace: []
@@ -370,6 +381,8 @@ export function mergeTelemetrySnapshot(
     ...record,
     firstActionAtMs,
     firstActionLatencyMs,
+    firstPointerMoveLatencyMs:
+      snap.firstPointerMoveLatencyMs ?? record.firstPointerMoveLatencyMs ?? null,
     totalMouseClicks: snap.totalMouseClicks,
     mouseDistancePx: roundedDist,
     mouseDirectionChanges: snap.mouseDirectionChanges,
@@ -391,6 +404,10 @@ export function mergeTelemetrySnapshot(
       typeof snap.maxDeviationPx === 'number'
         ? Math.round(snap.maxDeviationPx)
         : record.maxDeviationPx ?? null,
+    meanSegmentDeviationPx:
+      typeof snap.meanSegmentDeviationPx === 'number'
+        ? Math.round(snap.meanSegmentDeviationPx)
+        : record.meanSegmentDeviationPx ?? null,
     pointerTrajectory: snap.pointerTrajectory ?? record.pointerTrajectory ?? [],
     clickEvents: snap.clickEvents ?? record.clickEvents ?? [],
     actionTrace: snap.actionTrace ?? record.actionTrace ?? []
@@ -984,6 +1001,8 @@ export function buildEvaluationRecord(
   extra?: {
     adoptionDecision?: 'keep' | 'revert';
     impressionTags?: string[];
+    positiveTags?: string[];
+    negativeTags?: string[];
     evaluationDurationMs?: number | null;
   }
 ): BlockEvaluation {
@@ -1008,6 +1027,8 @@ export function buildEvaluationRecord(
     evaluationDurationMs: extra?.evaluationDurationMs ?? null,
     adoptionDecision: extra?.adoptionDecision,
     impressionTags: extra?.impressionTags,
+    positiveTags: extra?.positiveTags,
+    negativeTags: extra?.negativeTags,
     triggerPerceptionNote,
     comment,
     submittedAtIso: new Date().toISOString()

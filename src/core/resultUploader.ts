@@ -15,15 +15,47 @@ type UploadPayload = ReturnType<typeof buildCanonicalSessionExport> & {
   is_note_update?: boolean;
 };
 
+const MAX_LOCAL_BACKUPS = 3;
+
 function saveLocalBackup(payload: UploadPayload) {
   try {
     const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
     const list: Record<string, UploadPayload> = raw ? JSON.parse(raw) : {};
     list[payload.session_id] = payload;
-    localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(list));
+    // 同一PCで連続実施しても localStorage 5MB 上限を超えないよう最新数件のみ保持
+    const entries = Object.entries(list).sort((a, b) =>
+      String(b[1].finished_at_iso ?? '').localeCompare(String(a[1].finished_at_iso ?? ''))
+    );
+    const trimmed = Object.fromEntries(entries.slice(0, MAX_LOCAL_BACKUPS));
+    localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(trimmed));
   } catch {
-    // ignore quota limits
+    // 容量超過時は最新1件のみでの保存を試行
+    try {
+      localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ [payload.session_id]: payload }));
+    } catch {
+      // ignore quota limits
+    }
   }
+}
+
+function pruneUploadedBackup(sessionId: string) {
+  try {
+    const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+    if (!raw) return;
+    const list: Record<string, UploadPayload> = JSON.parse(raw);
+    if (sessionId in list) {
+      delete list[sessionId];
+      localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(list));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function isLocalDevHost(): boolean {
+  if (typeof window === 'undefined') return true;
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.endsWith('.local');
 }
 
 export function hasConfiguredRemoteEndpoint(): boolean {
@@ -50,6 +82,8 @@ export async function uploadSessionResult(
   saveLocalBackup(payload);
 
   // 1. まず同一オリジンの Vercel Blob 自動保存 API（/api/submit）へ送信
+  const isLocal = isLocalDevHost();
+  let vercelErrorMsg: string | null = null;
   try {
     const res = await fetch('/api/submit', {
       method: 'POST',
@@ -60,6 +94,7 @@ export async function uploadSessionResult(
     if (res.ok && contentType.includes('application/json')) {
       const json = (await res.json().catch(() => null)) as { ok?: boolean } | null;
       if (json?.ok) {
+        pruneUploadedBackup(payload.session_id);
         return {
           state: 'uploaded',
           target: 'vercel-blob',
@@ -68,23 +103,25 @@ export async function uploadSessionResult(
       }
     }
     if (res.status === 409) {
+      pruneUploadedBackup(payload.session_id);
       return {
         state: 'uploaded',
         target: 'vercel-blob',
         message: 'この回答はすでにサーバへ記録済みです（重複送信は防止されました）．'
       };
     }
-    // ローカル Vite dev 環境（404 や text/html 応答）の場合は下のフォールバックへ進む
-    if (res.status >= 500 && contentType.includes('application/json')) {
-      const errJson = (await res.json().catch(() => null)) as { error?: string } | null;
-      return {
-        state: 'error',
-        target: 'vercel-blob',
-        message: `サーバ保存時にエラーが発生しました（端末にバックアップ済み：${(errJson?.error ?? res.status).toString().slice(0, 60)}）．`
-      };
+    // 本番環境での 4xx/5xx（413・400・429・500・503 等）は成功扱いにせず確実にエラーを返す
+    if (!isLocal || (res.status >= 500 && contentType.includes('application/json'))) {
+      const errJson = contentType.includes('application/json')
+        ? ((await res.json().catch(() => null)) as { error?: string } | null)
+        : null;
+      vercelErrorMsg = `サーバ保存に失敗しました（HTTP ${res.status}${errJson?.error ? `：${errJson.error.slice(0, 60)}` : ''}）．再送信するか，下のボタンから結果 JSON を保存してください．`;
     }
   } catch {
-    // ネットワーク未接続またはローカル開発サーバ時はフォールバックへ
+    if (!isLocal) {
+      vercelErrorMsg =
+        'ネットワーク接続エラーのためサーバへ保存できませんでした．通信を確認して再送信するか，下のボタンから結果 JSON を保存してください．';
+    }
   }
 
   // 2. 任意フォールバック：Supabase / Webhook が設定されていればそちらへ送信
@@ -155,6 +192,14 @@ export async function uploadSessionResult(
         message: 'ネットワーク接続に失敗しましたが，回答データは端末内に安全にバックアップされています．'
       };
     }
+  }
+
+  if (vercelErrorMsg) {
+    return {
+      state: 'error',
+      target: 'vercel-blob',
+      message: vercelErrorMsg
+    };
   }
 
   return {
