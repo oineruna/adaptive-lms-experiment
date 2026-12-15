@@ -596,8 +596,8 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
   // ------------------------------------------------------------------
   if (uiId === 'u30') {
     return (
-      <div className="font-ui-modern animate-stage-enter flex min-h-full flex-col bg-[#f4f7f8] text-slate-900">
-        <header data-ui-role="nav-container" className="sticky top-0 z-30 shrink-0 border-b border-slate-200 bg-[#0f4c5c] text-white px-6 py-2">
+      <div className="font-ui-modern animate-stage-enter flex min-h-full flex-col bg-[#f3f3f4] text-zinc-900">
+        <header data-ui-role="nav-container" className="sticky top-0 z-30 shrink-0 bg-[#0f4c5c] text-white px-6 py-2">
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-2 justify-self-start">
               <PanelRight className="h-5 w-5 text-amber-300 shrink-0" aria-hidden="true" />
@@ -614,7 +614,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                     data-ui-role="nav-item"
                     data-ui-key={area.id}
                     onClick={() => onSelectDomain(area.id)}
-                    className={`ui-control inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                    className={`ui-control inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
                       active
                         ? 'bg-white text-[#0f4c5c] font-semibold'
                         : 'text-slate-100 hover:bg-white/15'
@@ -631,12 +631,12 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <div className="relative flex-1 pb-4">
+        <div className="relative flex-1 pb-6">
           <div className={selectedItem ? 'lg:pr-[420px]' : ''}>
-            <main className="mx-auto max-w-5xl px-6 py-4 space-y-4">
-              <h1 className="text-xl font-semibold text-slate-950">{areaDef.label}</h1>
+            <main className="mx-auto max-w-5xl px-6 py-5 space-y-4">
+              <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
 
-              <div data-ui-role="list-container" className="overflow-hidden rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+              <div data-ui-role="list-container" className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] divide-y divide-zinc-100">
                 {items.map((item) => {
                   const active = selectedItem?.id === item.id;
                   return (
@@ -646,10 +646,10 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                       data-ui-role="work-item"
                       data-ui-key={item.id}
                       onClick={() => onOpenItem(item)}
-                      className={`ui-control flex w-full items-center justify-between gap-4 px-4 py-3 text-left cursor-pointer ${
+                      className={`ui-control flex w-full items-center justify-between gap-4 px-5 py-3 text-left cursor-pointer ${
                         active
                           ? 'bg-[#e6f2f5] border-l-4 border-l-[#0f4c5c]'
-                          : 'hover:bg-slate-50'
+                          : 'hover:bg-zinc-50'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -680,9 +680,9 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
           {selectedItem && (
             <aside
               aria-label={`${selectedItem.title} の詳細設定`}
-              className="animate-drawer-in absolute top-0 right-0 bottom-0 z-30 w-full max-w-[420px] border-l border-slate-300 bg-white shadow-2xl overflow-y-auto pb-8"
+              className="animate-drawer-in absolute top-0 right-0 bottom-0 z-30 w-full max-w-[420px] bg-white shadow-[-8px_0_32px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.06] overflow-y-auto pb-8"
             >
-              <div className="flex items-center justify-between border-b border-slate-200 bg-[#f8fafb] px-6 py-3">
+              <div className="flex items-center justify-between border-b border-zinc-100 bg-white px-6 py-3.5">
                 <span className="text-sm font-semibold text-[#0f4c5c] whitespace-nowrap">
                   詳細パネル
                 </span>
@@ -690,7 +690,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   type="button"
                   aria-label="詳細パネルを閉じる"
                   onClick={onBackToList}
-                  className="ui-control rounded-md border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="ui-control rounded-lg bg-[#f4f4f5] p-1.5 text-zinc-700 hover:bg-zinc-200 cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -735,10 +735,10 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                           role="radio"
                           aria-checked={active}
                           onClick={() => setChosenOption(opt)}
-                          className={`ui-control flex w-full items-center justify-between rounded-lg border px-4 py-2.5 text-left text-sm font-medium cursor-pointer ${
+                          className={`ui-control flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-medium cursor-pointer ${
                             active
-                              ? 'border-2 border-[#0f4c5c] bg-[#e6f2f5] text-[#0f4c5c] font-semibold'
-                              : 'border-slate-300 bg-white text-slate-800 hover:border-[#0f4c5c]'
+                              ? 'bg-[#e6f2f5] text-[#0f4c5c] font-semibold ring-2 ring-[#0f4c5c]'
+                              : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
                           }`}
                         >
                           <span>{opt}</span>

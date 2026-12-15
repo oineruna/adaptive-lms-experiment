@@ -65,8 +65,8 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
     const activeStep = selectedItem ? 3 : wizardStep;
 
     return (
-      <div className="font-ui-rounded animate-stage-enter min-h-screen bg-[#f4faf6] text-zinc-900 pb-4">
-        <header className="sticky top-0 z-30 border-b-2 border-[#137333] bg-white px-6 py-2">
+      <div className="font-ui-rounded animate-stage-enter min-h-screen bg-[#f3f3f4] text-zinc-900 pb-6">
+        <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white px-6 py-2">
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-2 justify-self-start">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#137333] text-white">
@@ -116,17 +116,17 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-6 py-4">
+        <main className="mx-auto max-w-5xl px-6 py-6">
           {selectedItem ? (
-            /* Step 3 詳細画面：U01 グリーン系 ＋ U13 画像2の丸いピル選択肢＆丸ピル保存 */
-            <div className="animate-panel-reveal mx-auto max-w-4xl rounded-2xl border border-[#b7dfc2] bg-white p-6 shadow-xs space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfeee3] pb-3">
+            /* Step 3 詳細画面：U01 グリーン系 ＋ U13 丸ピル選択肢＆丸ピル保存 */
+            <div className="animate-panel-reveal mx-auto max-w-4xl rounded-2xl bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 text-sm">
                   <span className="inline-flex items-center gap-1.5 font-medium text-[#137333] whitespace-nowrap">
                     <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#137333]" />
                     {selectedItem.statusLabel}
                   </span>
-                  <span className="font-medium text-zinc-700">{selectedItem.contextLabel}</span>
+                  <span className="font-medium text-zinc-600">{selectedItem.contextLabel}</span>
                 </div>
                 <button
                   type="button"
@@ -134,7 +134,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                     onBackToList();
                     setWizardStep(2);
                   }}
-                  className="ui-control inline-flex items-center gap-1 rounded-full border border-[#b7dfc2] bg-white px-4 py-1.5 text-sm font-semibold text-[#137333] hover:bg-[#e6f4ea] whitespace-nowrap cursor-pointer"
+                  className="ui-control inline-flex items-center gap-1 rounded-full bg-[#e6f4ea] px-4 py-1.5 text-sm font-semibold text-[#137333] hover:bg-[#d2ebd9] whitespace-nowrap cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   <span>一覧へ戻る</span>
@@ -149,11 +149,11 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                 </div>
               </div>
 
-              <p className="border-t border-[#dfeee3] pt-4 text-base leading-relaxed text-zinc-800">
+              <p className="rounded-xl bg-[#f4f4f5] px-4 py-3.5 text-base leading-relaxed text-zinc-800">
                 {selectedItem.description}
               </p>
 
-              <div className="border-t border-[#dfeee3] pt-4 space-y-3">
+              <div className="space-y-3 pt-1">
                 <div className="text-sm font-semibold text-zinc-900">{selectedItem.settingLabel}</div>
                 <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={selectedItem.settingLabel}>
                   {selectedItem.options.map(opt => {
@@ -165,10 +165,10 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                         role="radio"
                         aria-checked={active}
                         onClick={() => setChosenOption(opt)}
-                        className={`ui-control rounded-full border px-4 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                        className={`ui-control rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
                           active
-                            ? 'border-2 border-[#137333] bg-[#e6f4ea] text-[#0f5132] font-semibold'
-                            : 'border-zinc-300 bg-white text-zinc-800 hover:border-[#137333] hover:bg-[#f4faf6]'
+                            ? 'bg-[#e6f4ea] text-[#0f5132] font-semibold ring-2 ring-[#137333]'
+                            : 'bg-[#f4f4f5] text-zinc-800 hover:bg-[#e6f4ea]/70'
                         }`}
                       >
                         {opt}
@@ -209,7 +209,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                       onSelectDomain(area.id);
                       setWizardStep(2);
                     }}
-                    className="ui-control flex items-center justify-between gap-4 rounded-2xl border border-[#b7dfc2] bg-white px-6 py-5 text-left hover:border-[#137333] hover:bg-[#f1f8f3] cursor-pointer"
+                    className="ui-control flex items-center justify-between gap-4 rounded-2xl bg-white px-6 py-5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] hover:ring-[#137333] cursor-pointer"
                   >
                     <div className="flex items-center gap-4">
                       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e6f4ea] text-[#137333]">
@@ -223,19 +223,19 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
               </div>
             </section>
           ) : (
-            <section className="animate-panel-reveal space-y-3">
-              <div className="flex items-center justify-between gap-3 border-b border-[#cfe3d4] pb-3">
-                <h1 className="text-lg font-semibold text-zinc-950">{areaDef.label}</h1>
+            <section className="animate-panel-reveal space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
                 <button
                   type="button"
                   onClick={() => setWizardStep(1)}
-                  className="ui-control inline-flex items-center gap-1 rounded-full border border-[#b7dfc2] bg-white px-4 py-1.5 text-sm font-semibold text-[#137333] hover:bg-[#e6f4ea] whitespace-nowrap cursor-pointer"
+                  className="ui-control inline-flex items-center gap-1 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[#137333] shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05] hover:bg-[#e6f4ea] whitespace-nowrap cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   <span>領域選択へ戻る</span>
                 </button>
               </div>
-              <div data-ui-role="list-container" className="space-y-2">
+              <div data-ui-role="list-container" className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] divide-y divide-zinc-100">
                 {items.map(item => (
                   <button
                     key={item.id}
@@ -243,7 +243,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                     data-ui-role="work-item"
                     data-ui-key={item.id}
                     onClick={() => onOpenItem(item)}
-                    className="ui-control flex w-full items-center justify-between gap-4 rounded-2xl border border-[#cfe3d4] bg-white px-4 py-2.5 text-left hover:border-[#137333] hover:bg-[#f1f8f3]/70 cursor-pointer"
+                    className="ui-control flex w-full items-center justify-between gap-4 px-5 py-3 text-left hover:bg-[#f4faf6] cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#137333] whitespace-nowrap shrink-0">
@@ -460,7 +460,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
   // U34：FoldList（U19 行内展開右側保存 × U11 オレンジ系配色・スクロール0）
   // ------------------------------------------------------------------
   return (
-    <div className="font-ui-modern animate-stage-enter min-h-screen bg-[#fdf8f3] text-stone-900 pb-3">
+    <div className="font-ui-modern animate-stage-enter min-h-screen bg-[#f3f3f4] text-zinc-900 pb-6">
       <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b-2 border-[#b45309] bg-[#131921] px-6 py-2 text-white">
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
           <div className="flex items-center gap-2 justify-self-start">
@@ -497,10 +497,10 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-3 space-y-3">
-        <h1 className="text-lg font-semibold text-stone-950">{areaDef.label}</h1>
+      <main className="mx-auto max-w-5xl px-6 py-5 space-y-4">
+        <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
 
-        <div data-ui-role="list-container" className="overflow-hidden rounded-xl border border-amber-200 bg-white divide-y divide-amber-100">
+        <div data-ui-role="list-container" className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] divide-y divide-zinc-100">
           {items.map((item) => {
             const isOpen = expandedRowId === item.id;
             const picked = inlineChoices[item.id] ?? item.currentOption;
@@ -510,7 +510,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                 key={item.id}
                 data-ui-role="work-item"
                 data-ui-key={item.id}
-                className={isOpen ? 'bg-[#fffaf2]' : 'bg-white'}
+                className={isOpen ? 'bg-[#faf9f7]' : 'bg-white'}
               >
                 <button
                   type="button"
@@ -520,8 +520,8 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                     if (next) onOpenItem(item);
                     else onBackToList();
                   }}
-                  className={`ui-control flex w-full items-center justify-between gap-4 px-4 py-2.5 text-left cursor-pointer ${
-                    isOpen ? 'border-l-4 border-l-[#b45309] bg-amber-50/70' : 'hover:bg-[#fdf8f3]'
+                  className={`ui-control flex w-full items-center justify-between gap-4 px-5 py-3 text-left cursor-pointer ${
+                    isOpen ? 'border-l-4 border-l-[#c2410c] bg-amber-50/50' : 'hover:bg-zinc-50'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -547,10 +547,10 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                 </button>
 
                 {isOpen && (
-                  <div className="animate-panel-reveal border-t border-amber-200 bg-[#fffaf2] px-6 py-3">
+                  <div className="animate-panel-reveal border-t border-zinc-100 bg-[#faf9f7] px-6 py-4">
                     {/* 選択肢と保存ボタンを近接横配置して不要な横往復と縦スクロールを抑制 */}
-                    <div className="space-y-2.5">
-                      <p className="text-sm text-stone-700 leading-relaxed">{item.description}</p>
+                    <div className="space-y-3">
+                      <p className="text-sm text-zinc-700 leading-relaxed">{item.description}</p>
                       <div className="flex flex-wrap items-center gap-3">
                         <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={item.settingLabel}>
                           {item.options.map(opt => {
@@ -562,10 +562,10 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                                 role="radio"
                                 aria-checked={active}
                                 onClick={() => setInlineChoices(prev => ({ ...prev, [item.id]: opt }))}
-                                className={`ui-control rounded-md border px-3.5 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                                className={`ui-control rounded-lg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer ${
                                   active
-                                    ? 'border-2 border-stone-900 bg-stone-900 text-white font-semibold'
-                                    : 'border-amber-300 bg-white text-stone-800 hover:border-stone-900 hover:bg-amber-50'
+                                    ? 'bg-zinc-900 text-white font-semibold'
+                                    : 'bg-white text-zinc-800 ring-1 ring-black/[0.08] hover:bg-zinc-100'
                                 }`}
                               >
                                 {opt}
@@ -574,12 +574,12 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                           })}
                         </div>
 
-                        <span aria-hidden="true" className="hidden h-6 w-px bg-amber-300 sm:inline-block" />
+                        <span aria-hidden="true" className="hidden h-6 w-px bg-zinc-200 sm:inline-block" />
 
                         <button
                           type="button"
                           onClick={() => onSubmitOption(item, picked)}
-                          className="ui-control rounded-md bg-[#c2410c] px-5 py-1.5 text-sm font-semibold text-white hover:bg-[#9a3412] whitespace-nowrap cursor-pointer"
+                          className="ui-control rounded-lg bg-[#c2410c] px-5 py-1.5 text-sm font-semibold text-white hover:bg-[#9a3412] whitespace-nowrap cursor-pointer"
                         >
                           設定を保存する
                         </button>

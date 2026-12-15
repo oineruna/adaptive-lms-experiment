@@ -898,13 +898,17 @@ export default function App() {
       t.keyPressCount += 1;
       pushTrace('key', now, e.key);
 
-      // マウス専用統制：開発者スキップ以外のキーボード操作・ページ内検索（Ctrl+F等）を無効化
+      // マウス専用統制：開発者スキップ・画面スキップ以外のキーボード操作・ページ内検索（Ctrl+F等）を無効化
+      const isGlobalSkipKey =
+        (e.ctrlKey && e.shiftKey && !e.altKey && (e.key.toLowerCase() === 'x' || e.code === 'KeyX')) ||
+        (e.ctrlKey && e.shiftKey && e.altKey && (e.key.toLowerCase() === 'i' || e.code === 'KeyI'));
       const allowDevSkip = runtimeCtx.devMode || runtimeCtx.adminMode;
       const isDevSkipKey =
-        allowDevSkip &&
-        (e.key === 'F9' ||
-          e.key === 'F10' ||
-          (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c'));
+        isGlobalSkipKey ||
+        (allowDevSkip &&
+          (e.key === 'F9' ||
+            e.key === 'F10' ||
+            (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c')));
       if (!isDevSkipKey) {
         const lower = e.key.toLowerCase();
         const isSearchShortcut = (e.ctrlKey || e.metaKey) && ['f', 'g', 'k', 'p', 'a'].includes(lower);
@@ -1359,7 +1363,14 @@ export default function App() {
 
     const handleDebugHotkey = (e: KeyboardEvent) => {
       const isGlobalForceSkip =
-        e.ctrlKey && e.shiftKey && e.altKey && e.key.toLowerCase() === 'i';
+        (e.ctrlKey &&
+          e.shiftKey &&
+          !e.altKey &&
+          (e.key.toLowerCase() === 'x' || e.code === 'KeyX')) ||
+        (e.ctrlKey &&
+          e.shiftKey &&
+          e.altKey &&
+          (e.key.toLowerCase() === 'i' || e.code === 'KeyI'));
 
       if (!isGlobalForceSkip && !allowDevSkip) return;
 
