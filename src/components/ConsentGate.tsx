@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowLeft, CheckSquare, Play } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, CheckSquare, Monitor, Play } from 'lucide-react';
 import type { ExperimentConfig } from '../types/experiment';
 
 interface ConsentGateProps {
@@ -12,6 +12,19 @@ interface ConsentGateProps {
   onBackToWorkbench: () => void;
 }
 
+function readViewportState() {
+  if (typeof window === 'undefined') {
+    return { width: 1440, height: 900, isTouchOnly: false };
+  }
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  const fine = window.matchMedia?.('(pointer: fine)').matches ?? true;
+  return {
+    width: window.innerWidth,
+    height: window.innerHeight,
+    isTouchOnly: coarse && !fine
+  };
+}
+
 export const ConsentGate: React.FC<ConsentGateProps> = ({
   config,
   totalTrials,
@@ -22,10 +35,21 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
   onBackToWorkbench
 }) => {
   const [agreed, setAgreed] = useState(false);
+  const [vp, setVp] = useState(readViewportState);
+
+  useEffect(() => {
+    const onResize = () => setVp(readViewportState());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const isViewportBlocked = vp.width < 1024 || vp.isTouchOnly;
+  const isViewportNarrow = !isViewportBlocked && (vp.width < 1260 || vp.height < 700);
+  const canStart = agreed && !isViewportBlocked;
 
   const handleStart = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!agreed) return;
+    if (!canStart) return;
     onConsentAndStart(new Date().toISOString());
   };
 
@@ -44,6 +68,35 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
               ページが再読み込みされたため，進行中のデータはリセットされました．最初からやり直してください．
             </div>
           )}
+          {isViewportBlocked && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start gap-2.5 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-950"
+            >
+              <Monitor className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+              <div className="space-y-0.5">
+                <div className="font-semibold">
+                  PC の横長画面（幅 1024 px 以上）とマウスでの参加が必要です
+                </div>
+                <div className="text-rose-900 tabular-nums">
+                  {vp.isTouchOnly
+                    ? 'スマートフォン・タブレットでは参加できません．パソコンのブラウザから開いてください．'
+                    : `現在のウィンドウ幅は ${vp.width} px です．ブラウザを最大化（全画面表示）すると開始ボタンが有効になります．`}
+                </div>
+              </div>
+            </div>
+          )}
+          {isViewportNarrow && (
+            <div
+              role="status"
+              className="mb-3 flex items-center gap-2.5 rounded-xl bg-blue-50/80 px-4 py-2.5 text-sm font-medium text-[#1e3a8a] tabular-nums"
+            >
+              <Monitor className="h-4 w-4 shrink-0 text-[#1d4ed8]" aria-hidden="true" />
+              <span>
+                現在の画面サイズ（{vp.width} × {vp.height} px）では一部が狭く見える場合があります．ブラウザを最大化してご参加ください．
+              </span>
+            </div>
+          )}
           <div className="text-sm font-medium text-zinc-500">
             研究参加のご説明および同意確認
           </div>
@@ -52,7 +105,7 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
           </h1>
         </div>
 
-        {/* 1行統計バー（罫線やカード枠を廃したニュートラル面） */}
+        {/* 1行統計バー */}
         <div className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-xl bg-[#f4f4f5] px-5 py-3 text-sm tabular-nums text-zinc-600">
           <div>
             体験する画面数
@@ -71,7 +124,7 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
           </div>
         </div>
 
-        {/* 説明本文（無駄な区切り罫線を撤去し，余白と行間 1.6 で階層化） */}
+        {/* 説明本文 */}
         <div className="space-y-3.5 text-sm leading-[1.6] text-zinc-700">
           <section className="space-y-1.5">
             <h2 className="text-sm font-semibold text-zinc-950">1. 実験の目的と進め方</h2>
@@ -98,7 +151,7 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
           </section>
         </div>
 
-        {/* 同意チェック＋開始ボタン（余分な罫線なしで余白分離） */}
+        {/* 同意チェック＋開始ボタン */}
         <div className="pt-2 space-y-4">
           <label className="flex items-start gap-3 cursor-pointer">
             <input
@@ -130,10 +183,10 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
 
             <button
               type="submit"
-              disabled={!agreed}
+              disabled={!canStart}
               className="ui-control inline-flex items-center gap-2 rounded-xl bg-[#1d4ed8] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1e40af] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
             >
-              {agreed ? (
+              {canStart ? (
                 <Play className="h-4 w-4" aria-hidden="true" />
               ) : (
                 <CheckSquare className="h-4 w-4" aria-hidden="true" />

@@ -114,20 +114,20 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               完了時間・生マウス軌跡・最小移動距離・DOM差分・主観評価・最終選好を 1 つの JSON ファイルで出力できます．
             </p>
             {session.finalPreference && (
-              <div className="pt-1 flex flex-wrap gap-2 text-sm">
-                <span className="rounded-lg bg-blue-50 px-3 py-1 font-semibold text-[#1d4ed8]">
-                  最選好：{session.finalPreference.favoriteUiId.toUpperCase()}（{UI_CATALOG_MAP[session.finalPreference.favoriteUiId]?.shortLabel}）
+              <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-zinc-700">
+                <span>
+                  最選好：<strong className="font-semibold text-zinc-950">{session.finalPreference.favoriteUiId.toUpperCase()}</strong>
                 </span>
                 {session.finalPreference.fastestUiId && (
-                  <span className="rounded-lg bg-amber-50 px-3 py-1 font-semibold text-[#b45309]">
-                    体感最速：{session.finalPreference.fastestUiId.toUpperCase()}（{UI_CATALOG_MAP[session.finalPreference.fastestUiId]?.shortLabel}）
+                  <span>
+                    体感最速：<strong className="font-semibold text-zinc-950">{session.finalPreference.fastestUiId.toUpperCase()}</strong>
                   </span>
                 )}
-                <span className="rounded-lg bg-teal-50 px-3 py-1 font-semibold text-[#0f766e]">
-                  最操作性：{session.finalPreference.easiestUiId.toUpperCase()}（{UI_CATALOG_MAP[session.finalPreference.easiestUiId]?.shortLabel}）
+                <span>
+                  最操作性：<strong className="font-semibold text-zinc-950">{session.finalPreference.easiestUiId.toUpperCase()}</strong>
                 </span>
-                <span className="rounded-lg bg-rose-50 px-3 py-1 font-semibold text-rose-700">
-                  最苦手：{session.finalPreference.hardestUiId.toUpperCase()}（{UI_CATALOG_MAP[session.finalPreference.hardestUiId]?.shortLabel}）
+                <span>
+                  最苦手：<strong className="font-semibold text-zinc-950">{session.finalPreference.hardestUiId.toUpperCase()}</strong>
                 </span>
               </div>
             )}
@@ -136,13 +136,15 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                const payload = buildCanonicalSessionExport(session);
+                const prefix = payload.is_debug_skipped ? 'debug_skip_' : '';
                 downloadFile(
-                  `${session.config.participantId}_full_data.json`,
-                  JSON.stringify(buildCanonicalSessionExport(session), null, 2),
+                  `${prefix}${session.config.participantId}_full_data.json`,
+                  JSON.stringify(payload, null, 2),
                   'application/json'
-                )
-              }
+                );
+              }}
               className="ui-control inline-flex items-center gap-2 rounded-xl bg-[#1d4ed8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1e40af] whitespace-nowrap cursor-pointer"
             >
               <Download className="h-4 w-4" aria-hidden="true" />

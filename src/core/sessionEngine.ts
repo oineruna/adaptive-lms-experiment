@@ -8,6 +8,7 @@ import type {
   ExperimentSession,
   InstructionMode,
   PlannedTrial,
+  SurveyTelemetry,
   TargetRowZone,
   TaskType,
   TrialRecord,
@@ -1004,6 +1005,8 @@ export function buildEvaluationRecord(
     positiveTags?: string[];
     negativeTags?: string[];
     evaluationDurationMs?: number | null;
+    surveyTelemetry?: SurveyTelemetry;
+    isDebugSkipped?: boolean;
   }
 ): BlockEvaluation {
   const meanScore =
@@ -1025,6 +1028,8 @@ export function buildEvaluationRecord(
     naturalnessRating: ratings.naturalnessRating,
     meanScore,
     evaluationDurationMs: extra?.evaluationDurationMs ?? null,
+    surveyTelemetry: extra?.surveyTelemetry,
+    isDebugSkipped: extra?.isDebugSkipped,
     adoptionDecision: extra?.adoptionDecision,
     impressionTags: extra?.impressionTags,
     positiveTags: extra?.positiveTags,
@@ -1106,11 +1111,21 @@ export function buildCanonicalSessionExport(session: ExperimentSession) {
     0,
     Math.round(new Date(finishedIso).getTime() - new Date(session.startedAtIso).getTime())
   );
+  const debugSkippedTrialCount = session.trialRecords.filter(t => t.isDebugSkipped).length;
+  const isDebugSkipped = Boolean(
+    session.debugSkipped ||
+      debugSkippedTrialCount > 0 ||
+      session.evaluations.some(e => e.isDebugSkipped || e.comment === '[DEBUG_SKIP]') ||
+      session.finalPreference?.isDebugSkipped ||
+      session.finalPreference?.reasonNote === '[DEBUG_SKIP]'
+  );
 
   return {
     session_id: `${session.config.participantId}_${session.startedAtIso}`,
     participant_id: session.config.participantId,
     schema_version: session.schemaVersion,
+    is_debug_skipped: isDebugSkipped,
+    debug_skipped_trial_count: debugSkippedTrialCount,
     williams_order_row: session.williamsOrderRow ?? null,
     consented_at_iso: session.consentedAtIso ?? null,
     started_at_iso: session.startedAtIso,

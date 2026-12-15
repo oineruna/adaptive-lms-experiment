@@ -495,4 +495,90 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     expect(zoneOptCounts.size).toBe(9);
     for (const c of zoneOptCounts.values()) expect(c).toBe(3);
   });
+
+  it('flags is_debug_skipped cleanly only when debug skips occur and preserves survey mouse/hesitation telemetry', () => {
+    const cleanSession = createExperimentSession({
+      participantId: 'P21',
+      seed: 'clean-vs-skip',
+      enabledUiIds: ['u00', 'u30'],
+      trialsPerBlock: 1,
+      practiceCount: 0,
+      includeMissTrials: false,
+      triggerMode: 'static',
+      chromeMode: 'distinct-identities'
+    });
+    const cleanEval = buildEvaluationRecord(
+      0,
+      'u00',
+      'static',
+      false,
+      { easeRating: 4, findabilityRating: 4, preferenceRating: 4, naturalnessRating: 4 },
+      '',
+      undefined,
+      {
+        evaluationDurationMs: 5100,
+        surveyTelemetry: {
+          durationMs: 5100,
+          mouseDistancePx: 640,
+          mouseDirectionChanges: 4,
+          hesitationPauseCount: 1,
+          maxPauseMs: 1450,
+          clickCount: 6,
+          answerChangeCount: 1,
+          answerChangeTrace: [{ tMs: 2100, question: 'easeRating', from: '3', to: '4' }],
+          pointerTrajectory: [[0, 400, 300], [100, 460, 320]]
+        }
+      }
+    );
+    cleanSession.evaluations.push(cleanEval);
+    cleanSession.finalPreference = {
+      favoriteUiId: 'u30',
+      fastestUiId: 'u30',
+      easiestUiId: 'u30',
+      hardestUiId: 'u00',
+      finalSurveyDurationMs: 12400,
+      surveyTelemetry: {
+        durationMs: 12400,
+        mouseDistancePx: 2150,
+        mouseDirectionChanges: 9,
+        hesitationPauseCount: 2,
+        maxPauseMs: 1850,
+        clickCount: 14,
+        answerChangeCount: 2,
+        answerChangeTrace: [{ tMs: 3200, question: 'Q1_favorite', from: 'u00', to: 'u30' }],
+        zoomCount: 1,
+        zoomedUiIds: ['u30'],
+        hoveredUiCount: 5,
+        uniqueUisHovered: 2,
+        hoverTrace: [{ tMs: 1400, uiId: 'u30', source: 'gallery' }],
+        pointerTrajectory: [[0, 300, 200], [100, 980, 340]]
+      },
+      reasonNote: '',
+      submittedAtIso: new Date().toISOString()
+    };
+
+    const cleanExport = buildCanonicalSessionExport(cleanSession);
+    expect(cleanExport.is_debug_skipped).toBe(false);
+    expect(cleanExport.debug_skipped_trial_count).toBe(0);
+    expect(cleanExport.evaluations[0].surveyTelemetry?.answerChangeCount).toBe(1);
+    expect(cleanExport.final_preference?.finalSurveyDurationMs).toBe(12400);
+    expect(cleanExport.final_preference?.surveyTelemetry?.zoomCount).toBe(1);
+
+    // デバッグスキップが入った場合は確実に true になりファイル名 debug_skip_ 分離対象となる
+    const skippedSession = {
+      ...cleanSession,
+      debugSkipped: true,
+      trialRecords: [
+        {
+          ...createTrialRecord(cleanSession.plannedTrials[0], 'distinct-identities', 1000),
+          completedAtMs: 1000,
+          totalMs: 0,
+          isDebugSkipped: true
+        }
+      ]
+    };
+    const skippedExport = buildCanonicalSessionExport(skippedSession);
+    expect(skippedExport.is_debug_skipped).toBe(true);
+    expect(skippedExport.debug_skipped_trial_count).toBe(1);
+  });
 });

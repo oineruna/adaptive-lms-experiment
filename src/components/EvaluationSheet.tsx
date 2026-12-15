@@ -1,8 +1,15 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import { EVALUATION_QUESTIONS, buildEvaluationRecord } from '../core/sessionEngine';
 import { UI_CATALOG_MAP } from '../data/uiCatalog';
-import type { BlockEvaluation, TriggerMode, UiVariantId } from '../types/experiment';
+import type {
+  BlockEvaluation,
+  PointerSample,
+  SurveyAnswerChangeEvent,
+  SurveyTelemetry,
+  TriggerMode,
+  UiVariantId
+} from '../types/experiment';
 
 interface EvaluationSheetProps {
   blockIndex: number;
@@ -35,6 +42,84 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
   const [triggerNote, setTriggerNote] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
   const openedAtRef = useRef<number>(performance.now());
+  const telemetryRef = useRef({
+    mouseDistancePx: 0,
+    mouseDirectionChanges: 0,
+    hesitationPauseCount: 0,
+    maxPauseMs: 0,
+    clickCount: 0,
+    answerChangeCount: 0,
+    answerChangeTrace: [] as SurveyAnswerChangeEvent[],
+    pointerTrajectory: [] as PointerSample[],
+    lastX: null as number | null,
+    lastY: null as number | null,
+    lastVx: 0,
+    lastVy: 0,
+    lastMoveAtMs: performance.now(),
+    lastSampleAtMs: 0
+  });
+
+  useEffect(() => {
+    const startMs = openedAtRef.current;
+    const onMove = (e: PointerEvent) => {
+      const now = performance.now();
+      const t = telemetryRef.current;
+      const gap = now - t.lastMoveAtMs;
+      if (gap >= 1200) {
+        t.hesitationPauseCount += 1;
+        if (gap > t.maxPauseMs) t.maxPauseMs = Math.round(gap);
+      }
+      if (t.lastX !== null && t.lastY !== null) {
+        const dx = e.clientX - t.lastX;
+        const dy = e.clientY - t.lastY;
+        const dist = Math.hypot(dx, dy);
+        if (dist >= 2) {
+          t.mouseDistancePx += dist;
+          t.lastMoveAtMs = now;
+          if (dist >= 6) {
+            if (t.lastVx !== 0 || t.lastVy !== 0) {
+              if (dx * t.lastVx + dy * t.lastVy < 0) t.mouseDirectionChanges += 1;
+            }
+            t.lastVx = dx;
+            t.lastVy = dy;
+          }
+        }
+      }
+      t.lastX = e.clientX;
+      t.lastY = e.clientY;
+      if (t.pointerTrajectory.length < 600 && now - t.lastSampleAtMs >= 100) {
+        t.lastSampleAtMs = now;
+        t.pointerTrajectory.push([
+          Math.max(0, Math.round(now - startMs)),
+          Math.round(e.clientX),
+          Math.round(e.clientY)
+        ]);
+      }
+    };
+    const onDown = () => {
+      telemetryRef.current.clickCount += 1;
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, true);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onDown, true);
+    };
+  }, []);
+
+  const recordAnswerChange = (question: string, from: string | null, to: string) => {
+    if (from === to) return;
+    const t = telemetryRef.current;
+    if (from !== null) t.answerChangeCount += 1;
+    if (t.answerChangeTrace.length < 120) {
+      t.answerChangeTrace.push({
+        tMs: Math.max(0, Math.round(performance.now() - openedAtRef.current)),
+        question,
+        from,
+        to
+      });
+    }
+  };
 
   const spec = UI_CATALOG_MAP[uiId];
   const allAnswered =
@@ -64,6 +149,19 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
       ...positiveTags.map(t => `+${t}`),
       ...negativeTags.map(t => `-${t}`)
     ];
+    const durationMs = Math.max(0, Math.round(performance.now() - openedAtRef.current));
+    const tel = telemetryRef.current;
+    const surveyTelemetry: SurveyTelemetry = {
+      durationMs,
+      mouseDistancePx: Math.round(tel.mouseDistancePx),
+      mouseDirectionChanges: tel.mouseDirectionChanges,
+      hesitationPauseCount: tel.hesitationPauseCount,
+      maxPauseMs: tel.maxPauseMs,
+      clickCount: tel.clickCount,
+      answerChangeCount: tel.answerChangeCount,
+      answerChangeTrace: tel.answerChangeTrace,
+      pointerTrajectory: tel.pointerTrajectory
+    };
     onSubmit(
       buildEvaluationRecord(
         blockIndex,
@@ -83,7 +181,8 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
           impressionTags: combinedImpressionTags,
           positiveTags,
           negativeTags,
-          evaluationDurationMs: Math.max(0, Math.round(performance.now() - openedAtRef.current))
+          evaluationDurationMs: durationMs,
+          surveyTelemetry
         }
       )
     );
@@ -148,7 +247,14 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                         role="radio"
                         disabled={submitted}
                         aria-checked={active}
-                        onClick={() => setScores(prev => ({ ...prev, [q.key]: val }))}
+                        onClick={() => {
+                          recordAnswerChange(
+                            q.key,
+                            typeof scores[q.key] === 'number' ? String(scores[q.key]) : null,
+                            String(val)
+                          );
+                          setScores(prev => ({ ...prev, [q.key]: val }));
+                        }}
                         className={`ui-control rounded-xl py-1.5 text-sm font-semibold cursor-pointer disabled:opacity-50 ${
                           active
                             ? 'bg-[#1d4ed8] text-white'
@@ -177,7 +283,10 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 role="radio"
                 disabled={submitted}
                 aria-checked={adoptionDecision === 'keep'}
-                onClick={() => setAdoptionDecision('keep')}
+                onClick={() => {
+                  recordAnswerChange('adoptionDecision', adoptionDecision, 'keep');
+                  setAdoptionDecision('keep');
+                }}
                 className={`ui-control rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer ${
                   adoptionDecision === 'keep'
                     ? 'bg-[#1d4ed8] text-white'
@@ -191,7 +300,10 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 role="radio"
                 disabled={submitted}
                 aria-checked={adoptionDecision === 'revert'}
-                onClick={() => setAdoptionDecision('revert')}
+                onClick={() => {
+                  recordAnswerChange('adoptionDecision', adoptionDecision, 'revert');
+                  setAdoptionDecision('revert');
+                }}
                 className={`ui-control rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer ${
                   adoptionDecision === 'revert'
                     ? 'bg-[#1d4ed8] text-white'

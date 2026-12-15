@@ -58,12 +58,15 @@ export async function POST(request: Request): Promise<Response> {
   const sessionId = typeof parsed.session_id === 'string' ? parsed.session_id : '';
   const participantId = typeof parsed.participant_id === 'string' ? parsed.participant_id : '';
   const isNoteUpdate = parsed.is_note_update === true;
+  const isDebugSkipped = parsed.is_debug_skipped === true;
   if (!sessionId || !participantId) {
     return jsonResponse({ ok: false, error: 'session_id and participant_id are required.' }, 400);
   }
 
   const safeFileKey = sanitizeKey(sessionId);
-  const pathname = `sessions/${safeFileKey}.json`;
+  const pathname = isDebugSkipped
+    ? `sessions/debug_skip_${safeFileKey}.json`
+    : `sessions/${safeFileKey}.json`;
 
   // 重複送信ガード：同一セッションが既に保存済みか確認
   let alreadyExists = false;

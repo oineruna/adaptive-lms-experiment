@@ -1,7 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, ZoomIn } from 'lucide-react';
 import { UI_CATALOG_MAP } from '../data/uiCatalog';
-import type { FinalPreferenceSurveyResponse, UiVariantId } from '../types/experiment';
+import type {
+  FinalPreferenceSurveyResponse,
+  PointerSample,
+  SurveyAnswerChangeEvent,
+  SurveyHoverEvent,
+  SurveyTelemetry,
+  UiVariantId
+} from '../types/experiment';
 
 const REAL_SCREENSHOT_UIS = new Set<UiVariantId>([
   'u00',
@@ -103,6 +110,78 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
     null
   );
 
+  // 最終アンケート中の迷い・比較探索を捉えるマウス＆回答変更テレメトリ
+  const openedAtRef = useRef<number>(performance.now());
+  const telemetryRef = useRef({
+    mouseDistancePx: 0,
+    mouseDirectionChanges: 0,
+    hesitationPauseCount: 0,
+    maxPauseMs: 0,
+    clickCount: 0,
+    answerChangeCount: 0,
+    answerChangeTrace: [] as SurveyAnswerChangeEvent[],
+    zoomCount: 0,
+    zoomedUiIds: [] as UiVariantId[],
+    hoveredUiCount: 0,
+    hoveredUiSet: new Set<UiVariantId>(),
+    hoverTrace: [] as SurveyHoverEvent[],
+    pointerTrajectory: [] as PointerSample[],
+    lastX: null as number | null,
+    lastY: null as number | null,
+    lastVx: 0,
+    lastVy: 0,
+    lastMoveAtMs: performance.now(),
+    lastSampleAtMs: 0
+  });
+
+  useEffect(() => {
+    const startMs = openedAtRef.current;
+    const onMove = (e: PointerEvent) => {
+      const now = performance.now();
+      const t = telemetryRef.current;
+      const gap = now - t.lastMoveAtMs;
+      if (gap >= 1200) {
+        t.hesitationPauseCount += 1;
+        if (gap > t.maxPauseMs) t.maxPauseMs = Math.round(gap);
+      }
+      if (t.lastX !== null && t.lastY !== null) {
+        const dx = e.clientX - t.lastX;
+        const dy = e.clientY - t.lastY;
+        const dist = Math.hypot(dx, dy);
+        if (dist >= 2) {
+          t.mouseDistancePx += dist;
+          t.lastMoveAtMs = now;
+          if (dist >= 6) {
+            if (t.lastVx !== 0 || t.lastVy !== 0) {
+              if (dx * t.lastVx + dy * t.lastVy < 0) t.mouseDirectionChanges += 1;
+            }
+            t.lastVx = dx;
+            t.lastVy = dy;
+          }
+        }
+      }
+      t.lastX = e.clientX;
+      t.lastY = e.clientY;
+      if (t.pointerTrajectory.length < 1500 && now - t.lastSampleAtMs >= 100) {
+        t.lastSampleAtMs = now;
+        t.pointerTrajectory.push([
+          Math.max(0, Math.round(now - startMs)),
+          Math.round(e.clientX),
+          Math.round(e.clientY)
+        ]);
+      }
+    };
+    const onDown = () => {
+      telemetryRef.current.clickCount += 1;
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, true);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onDown, true);
+    };
+  }, []);
+
   useEffect(() => {
     if (!zoomedPreview) return;
     const onKey = (ev: KeyboardEvent) => {
@@ -111,6 +190,45 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [zoomedPreview]);
+
+  const recordAnswerChange = (
+    question: string,
+    from: string | null | undefined,
+    to: string
+  ) => {
+    const normalizedFrom = from ?? null;
+    if (normalizedFrom === to) return;
+    const t = telemetryRef.current;
+    if (normalizedFrom !== null) t.answerChangeCount += 1;
+    if (t.answerChangeTrace.length < 160) {
+      t.answerChangeTrace.push({
+        tMs: Math.max(0, Math.round(performance.now() - openedAtRef.current)),
+        question,
+        from: normalizedFrom,
+        to
+      });
+    }
+  };
+
+  const recordUiHover = (uiId: UiVariantId, source: 'choice' | 'gallery') => {
+    const t = telemetryRef.current;
+    t.hoveredUiCount += 1;
+    t.hoveredUiSet.add(uiId);
+    if (t.hoverTrace.length < 240) {
+      t.hoverTrace.push({
+        tMs: Math.max(0, Math.round(performance.now() - openedAtRef.current)),
+        uiId,
+        source
+      });
+    }
+  };
+
+  const openZoomPreview = (uiId: UiVariantId, index: number) => {
+    const t = telemetryRef.current;
+    t.zoomCount += 1;
+    if (t.zoomedUiIds.length < 60) t.zoomedUiIds.push(uiId);
+    setZoomedPreview({ uiId, index });
+  };
 
   const allAnswered = Boolean(
     favoriteUiId &&
@@ -145,6 +263,25 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       return;
     }
     setSubmitted(true);
+    const durationMs = Math.max(0, Math.round(performance.now() - openedAtRef.current));
+    const tel = telemetryRef.current;
+    const surveyTelemetry: SurveyTelemetry = {
+      durationMs,
+      mouseDistancePx: Math.round(tel.mouseDistancePx),
+      mouseDirectionChanges: tel.mouseDirectionChanges,
+      hesitationPauseCount: tel.hesitationPauseCount,
+      maxPauseMs: tel.maxPauseMs,
+      clickCount: tel.clickCount,
+      answerChangeCount: tel.answerChangeCount,
+      answerChangeTrace: tel.answerChangeTrace,
+      zoomCount: tel.zoomCount,
+      zoomedUiIds: tel.zoomedUiIds,
+      hoveredUiCount: tel.hoveredUiCount,
+      uniqueUisHovered: tel.hoveredUiSet.size,
+      hoverTrace: tel.hoverTrace,
+      pointerTrajectory: tel.pointerTrajectory
+    };
+
     onSubmit({
       favoriteUiId,
       fastestUiId,
@@ -158,6 +295,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       handedness,
       pointingDevice,
       reasonNote: reasonNote.trim(),
+      finalSurveyDurationMs: durationMs,
+      surveyTelemetry,
       submittedAtIso: new Date().toISOString()
     });
   };
@@ -167,94 +306,88 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
     title: string,
     extraNote: string | null,
     selected: UiVariantId | null,
-    onSelect: (id: UiVariantId) => void,
-    accentMode: 'blue' | 'amber' | 'teal' | 'rose'
-  ) => {
-    const activeBtn =
-      accentMode === 'blue'
-        ? 'bg-[#1d4ed8] text-white'
-        : accentMode === 'amber'
-          ? 'bg-[#b45309] text-white'
-          : accentMode === 'teal'
-            ? 'bg-[#0f766e] text-white'
-            : 'bg-rose-600 text-white';
-
-    return (
-      <fieldset className="rounded-[20px] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-0.5 text-sm font-semibold text-white tabular-nums">
-              {stepNum}
-            </span>
-            <h2 className="text-base font-semibold text-zinc-950">{title}</h2>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
-              1つだけ選択（必須）
-            </span>
-            {extraNote && (
-              <span className="text-sm text-zinc-500 whitespace-nowrap">{extraNote}</span>
-            )}
-          </div>
+    onSelect: (id: UiVariantId) => void
+  ) => (
+    <fieldset className="rounded-[20px] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-0.5 text-sm font-semibold text-white tabular-nums">
+            {stepNum}
+          </span>
+          <h2 className="text-base font-semibold text-zinc-950">{title}</h2>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
+            1つだけ選択（必須）
+          </span>
+          {extraNote && (
+            <span className="text-sm text-zinc-500 whitespace-nowrap">{extraNote}</span>
+          )}
+        </div>
+      </div>
 
-        <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label={title}>
-          {uiOrder.map((uiId, idx) => {
-            const isSelected = selected === uiId;
-            const meta = participantUiMeta(uiId);
-            return (
-              <button
-                key={uiId}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                onMouseEnter={() => setHoveredUiId(uiId)}
-                onMouseLeave={() => setHoveredUiId(prev => (prev === uiId ? null : prev))}
-                onFocus={() => setHoveredUiId(uiId)}
-                onBlur={() => setHoveredUiId(prev => (prev === uiId ? null : prev))}
-                onClick={() => onSelect(uiId)}
-                className={`ui-control flex flex-col items-start rounded-xl px-3.5 py-2.5 text-left cursor-pointer ${
-                  isSelected
-                    ? activeBtn
-                    : 'bg-[#f4f4f5] text-zinc-900 hover:bg-zinc-200/80'
-                }`}
-              >
-                <div className="flex w-full items-baseline justify-between gap-1.5">
-                  <span className="text-sm font-semibold tabular-nums whitespace-nowrap">
-                    画面 {idx + 1}
-                  </span>
-                  <span
-                    className={`text-sm font-medium truncate ${
-                      isSelected ? 'text-white/90' : 'text-zinc-600'
-                    }`}
-                  >
-                    {meta.name}
-                  </span>
-                </div>
+      <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label={title}>
+        {uiOrder.map((uiId, idx) => {
+          const isSelected = selected === uiId;
+          const meta = participantUiMeta(uiId);
+          return (
+            <button
+              key={uiId}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              onMouseEnter={() => {
+                setHoveredUiId(uiId);
+                recordUiHover(uiId, 'choice');
+              }}
+              onMouseLeave={() => setHoveredUiId(prev => (prev === uiId ? null : prev))}
+              onFocus={() => setHoveredUiId(uiId)}
+              onBlur={() => setHoveredUiId(prev => (prev === uiId ? null : prev))}
+              onClick={() => {
+                recordAnswerChange(stepNum, selected, uiId);
+                onSelect(uiId);
+              }}
+              className={`ui-control flex flex-col items-start rounded-xl px-3.5 py-2.5 text-left cursor-pointer ${
+                isSelected
+                  ? 'bg-blue-50/80 text-[#1e3a8a] ring-2 ring-[#1d4ed8]'
+                  : 'bg-[#f4f4f5] text-zinc-900 hover:bg-zinc-200/80'
+              }`}
+            >
+              <div className="flex w-full items-baseline justify-between gap-1.5">
+                <span className="text-sm font-semibold tabular-nums whitespace-nowrap">
+                  画面 {idx + 1}
+                </span>
                 <span
-                  className={`mt-0.5 text-sm truncate w-full ${
-                    isSelected ? 'text-white/80' : 'text-zinc-500'
+                  className={`text-sm font-medium truncate ${
+                    isSelected ? 'text-[#1d4ed8]' : 'text-zinc-600'
                   }`}
                 >
-                  {meta.hint}
+                  {meta.name}
                 </span>
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-    );
-  };
+              </div>
+              <span
+                className={`mt-0.5 text-sm truncate w-full ${
+                  isSelected ? 'text-[#1e3a8a]/80' : 'text-zinc-500'
+                }`}
+              >
+                {meta.hint}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
 
   return (
-    <div className="min-h-screen bg-[#f3f3f4] px-6 py-7 text-zinc-900">
+    <div className="min-h-screen bg-[#f3f3f4] px-5 py-6 text-zinc-900">
       <form
         onSubmit={handleSubmit}
-        className="animate-stage-enter mx-auto max-w-[1440px] grid grid-cols-1 gap-7 lg:grid-cols-[minmax(0,1fr)_520px] xl:grid-cols-[minmax(0,1fr)_580px] items-start"
+        className="animate-stage-enter mx-auto max-w-[1620px] grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_580px] xl:grid-cols-[minmax(0,1fr)_700px] 2xl:grid-cols-[minmax(0,1fr)_780px] items-start"
       >
         {/* 左カラム：回答フォーム（スクロール） */}
         <div className="space-y-6 min-w-0">
-          <header className="rounded-[20px] bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-2">
+          <header className="rounded-[20px] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-2">
             <div className="text-sm font-medium text-zinc-500">
               最終比較アンケート（全 {uiOrder.length} 画面の振り返り）
             </div>
@@ -262,7 +395,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
               体験した画面の中で，好みや使いやすさを教えてください
             </h1>
             <p className="text-sm leading-[1.65] text-zinc-600">
-              すべての操作課題お疲れさまでした．右側の画面一覧を見比べながら回答してください（一覧の画像をクリックすると拡大表示できます）．
+              すべての操作課題お疲れさまでした．右側の画面一覧を見比べながら回答してください（一覧の画像をクリックするとさらに大きく表示できます）．
             </p>
           </header>
 
@@ -271,8 +404,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             '一番好き・また使いたいと思った画面はどれですか？',
             null,
             favoriteUiId,
-            setFavoriteUiId,
-            'blue'
+            setFavoriteUiId
           )}
 
           {renderCompactPickerCard(
@@ -280,8 +412,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             '一番速く作業が終わったと感じた画面はどれですか？',
             '※Q1と同じでも可',
             fastestUiId,
-            setFastestUiId,
-            'amber'
+            setFastestUiId
           )}
 
           {renderCompactPickerCard(
@@ -289,8 +420,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             '一番操作しやすい・見つけやすいと感じた画面はどれですか？',
             '※Q1・Q2と同じでも可',
             easiestUiId,
-            setEasiestUiId,
-            'teal'
+            setEasiestUiId
           )}
 
           {renderCompactPickerCard(
@@ -298,8 +428,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             '一番使いにくい・苦手だと感じた画面はどれですか？',
             null,
             hardestUiId,
-            setHardestUiId,
-            'rose'
+            setHardestUiId
           )}
 
           {/* Q5 独立カード */}
@@ -338,10 +467,13 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         type="button"
                         role="radio"
                         aria-checked={active}
-                        onClick={() => setPreferredLayoutStyle(opt.v)}
+                        onClick={() => {
+                          recordAnswerChange('Q5_layout', preferredLayoutStyle, opt.v);
+                          setPreferredLayoutStyle(opt.v);
+                        }}
                         className={`ui-control rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
                           active
-                            ? 'bg-[#1d4ed8] text-white font-semibold'
+                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
                             : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
                         }`}
                       >
@@ -371,10 +503,13 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         type="button"
                         role="radio"
                         aria-checked={active}
-                        onClick={() => setPreferredDensityStyle(opt.v)}
+                        onClick={() => {
+                          recordAnswerChange('Q5_density', preferredDensityStyle, opt.v);
+                          setPreferredDensityStyle(opt.v);
+                        }}
                         className={`ui-control rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
                           active
-                            ? 'bg-[#1d4ed8] text-white font-semibold'
+                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
                             : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
                         }`}
                       >
@@ -404,10 +539,13 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         type="button"
                         role="radio"
                         aria-checked={active}
-                        onClick={() => setPortalUsageFrequency(opt.v)}
+                        onClick={() => {
+                          recordAnswerChange('Q5_frequency', portalUsageFrequency, opt.v);
+                          setPortalUsageFrequency(opt.v);
+                        }}
                         className={`ui-control rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
                           active
-                            ? 'bg-[#1d4ed8] text-white font-semibold'
+                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
                             : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
                         }`}
                       >
@@ -456,10 +594,13 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         type="button"
                         role="radio"
                         aria-checked={active}
-                        onClick={() => setAgeGroup(opt.v)}
+                        onClick={() => {
+                          recordAnswerChange('Q6_age', ageGroup, opt.v);
+                          setAgeGroup(opt.v);
+                        }}
                         className={`ui-control rounded-xl px-2 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
                           active
-                            ? 'bg-[#1d4ed8] text-white font-semibold'
+                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
                             : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
                         }`}
                       >
@@ -488,10 +629,13 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         type="button"
                         role="radio"
                         aria-checked={active}
-                        onClick={() => setGender(opt.v)}
+                        onClick={() => {
+                          recordAnswerChange('Q6_gender', gender, opt.v);
+                          setGender(opt.v);
+                        }}
                         className={`ui-control rounded-xl px-2 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
                           active
-                            ? 'bg-[#1d4ed8] text-white font-semibold'
+                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
                             : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
                         }`}
                       >
@@ -520,10 +664,13 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                           type="button"
                           role="radio"
                           aria-checked={active}
-                          onClick={() => setHandedness(opt.v)}
+                          onClick={() => {
+                            recordAnswerChange('Q6_handedness', handedness, opt.v);
+                            setHandedness(opt.v);
+                          }}
                           className={`ui-control rounded-xl px-2.5 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
                             active
-                              ? 'bg-[#1d4ed8] text-white font-semibold'
+                              ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
                               : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
                           }`}
                         >
@@ -551,10 +698,13 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                           type="button"
                           role="radio"
                           aria-checked={active}
-                          onClick={() => setPointingDevice(opt.v)}
+                          onClick={() => {
+                            recordAnswerChange('Q6_device', pointingDevice, opt.v);
+                            setPointingDevice(opt.v);
+                          }}
                           className={`ui-control rounded-xl px-2.5 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
                             active
-                              ? 'bg-[#1d4ed8] text-white font-semibold'
+                              ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
                               : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
                           }`}
                         >
@@ -610,12 +760,12 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           </div>
         </div>
 
-        {/* 右カラム：常時固定の 9 UI リファレンス一覧（重複表示を排除し，比較しながら回答可能） */}
+        {/* 右カラム：大きめ常時固定の 9 UI リファレンス一覧 */}
         <aside
           aria-label="体験した画面の一覧"
-          className="order-first lg:order-last lg:sticky lg:top-6 rounded-[20px] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-4"
+          className="order-first lg:order-last lg:sticky lg:top-5 rounded-[20px] bg-white p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-3.5"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 px-0.5">
             <h2 className="text-base font-semibold text-zinc-950">
               体験した {uiOrder.length} 画面の一覧
             </h2>
@@ -625,7 +775,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2.5">
             {uiOrder.map((uiId, idx) => {
               const hasScreenshot = REAL_SCREENSHOT_UIS.has(uiId);
               const meta = participantUiMeta(uiId);
@@ -635,7 +785,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                   key={uiId}
                   type="button"
                   aria-label={`画面 ${idx + 1} ${meta.name} を拡大表示`}
-                  onClick={() => hasScreenshot && setZoomedPreview({ uiId, index: idx })}
+                  onMouseEnter={() => recordUiHover(uiId, 'gallery')}
+                  onClick={() => hasScreenshot && openZoomPreview(uiId, idx)}
                   className={`ui-control flex flex-col gap-1.5 rounded-xl p-2 text-left cursor-pointer ${
                     isHighlighted
                       ? 'bg-blue-50/70 ring-2 ring-[#1d4ed8]'

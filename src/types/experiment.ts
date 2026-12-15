@@ -305,6 +305,37 @@ export interface TrialRecord {
   pointerTrajectory?: PointerSample[];
   clickEvents?: ClickEventLog[];
   actionTrace?: TrialActionEvent[];
+  isDebugSkipped?: boolean;
+}
+
+export interface SurveyAnswerChangeEvent {
+  tMs: number;
+  question: string;
+  from: string | null;
+  to: string;
+}
+
+export interface SurveyHoverEvent {
+  tMs: number;
+  uiId: UiVariantId;
+  source: 'choice' | 'gallery';
+}
+
+export interface SurveyTelemetry {
+  durationMs: number;
+  mouseDistancePx: number;
+  mouseDirectionChanges: number;
+  hesitationPauseCount: number;
+  maxPauseMs: number;
+  clickCount: number;
+  answerChangeCount: number;
+  answerChangeTrace: SurveyAnswerChangeEvent[];
+  zoomCount?: number;
+  zoomedUiIds?: UiVariantId[];
+  hoveredUiCount?: number;
+  uniqueUisHovered?: number;
+  hoverTrace?: SurveyHoverEvent[];
+  pointerTrajectory?: PointerSample[];
 }
 
 export interface BlockEvaluation {
@@ -319,6 +350,8 @@ export interface BlockEvaluation {
   naturalnessRating: number;
   meanScore: number;
   evaluationDurationMs?: number | null;
+  surveyTelemetry?: SurveyTelemetry;
+  isDebugSkipped?: boolean;
   adoptionDecision?: 'keep' | 'revert';
   impressionTags?: string[];
   positiveTags?: string[];
@@ -354,6 +387,9 @@ export interface FinalPreferenceSurveyResponse {
   handedness?: 'right' | 'left' | 'both';
   pointingDevice?: 'mouse' | 'trackpad' | 'other';
   reasonNote: string;
+  finalSurveyDurationMs?: number | null;
+  surveyTelemetry?: SurveyTelemetry;
+  isDebugSkipped?: boolean;
   submittedAtIso: string;
 }
 
@@ -372,6 +408,7 @@ export interface ExperimentSession {
   postExperimentNote?: string;
   environment?: SessionEnvironment;
   blockDomSummaries?: Record<string, BlockDomSummary>;
+  debugSkipped?: boolean;
   startedAtIso: string;
   finishedAtIso: string | null;
 }

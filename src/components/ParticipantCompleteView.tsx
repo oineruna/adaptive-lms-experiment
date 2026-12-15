@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { CheckSquare, Download, Lock, RefreshCw } from 'lucide-react';
 import type { UploadResult } from '../core/resultUploader';
 import { buildCanonicalSessionExport } from '../core/sessionEngine';
+import { UI_CATALOG_MAP } from '../data/uiCatalog';
 import type { ExperimentSession } from '../types/experiment';
 
 interface ParticipantCompleteViewProps {
@@ -14,7 +15,7 @@ interface ParticipantCompleteViewProps {
 }
 
 /**
- * 実験完了モーダルウィンドウ（別ページ遷移せず最終アンケートの上に中央表示）
+ * 実験完了モーダルウィンドウ（事後アンケート提出後にのみ被験者向け簡潔サマリーを表示）
  */
 export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = ({
   session,
@@ -26,15 +27,61 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
 }) => {
   const isError = uploadResult.state === 'error';
 
+  const performanceSummary = useMemo(() => {
+    const mainTrials = session.trialRecords.filter(
+      r => !r.isPractice && !r.isDebugSkipped && typeof r.totalMs === 'number' && r.totalMs > 0
+    );
+    if (mainTrials.length === 0) return null;
+
+    const avgMs =
+      mainTrials.reduce((acc, r) => acc + (r.totalMs ?? 0), 0) / mainTrials.length;
+    const zeroErrorCount = mainTrials.filter(
+      r => r.wrongItemSubmits === 0 && r.wrongOptionSubmits === 0
+    ).length;
+    const accuracyPct = Math.round((zeroErrorCount / mainTrials.length) * 100);
+
+    // 画面ごとの平均所要時間から実測最速画面を算出
+    const perUi = new Map<string, number[]>();
+    for (const r of mainTrials) {
+      const list = perUi.get(r.targetUiId) ?? [];
+      list.push(r.totalMs ?? 0);
+      perUi.set(r.targetUiId, list);
+    }
+    let fastestUiId: string | null = null;
+    let fastestMeanMs = Infinity;
+    for (const [uiId, vals] of perUi.entries()) {
+      const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+      if (m < fastestMeanMs) {
+        fastestMeanMs = m;
+        fastestUiId = uiId;
+      }
+    }
+    const fastestScreenNum = fastestUiId
+      ? session.uiOrder.indexOf(fastestUiId as ExperimentSession['uiOrder'][number]) + 1
+      : null;
+    const fastestBrand = fastestUiId
+      ? UI_CATALOG_MAP[fastestUiId as ExperimentSession['uiOrder'][number]]?.brandTitle ?? ''
+      : '';
+
+    return {
+      avgSec: (avgMs / 1000).toFixed(1),
+      accuracyPct,
+      fastestScreenNum,
+      fastestBrand,
+      fastestSec: Number.isFinite(fastestMeanMs) ? (fastestMeanMs / 1000).toFixed(1) : null
+    };
+  }, [session.trialRecords, session.uiOrder]);
+
   const handleDownloadBackup = () => {
     const payload = buildCanonicalSessionExport(session);
+    const prefix = payload.is_debug_skipped ? 'debug_skip_' : '';
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json;charset=utf-8'
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${session.config.participantId}_backup.json`;
+    a.download = `${prefix}${session.config.participantId}_backup.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -44,9 +91,9 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
       role="dialog"
       aria-modal="true"
       aria-label="実験完了ウィンドウ"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-6 text-zinc-900"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-6 text-zinc-900 overflow-y-auto"
     >
-      <div className="w-full max-w-xl rounded-[20px] bg-white p-8 shadow-[0_20px_50px_rgba(0,0,0,0.2)] ring-1 ring-black/[0.06] space-y-6">
+      <div className="w-full max-w-2xl rounded-[20px] bg-white p-7 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.2)] ring-1 ring-black/[0.06] space-y-5">
         <div className="space-y-1.5">
           <div className="text-sm font-medium text-[#1d4ed8]">
             {alreadySubmittedLock ? '送信済み（再回答ロック中）' : '全工程完了'}
@@ -62,7 +109,7 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
         <div
           role="status"
           aria-live="polite"
-          className={`flex flex-wrap items-center justify-between gap-4 rounded-xl px-4 py-3.5 text-sm ${
+          className={`flex flex-wrap items-center justify-between gap-4 rounded-xl px-4 py-3 text-sm ${
             isError ? 'bg-rose-50' : 'bg-[#f4f4f5]'
           }`}
         >
@@ -99,33 +146,72 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
           )}
         </div>
 
+        {/* 事後アンケート完了後のみ表示する被験者向け簡潔サマリー */}
+        {performanceSummary && (
+          <div className="space-y-2.5 text-sm">
+            <div className="font-semibold text-zinc-950">あなたの操作結果サマリー</div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 tabular-nums">
+              <div className="rounded-xl bg-[#f4f4f5] px-4 py-3">
+                <div className="text-zinc-500">一番速く終わった画面</div>
+                <div className="mt-1 text-base font-semibold text-zinc-950">
+                  {performanceSummary.fastestScreenNum
+                    ? `画面 ${performanceSummary.fastestScreenNum}`
+                    : '―'}
+                  {performanceSummary.fastestBrand && (
+                    <span className="ml-1.5 text-sm font-medium text-zinc-600">
+                      {performanceSummary.fastestBrand}
+                    </span>
+                  )}
+                </div>
+                {performanceSummary.fastestSec && (
+                  <div className="mt-0.5 text-sm text-zinc-500">
+                    平均 {performanceSummary.fastestSec} 秒
+                  </div>
+                )}
+              </div>
+              <div className="rounded-xl bg-[#f4f4f5] px-4 py-3">
+                <div className="text-zinc-500">全課題の平均時間</div>
+                <div className="mt-1 text-base font-semibold text-zinc-950">
+                  {performanceSummary.avgSec} 秒
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#f4f4f5] px-4 py-3">
+                <div className="text-zinc-500">初回正答率</div>
+                <div className="mt-1 text-base font-semibold text-zinc-950">
+                  {performanceSummary.accuracyPct}%
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {session.finalPreference && (
-          <div className="space-y-3 text-sm">
-            <div className="font-semibold text-zinc-950">最終比較アンケートの記録内容</div>
+          <div className="space-y-2.5 text-sm">
+            <div className="font-semibold text-zinc-950">アンケートで選んだ画面</div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 tabular-nums">
-              <div className="rounded-xl bg-[#f4f4f5] px-3.5 py-3">
+              <div className="rounded-xl bg-[#f4f4f5] px-3.5 py-2.5">
                 <div className="text-zinc-500">一番好き</div>
-                <div className="mt-1 text-base font-semibold text-[#1d4ed8]">
+                <div className="mt-0.5 text-base font-semibold text-zinc-950">
                   画面 {session.uiOrder.indexOf(session.finalPreference.favoriteUiId) + 1}
                 </div>
               </div>
               {session.finalPreference.fastestUiId && (
-                <div className="rounded-xl bg-[#f4f4f5] px-3.5 py-3">
-                  <div className="text-zinc-500">一番速い</div>
-                  <div className="mt-1 text-base font-semibold text-[#b45309]">
+                <div className="rounded-xl bg-[#f4f4f5] px-3.5 py-2.5">
+                  <div className="text-zinc-500">一番速い（体感）</div>
+                  <div className="mt-0.5 text-base font-semibold text-zinc-950">
                     画面 {session.uiOrder.indexOf(session.finalPreference.fastestUiId) + 1}
                   </div>
                 </div>
               )}
-              <div className="rounded-xl bg-[#f4f4f5] px-3.5 py-3">
+              <div className="rounded-xl bg-[#f4f4f5] px-3.5 py-2.5">
                 <div className="text-zinc-500">操作しやすい</div>
-                <div className="mt-1 text-base font-semibold text-[#0f766e]">
+                <div className="mt-0.5 text-base font-semibold text-zinc-950">
                   画面 {session.uiOrder.indexOf(session.finalPreference.easiestUiId) + 1}
                 </div>
               </div>
-              <div className="rounded-xl bg-[#f4f4f5] px-3.5 py-3">
+              <div className="rounded-xl bg-[#f4f4f5] px-3.5 py-2.5">
                 <div className="text-zinc-500">使いにくい</div>
-                <div className="mt-1 text-base font-semibold text-rose-700">
+                <div className="mt-0.5 text-base font-semibold text-zinc-950">
                   画面 {session.uiOrder.indexOf(session.finalPreference.hardestUiId) + 1}
                 </div>
               </div>

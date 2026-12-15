@@ -1120,7 +1120,7 @@ export default function App() {
     setStage('consent');
   };
 
-  const handleConsentAndStart = (consentedAtIso: string) => {
+  const handleConsentAndStart = (consentedAtIso: string, wasDebugSkipped = false) => {
     const baseCfg = pendingConfig ?? draftConfig;
     const resolvedPid = baseCfg.participantId.trim() || generateParticipantCode();
     // 実験開始後は同一セッション中 ID を固定するため自動再発行フラグを解除
@@ -1138,7 +1138,8 @@ export default function App() {
       consentedAtIso,
       startedAtIso: consentedAtIso,
       environment: captureEnvironmentMeta(),
-      blockDomSummaries: {}
+      blockDomSummaries: {},
+      debugSkipped: wasDebugSkipped || undefined
     };
     expDomSnapshotsRef.current = {};
     expNavFallbackRef.current = {};
@@ -1459,7 +1460,7 @@ export default function App() {
 
       if (stage === 'consent' && isGlobalForceSkip) {
         e.preventDefault();
-        handleConsentAndStart(new Date().toISOString());
+        handleConsentAndStart(new Date().toISOString(), true);
         return;
       }
 
@@ -1478,7 +1479,8 @@ export default function App() {
           const skippedRecord: TrialRecord = {
             ...baseRec,
             completedAtMs: now,
-            totalMs: Math.max(0, Math.round(now - baseRec.startedAtMs))
+            totalMs: Math.max(0, Math.round(now - baseRec.startedAtMs)),
+            isDebugSkipped: true
           };
           const completedRecords = [...session.trialRecords, skippedRecord];
           const nextIndex = session.currentTrialIndex + 1;
@@ -1489,6 +1491,7 @@ export default function App() {
           if (isEndOfRealBlock) {
             setSession({
               ...session,
+              debugSkipped: true,
               trialRecords: completedRecords,
               currentTrialIndex: nextIndex,
               pendingEvaluationBlockIndex: activeTrial.blockIndex
@@ -1497,6 +1500,7 @@ export default function App() {
           } else {
             setSession({
               ...session,
+              debugSkipped: true,
               trialRecords: completedRecords,
               currentTrialIndex: nextIndex
             });
@@ -1524,7 +1528,8 @@ export default function App() {
             skipped.push({
               ...baseRec,
               completedAtMs: now,
-              totalMs: Math.max(0, Math.round(now - baseRec.startedAtMs))
+              totalMs: Math.max(0, Math.round(now - baseRec.startedAtMs)),
+              isDebugSkipped: true
             });
             nextIndex++;
           }
@@ -1532,12 +1537,14 @@ export default function App() {
           if (activeTrial.isPractice) {
             setSession({
               ...session,
+              debugSkipped: true,
               trialRecords: completedRecords,
               currentTrialIndex: nextIndex
             });
           } else {
             setSession({
               ...session,
+              debugSkipped: true,
               trialRecords: completedRecords,
               currentTrialIndex: nextIndex,
               pendingEvaluationBlockIndex: blockIdx
@@ -1565,7 +1572,7 @@ export default function App() {
           { easeRating: 4, findabilityRating: 4, preferenceRating: 4, naturalnessRating: 4 },
           '[DEBUG_SKIP]',
           undefined,
-          { adoptionDecision: 'keep', impressionTags: [] }
+          { adoptionDecision: 'keep', impressionTags: [], isDebugSkipped: true }
         );
         handleEvaluationSubmit(debugEval);
       } else if (stage === 'final-survey' && session && (isSkipOne || isSkipBlock)) {
@@ -1578,6 +1585,7 @@ export default function App() {
           easiestUiId: firstUi,
           hardestUiId: lastUi,
           reasonNote: '[DEBUG_SKIP]',
+          isDebugSkipped: true,
           submittedAtIso: new Date().toISOString()
         });
       }
@@ -1952,35 +1960,39 @@ export default function App() {
     );
   }
 
-  if (stage === 'final-survey' && session) {
+  if ((stage === 'final-survey' || stage === 'complete') && session) {
+    const isCompleteModalOpen = stage === 'complete';
     return (
-      <FinalPreferenceSurvey
-        uiOrder={session.uiOrder}
-        onSubmit={handleFinalPreferenceSubmit}
-      />
-    );
-  }
-
-  if (stage === 'complete' && session) {
-    return (
-      <div className="relative min-h-screen w-full overflow-hidden bg-[#f3f3f4]">
+      <div
+        className={
+          isCompleteModalOpen
+            ? 'relative min-h-screen w-full overflow-hidden bg-[#f3f3f4]'
+            : undefined
+        }
+      >
         <div
-          aria-hidden="true"
-          className="h-screen w-full overflow-hidden pointer-events-none select-none opacity-65"
+          aria-hidden={isCompleteModalOpen || undefined}
+          className={
+            isCompleteModalOpen
+              ? 'h-screen w-full overflow-hidden pointer-events-none select-none opacity-65'
+              : undefined
+          }
         >
           <FinalPreferenceSurvey
             uiOrder={session.uiOrder}
-            onSubmit={() => {}}
+            onSubmit={handleFinalPreferenceSubmit}
           />
         </div>
-        <ParticipantCompleteView
-          session={session}
-          uploadResult={uploadResult}
-          showResearcherLink={isResearcherView}
-          alreadySubmittedLock={alreadySubmittedLock}
-          onRetryUpload={() => triggerAutoUpload(session)}
-          onOpenResearcherAnalytics={() => setStage('analytics')}
-        />
+        {isCompleteModalOpen && (
+          <ParticipantCompleteView
+            session={session}
+            uploadResult={uploadResult}
+            showResearcherLink={isResearcherView}
+            alreadySubmittedLock={alreadySubmittedLock}
+            onRetryUpload={() => triggerAutoUpload(session)}
+            onOpenResearcherAnalytics={() => setStage('analytics')}
+          />
+        )}
       </div>
     );
   }
