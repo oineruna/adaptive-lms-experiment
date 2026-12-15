@@ -211,7 +211,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 標準表示へ戻し済み
               </span>
             )}
-            <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 font-semibold text-[#1d4ed8] whitespace-nowrap">
+            <span className="inline-flex items-center rounded-lg bg-[#f4f4f5] px-2.5 py-0.5 font-semibold text-zinc-800 whitespace-nowrap">
               Q1〜Q5：各1つ選択（必須）
             </span>
             <span className="font-semibold text-zinc-500 whitespace-nowrap">
@@ -236,7 +236,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 <div
                   role="radiogroup"
                   aria-label={q.label}
-                  className="grid grid-cols-5 gap-2 tabular-nums"
+                  className="grid grid-cols-5 gap-3 tabular-nums"
                 >
                   {[1, 2, 3, 4, 5].map(val => {
                     const active = scores[q.key] === val;
@@ -255,10 +255,10 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                           );
                           setScores(prev => ({ ...prev, [q.key]: val }));
                         }}
-                        className={`ui-control rounded-xl py-1.5 text-sm font-semibold cursor-pointer disabled:opacity-50 ${
+                        className={`ui-control rounded-xl py-1.5 text-sm cursor-pointer disabled:opacity-50 focus:outline-none ${
                           active
-                            ? 'bg-[#1d4ed8] text-white'
-                            : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
+                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
                         {val}
@@ -277,7 +277,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 ? `Q5. 普段の大学ポータルがこの画面（${spec.brandTitle}）へ自動切替されたらどうしますか？`
                 : `Q5. 普段の大学ポータルがこの画面構成（${spec.brandTitle}）に変更されたらどうしますか？`}
             </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="適応採択意思">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="適応採択意思">
               <button
                 type="button"
                 role="radio"
@@ -287,10 +287,10 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                   recordAnswerChange('adoptionDecision', adoptionDecision, 'keep');
                   setAdoptionDecision('keep');
                 }}
-                className={`ui-control rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer ${
+                className={`ui-control rounded-xl px-4 py-2 text-sm cursor-pointer focus:outline-none ${
                   adoptionDecision === 'keep'
-                    ? 'bg-[#1d4ed8] text-white'
-                    : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
+                    ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                    : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
                 }`}
               >
                 このまま使い続ける
@@ -304,10 +304,10 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                   recordAnswerChange('adoptionDecision', adoptionDecision, 'revert');
                   setAdoptionDecision('revert');
                 }}
-                className={`ui-control rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer ${
+                className={`ui-control rounded-xl px-4 py-2 text-sm cursor-pointer focus:outline-none ${
                   adoptionDecision === 'revert'
-                    ? 'bg-[#1d4ed8] text-white'
-                    : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
+                    ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                    : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
                 }`}
               >
                 従来の標準画面へ戻す
@@ -327,7 +327,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
               <span className="text-sm font-medium text-zinc-600 min-w-[96px] whitespace-nowrap">
                 良かった点
               </span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2.5">
                 {IMPRESSION_TAG_OPTIONS.map(tag => {
                   const active = positiveTags.includes(tag);
                   return (
@@ -337,10 +337,10 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                       disabled={submitted}
                       aria-pressed={active}
                       onClick={() => togglePositiveTag(tag)}
-                      className={`ui-control rounded-lg px-3 py-1 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                      className={`ui-control rounded-lg px-3 py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                         active
-                          ? 'bg-[#1d4ed8] text-white'
-                          : 'bg-white text-zinc-700 hover:bg-zinc-200/70'
+                          ? 'bg-white text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-[#f4f4f5]'
+                          : 'bg-white text-zinc-700 font-medium hover:bg-zinc-200/70'
                       }`}
                     >
                       {tag}
@@ -353,7 +353,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
               <span className="text-sm font-medium text-zinc-600 min-w-[96px] whitespace-nowrap">
                 気になった点
               </span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2.5">
                 {IMPRESSION_TAG_OPTIONS.map(tag => {
                   const active = negativeTags.includes(tag);
                   return (
@@ -363,10 +363,10 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                       disabled={submitted}
                       aria-pressed={active}
                       onClick={() => toggleNegativeTag(tag)}
-                      className={`ui-control rounded-lg px-3 py-1 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                      className={`ui-control rounded-lg px-3 py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                         active
-                          ? 'bg-rose-700 text-white'
-                          : 'bg-white text-zinc-700 hover:bg-zinc-200/70'
+                          ? 'bg-white text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-[#f4f4f5]'
+                          : 'bg-white text-zinc-700 font-medium hover:bg-zinc-200/70'
                       }`}
                     >
                       {tag}
@@ -388,7 +388,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 value={triggerNote}
                 onChange={e => setTriggerNote(e.target.value)}
                 placeholder="例：気づいたがすぐ慣れた / 項目を探し直した など"
-                className="w-full rounded-lg bg-[#f4f4f5] px-3.5 py-2 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]"
+                className="w-full rounded-lg bg-[#f4f4f5] px-3.5 py-2 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 focus:ring-offset-white"
               />
             </div>
           )}

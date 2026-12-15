@@ -185,7 +185,12 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
   useEffect(() => {
     if (!zoomedPreview) return;
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') setZoomedPreview(null);
+      if (ev.key === 'Escape') {
+        setZoomedPreview(null);
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -317,7 +322,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           <h2 className="text-base font-semibold text-zinc-950">{title}</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
+          <span className="inline-flex items-center rounded-lg bg-[#f4f4f5] px-2.5 py-0.5 text-sm font-semibold text-zinc-800 whitespace-nowrap">
             1つだけ選択（必須）
           </span>
           {extraNote && (
@@ -326,7 +331,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label={title}>
+      <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label={title}>
         {uiOrder.map((uiId, idx) => {
           const isSelected = selected === uiId;
           const meta = participantUiMeta(uiId);
@@ -347,29 +352,21 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                 recordAnswerChange(stepNum, selected, uiId);
                 onSelect(uiId);
               }}
-              className={`ui-control flex flex-col items-start rounded-xl px-3.5 py-2.5 text-left cursor-pointer ${
+              className={`ui-control flex flex-col items-start rounded-xl px-3.5 py-2.5 text-left cursor-pointer focus:outline-none ${
                 isSelected
-                  ? 'bg-blue-50/80 text-[#1e3a8a] ring-2 ring-[#1d4ed8]'
-                  : 'bg-[#f4f4f5] text-zinc-900 hover:bg-zinc-200/80'
+                  ? 'bg-[#f4f4f5] text-zinc-950 ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                  : 'bg-[#f4f4f5] text-zinc-900 hover:bg-[#e8e8ec]'
               }`}
             >
               <div className="flex w-full items-baseline justify-between gap-1.5">
-                <span className="text-sm font-semibold tabular-nums whitespace-nowrap">
+                <span className="text-sm font-semibold text-zinc-950 tabular-nums whitespace-nowrap">
                   画面 {idx + 1}
                 </span>
-                <span
-                  className={`text-sm font-medium truncate ${
-                    isSelected ? 'text-[#1d4ed8]' : 'text-zinc-600'
-                  }`}
-                >
+                <span className="text-sm font-medium text-zinc-600 truncate">
                   {meta.name}
                 </span>
               </div>
-              <span
-                className={`mt-0.5 text-sm truncate w-full ${
-                  isSelected ? 'text-[#1e3a8a]/80' : 'text-zinc-500'
-                }`}
-              >
+              <span className="mt-0.5 text-sm text-zinc-500 truncate w-full">
                 {meta.hint}
               </span>
             </button>
@@ -442,7 +439,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                   普段よく使うツール・画面の傾向
                 </h2>
               </div>
-              <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
+              <span className="inline-flex items-center rounded-lg bg-[#f4f4f5] px-2.5 py-0.5 text-sm font-semibold text-zinc-800 whitespace-nowrap">
                 各項目 1つ選択（必須）
               </span>
             </div>
@@ -452,7 +449,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                 <span className="block text-sm font-medium text-zinc-700">
                   1) 普段よく使う一覧表示の好み
                 </span>
-                <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="普段よく使う一覧表示の好み">
+                <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="普段よく使う一覧表示の好み">
                   {(
                     [
                       { v: 'list-table', label: 'リスト・表形式' },
@@ -471,10 +468,10 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                           recordAnswerChange('Q5_layout', preferredLayoutStyle, opt.v);
                           setPreferredLayoutStyle(opt.v);
                         }}
-                        className={`ui-control rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                        className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active
-                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
-                            : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
+                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
                         {opt.label}
@@ -488,7 +485,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                 <span className="block text-sm font-medium text-zinc-700">
                   2) 画面の情報量・余白の好み
                 </span>
-                <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="画面の情報量・余白の好み">
+                <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="画面の情報量・余白の好み">
                   {(
                     [
                       { v: 'compact', label: '一覧性重視' },
@@ -507,10 +504,10 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                           recordAnswerChange('Q5_density', preferredDensityStyle, opt.v);
                           setPreferredDensityStyle(opt.v);
                         }}
-                        className={`ui-control rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                        className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active
-                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
-                            : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
+                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
                         {opt.label}
@@ -524,7 +521,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                 <span className="block text-sm font-medium text-zinc-700">
                   3) 大学ポータル・Web ツールの利用頻度
                 </span>
-                <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="大学ポータル・Webツールの利用頻度">
+                <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="大学ポータル・Webツールの利用頻度">
                   {(
                     [
                       { v: 'daily', label: 'ほぼ毎日' },
@@ -543,10 +540,10 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                           recordAnswerChange('Q5_frequency', portalUsageFrequency, opt.v);
                           setPortalUsageFrequency(opt.v);
                         }}
-                        className={`ui-control rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                        className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active
-                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
-                            : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
+                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
                         {opt.label}
@@ -569,7 +566,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                   参加者基本情報（統計集計用・匿名）
                 </h2>
               </div>
-              <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
+              <span className="inline-flex items-center rounded-lg bg-[#f4f4f5] px-2.5 py-0.5 text-sm font-semibold text-zinc-800 whitespace-nowrap">
                 各項目 1つ選択（必須・回答しない可）
               </span>
             </div>
@@ -577,7 +574,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             <div className="space-y-4">
               <div className="space-y-2">
                 <span className="block text-sm font-medium text-zinc-700">1) 年代</span>
-                <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="年代">
+                <div className="grid grid-cols-5 gap-2.5" role="radiogroup" aria-label="年代">
                   {(
                     [
                       { v: 'under-20', label: '20歳未満' },
@@ -598,10 +595,10 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                           recordAnswerChange('Q6_age', ageGroup, opt.v);
                           setAgeGroup(opt.v);
                         }}
-                        className={`ui-control rounded-xl px-2 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                        className={`ui-control rounded-xl px-2 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active
-                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
-                            : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
+                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
                         {opt.label}
@@ -613,7 +610,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
 
               <div className="space-y-2">
                 <span className="block text-sm font-medium text-zinc-700">2) 性別</span>
-                <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="性別">
+                <div className="grid grid-cols-4 gap-3" role="radiogroup" aria-label="性別">
                   {(
                     [
                       { v: 'male', label: '男性' },
@@ -633,10 +630,10 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                           recordAnswerChange('Q6_gender', gender, opt.v);
                           setGender(opt.v);
                         }}
-                        className={`ui-control rounded-xl px-2 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                        className={`ui-control rounded-xl px-2 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active
-                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
-                            : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
+                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
                         {opt.label}
@@ -649,7 +646,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <span className="block text-sm font-medium text-zinc-700">3) 利き手</span>
-                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="利き手">
+                  <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="利き手">
                     {(
                       [
                         { v: 'right', label: '右利き' },
@@ -668,10 +665,10 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                             recordAnswerChange('Q6_handedness', handedness, opt.v);
                             setHandedness(opt.v);
                           }}
-                          className={`ui-control rounded-xl px-2.5 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                          className={`ui-control rounded-xl px-2.5 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                             active
-                              ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
-                              : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
+                              ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                              : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                           }`}
                         >
                           {opt.label}
@@ -683,7 +680,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
 
                 <div className="space-y-2">
                   <span className="block text-sm font-medium text-zinc-700">4) 使用した機器</span>
-                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="使用した機器">
+                  <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="使用した機器">
                     {(
                       [
                         { v: 'mouse', label: 'マウス' },
@@ -702,10 +699,10 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                             recordAnswerChange('Q6_device', pointingDevice, opt.v);
                             setPointingDevice(opt.v);
                           }}
-                          className={`ui-control rounded-xl px-2.5 py-2 text-sm font-medium whitespace-nowrap cursor-pointer ${
+                          className={`ui-control rounded-xl px-2.5 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                             active
-                              ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8]'
-                              : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
+                              ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                              : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                           }`}
                         >
                           {opt.label}
@@ -739,7 +736,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
               value={reasonNote}
               onChange={e => setReasonNote(e.target.value)}
               placeholder="例：右から詳細が開く画面は一覧を見失わずに安心感があった，など"
-              className="w-full rounded-xl bg-[#f4f4f5] px-4 py-3 text-sm leading-[1.6] text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]"
+              className="w-full rounded-xl bg-[#f4f4f5] px-4 py-3 text-sm leading-[1.6] text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 focus:ring-offset-white"
             />
           </section>
 
@@ -775,7 +772,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-3 gap-3">
             {uiOrder.map((uiId, idx) => {
               const hasScreenshot = REAL_SCREENSHOT_UIS.has(uiId);
               const meta = participantUiMeta(uiId);
@@ -785,11 +782,15 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                   key={uiId}
                   type="button"
                   aria-label={`画面 ${idx + 1} ${meta.name} を拡大表示`}
-                  onMouseEnter={() => recordUiHover(uiId, 'gallery')}
+                  onMouseEnter={() => {
+                    setHoveredUiId(uiId);
+                    recordUiHover(uiId, 'gallery');
+                  }}
+                  onMouseLeave={() => setHoveredUiId(prev => (prev === uiId ? null : prev))}
                   onClick={() => hasScreenshot && openZoomPreview(uiId, idx)}
-                  className={`ui-control flex flex-col gap-1.5 rounded-xl p-2 text-left cursor-pointer ${
+                  className={`ui-control flex flex-col gap-1.5 rounded-xl p-2 text-left cursor-pointer focus:outline-none ${
                     isHighlighted
-                      ? 'bg-blue-50/70 ring-2 ring-[#1d4ed8]'
+                      ? 'bg-[#f4f4f5] ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
                       : 'bg-[#f4f4f5] hover:bg-[#e8e8ec]'
                   }`}
                 >
@@ -824,7 +825,12 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={`画面 ${zoomedPreview.index + 1} の拡大プレビュー`}
-          onClick={() => setZoomedPreview(null)}
+          onClick={() => {
+            setZoomedPreview(null);
+            if (document.activeElement instanceof HTMLElement) {
+              document.activeElement.blur();
+            }
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/65 p-4 sm:p-8"
         >
           <div
@@ -843,7 +849,12 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => setZoomedPreview(null)}
+                onClick={() => {
+            setZoomedPreview(null);
+            if (document.activeElement instanceof HTMLElement) {
+              document.activeElement.blur();
+            }
+          }}
                 className="ui-control inline-flex items-center gap-1.5 rounded-xl bg-[#f4f4f5] px-3.5 py-1.5 text-sm font-medium text-zinc-800 hover:bg-zinc-200 whitespace-nowrap cursor-pointer"
               >
                 <X className="h-4 w-4 shrink-0" aria-hidden="true" />
