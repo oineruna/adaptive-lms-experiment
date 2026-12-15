@@ -80,7 +80,7 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
   return (
     <aside
       aria-label="現在の課題指示"
-      className="relative z-50 shrink-0 border-b border-zinc-200/90 bg-white text-zinc-950"
+      className="relative z-50 shrink-0 bg-white text-zinc-950"
     >
       <div className="relative mx-auto flex min-h-[54px] max-w-[1440px] items-center justify-center px-6 py-2.5">
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
@@ -88,9 +88,7 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
             {trial.isPractice ? `練習 ${blockProgressLabel}` : `課題 ${blockProgressLabel}`}
           </span>
           {isReadyGateOpen ? (
-            <p className="text-[15px] font-medium text-zinc-500">
-              中央のボタンを押すと課題指示と画面が表示されます
-            </p>
+            <span className="text-sm font-medium text-zinc-500">開始待機中</span>
           ) : (
             <div
               key={trial.globalIndex}

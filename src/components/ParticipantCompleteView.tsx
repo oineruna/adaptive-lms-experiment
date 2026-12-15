@@ -46,7 +46,7 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
       aria-label="実験完了ウィンドウ"
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-6 text-zinc-900"
     >
-      <div className="w-full max-w-xl rounded-2xl bg-white p-8 shadow-[0_20px_50px_rgba(0,0,0,0.2)] ring-1 ring-black/[0.06] space-y-6">
+      <div className="w-full max-w-xl rounded-[20px] bg-white p-8 shadow-[0_20px_50px_rgba(0,0,0,0.2)] ring-1 ring-black/[0.06] space-y-6">
         <div className="space-y-1.5">
           <div className="text-sm font-medium text-[#1d4ed8]">
             {alreadySubmittedLock ? '送信済み（再回答ロック中）' : '全工程完了'}
@@ -55,7 +55,7 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
             すべての課題とアンケートが完了しました
           </h1>
           <p className="text-sm leading-[1.65] text-zinc-600">
-            ご協力いただき，誠にありがとうございました．
+            ご協力いただき，誠にありがとうございました．送信完了後はこのままタブを閉じて終了できます．
           </p>
         </div>
 
@@ -133,24 +133,19 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
           </div>
         )}
 
-        <div className="space-y-2 text-sm text-zinc-600 leading-relaxed">
-          <div className="flex items-center justify-between rounded-xl bg-[#f4f4f5] px-4 py-2.5 tabular-nums">
-            <span className="font-medium text-zinc-700">受付番号（完了確認用）</span>
-            <span className="font-ui-mono text-base font-semibold tracking-wider text-zinc-950">
-              {session.config.participantId}
-            </span>
-          </div>
-          <p className="text-zinc-500">
-            送信が完了していれば，このままブラウザのタブを閉じて終了していただいて問題ありません．
-          </p>
+        <div className="flex items-center justify-between rounded-xl bg-[#f4f4f5] px-4 py-3 text-sm tabular-nums">
+          <span className="font-medium text-zinc-600">受付番号（完了確認用）</span>
+          <span className="font-ui-mono text-base font-semibold tracking-wider text-zinc-950">
+            {session.config.participantId}
+          </span>
         </div>
 
         {showResearcherLink && (
-          <div className="border-t border-zinc-100 pt-4 flex justify-end">
+          <div className="pt-1 flex justify-end">
             <button
               type="button"
               onClick={onOpenResearcherAnalytics}
-              className="ui-control inline-flex items-center gap-1.5 rounded-lg bg-[#f4f4f5] px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-200/80 whitespace-nowrap cursor-pointer"
+              className="ui-control inline-flex items-center gap-1.5 rounded-xl bg-[#f4f4f5] px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-200/80 whitespace-nowrap cursor-pointer"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>担当者用：分析ダッシュボードを開く</span>

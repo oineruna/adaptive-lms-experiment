@@ -1604,12 +1604,12 @@ export default function App() {
 
         <div className="fixed left-5 bottom-5 z-50 w-[440px] max-w-[calc(100vw-2.5rem)]">
           {galleryPickerOpen && (
-            <div className="animate-panel-reveal mb-2 max-h-[60vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl">
-              <div className="mb-2 flex items-center justify-between border-b border-slate-200 pb-2 text-sm font-bold text-slate-900">
-                <span>全{GALLERY_CATALOG.length}種UIダイレクト切替</span>
-                <span className="text-slate-500">クリックで即切替</span>
+            <div className="mb-2.5 max-h-[60vh] overflow-y-auto rounded-[20px] bg-white p-4 shadow-[0_16px_44px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.06] space-y-3">
+              <div className="flex items-center justify-between px-1 text-sm">
+                <span className="font-semibold text-zinc-950">全{GALLERY_CATALOG.length}種UI切替</span>
+                <span className="text-zinc-500">クリックで切替</span>
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-2 gap-2">
                 {GALLERY_CATALOG.map(spec => {
                   const active = spec.id === galleryUi;
                   const isAdopted = ACTIVE_EXPERIMENT_UI_IDS.includes(spec.id);
@@ -1618,16 +1618,16 @@ export default function App() {
                       key={spec.id}
                       type="button"
                       onClick={() => switchGalleryUi(spec.id)}
-                      className={`ui-control rounded-lg border px-2.5 py-2 text-left text-sm cursor-pointer ${
+                      className={`ui-control rounded-xl px-3 py-2 text-left text-sm cursor-pointer ${
                         active
-                          ? 'border-zinc-900 bg-zinc-900 text-white font-bold'
-                          : 'border-zinc-200 bg-zinc-50 text-zinc-800 hover:bg-zinc-100'
+                          ? 'bg-zinc-900 text-white font-semibold'
+                          : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1">
                         <span>{spec.id.toUpperCase()}：{spec.shortLabel}</span>
                         {!isAdopted && (
-                          <span className={`text-xs ${active ? 'text-zinc-300' : 'text-zinc-500'}`}>
+                          <span className={`text-sm ${active ? 'text-zinc-300' : 'text-zinc-500'}`}>
                             不採用
                           </span>
                         )}
@@ -1644,7 +1644,7 @@ export default function App() {
 
           <aside
             aria-label="ギャラリー操作バー"
-            className="animate-panel-reveal rounded-xl border border-zinc-300 bg-white/95 p-3.5 shadow-xl space-y-2.5 text-zinc-900"
+            className="rounded-[20px] bg-white p-4 shadow-[0_12px_36px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.06] space-y-3 text-zinc-900"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
@@ -1652,14 +1652,14 @@ export default function App() {
                   type="button"
                   aria-label="前のUI"
                   onClick={() => switchGalleryUi(prevUi.id)}
-                  className="ui-control rounded-md border border-zinc-300 p-1.5 hover:bg-zinc-100 cursor-pointer"
+                  className="ui-control rounded-xl bg-[#f4f4f5] p-2 hover:bg-zinc-200/80 cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setGalleryPickerOpen(prev => !prev)}
-                  className="ui-control inline-flex items-center gap-1.5 rounded-md bg-zinc-900 px-3.5 py-1.5 text-sm font-bold text-white hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
+                  className="ui-control inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-sm font-semibold text-white hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
                 >
                   <Layers className="h-4 w-4" aria-hidden="true" />
                   <span>{gallerySpec.id.toUpperCase()}：{gallerySpec.shortLabel}</span>
@@ -1669,7 +1669,7 @@ export default function App() {
                   type="button"
                   aria-label="次のUI"
                   onClick={() => switchGalleryUi(nextUi.id)}
-                  className="ui-control rounded-md border border-zinc-300 p-1.5 hover:bg-zinc-100 cursor-pointer"
+                  className="ui-control rounded-xl bg-[#f4f4f5] p-2 hover:bg-zinc-200/80 cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -1678,36 +1678,36 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setStage('workbench')}
-                className="ui-control rounded-md border border-zinc-300 bg-zinc-50 px-3.5 py-1.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-200 whitespace-nowrap cursor-pointer"
+                className="ui-control rounded-xl bg-[#f4f4f5] px-3.5 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-200/80 whitespace-nowrap cursor-pointer"
               >
                 選定画面へ戻る
               </button>
             </div>
 
-            <div className="text-sm text-zinc-800 flex items-center gap-2 flex-wrap">
-              <span className="rounded bg-zinc-900 px-2 py-0.5 text-xs font-bold text-white">
+            <div className="rounded-xl bg-[#f4f4f5] px-3 py-2 text-sm text-zinc-800 flex items-center gap-2 flex-wrap">
+              <span className="rounded-md bg-zinc-900 px-2 py-0.5 text-sm font-semibold text-white">
                 {galleryMission.taskTypeLabel}
               </span>
-              <span className="font-semibold text-zinc-950">{galleryMission.fullInstruction}</span>
+              <span className="font-medium text-zinc-900">{galleryMission.fullInstruction}</span>
             </div>
 
             {galleryNotice && (
-              <div className="animate-panel-reveal rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1 text-sm font-semibold text-zinc-900">
+              <div className="rounded-xl bg-blue-50 px-3 py-1.5 text-sm font-medium text-[#1d4ed8]">
                 {galleryNotice}
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               <button
                 type="button"
                 onClick={() => setGalleryHit(prev => !prev)}
-                className={`ui-control rounded-md border px-3 py-1 font-semibold whitespace-nowrap cursor-pointer ${
+                className={`ui-control rounded-xl px-3 py-1.5 font-medium whitespace-nowrap cursor-pointer ${
                   galleryHit
-                    ? 'border-zinc-900 bg-zinc-100 text-zinc-900'
-                    : 'border-amber-600 bg-amber-50 text-amber-950'
+                    ? 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
+                    : 'bg-amber-50 text-amber-950 font-semibold'
                 }`}
               >
-                Z状態：{galleryHit ? '推薦的中 (Hit)' : '推薦外れ (Miss)'}
+                推薦：{galleryHit ? '的中 (Hit)' : '外れ (Miss)'}
               </button>
               <button
                 type="button"
@@ -1716,7 +1716,7 @@ export default function App() {
                   setGallerySelectedItem(null);
                   setGalleryNotice('');
                 }}
-                className="ui-control inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-3 py-1 font-semibold text-zinc-700 hover:bg-zinc-100 whitespace-nowrap cursor-pointer"
+                className="ui-control inline-flex items-center gap-1 rounded-xl bg-[#f4f4f5] px-3 py-1.5 font-medium text-zinc-700 hover:bg-zinc-200/80 whitespace-nowrap cursor-pointer"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>課題入替</span>
@@ -1724,10 +1724,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setGalleryDomOpen(prev => !prev)}
-                className={`ui-control inline-flex items-center gap-1 rounded-md border px-3 py-1 font-semibold whitespace-nowrap cursor-pointer ${
+                className={`ui-control inline-flex items-center gap-1 rounded-xl px-3 py-1.5 font-medium whitespace-nowrap cursor-pointer ${
                   galleryDomOpen
-                    ? 'border-zinc-900 bg-zinc-900 text-white'
-                    : 'border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100'
+                    ? 'bg-zinc-900 text-white font-semibold'
+                    : 'bg-[#f4f4f5] text-zinc-700 hover:bg-zinc-200/80'
                 }`}
               >
                 <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1780,7 +1780,7 @@ export default function App() {
     const instructionMode = session.config.instructionMode ?? 'accuracy-priority';
 
     return (
-      <div className="flex h-screen flex-col overflow-hidden bg-[#f4f6f9]">
+      <div className="flex h-screen flex-col overflow-hidden bg-[#f3f3f4]">
         <CornerMissionWidget
           trial={activeTrial}
           record={activeRecord}
@@ -1856,7 +1856,7 @@ export default function App() {
     const previewAllItems = buildAllItemsSnapshot(previewMission, `eval-bg-${blockIdx}`);
 
     return (
-      <div className="relative h-screen w-screen overflow-hidden bg-[#f4f6f9]">
+      <div className="relative h-screen w-screen overflow-hidden bg-[#f3f3f4]">
         <div
           aria-hidden="true"
           className="h-full w-full overflow-hidden blur-[8px] pointer-events-none select-none opacity-85"
@@ -1901,7 +1901,7 @@ export default function App() {
 
   if (stage === 'complete' && session) {
     return (
-      <div className="relative min-h-screen w-full overflow-hidden bg-[#f4f6f9]">
+      <div className="relative min-h-screen w-full overflow-hidden bg-[#f3f3f4]">
         <div
           aria-hidden="true"
           className="h-screen w-full overflow-hidden pointer-events-none select-none opacity-65"

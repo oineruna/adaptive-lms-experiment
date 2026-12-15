@@ -191,7 +191,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             : 'bg-rose-600 text-white';
 
     return (
-      <fieldset className="rounded-2xl bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-5">
+      <fieldset className="rounded-[20px] bg-white p-7 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-0.5 text-sm font-semibold text-white tabular-nums">
@@ -285,10 +285,10 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
     <div className="min-h-screen bg-[#f3f3f4] px-6 py-8 text-zinc-900">
       <form
         onSubmit={handleSubmit}
-        className="animate-stage-enter mx-auto max-w-5xl space-y-6"
+        className="animate-stage-enter mx-auto max-w-5xl space-y-7"
       >
         {/* イントロヘッダカード */}
-        <header className="rounded-2xl bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-2">
+        <header className="rounded-[20px] bg-white p-7 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-2">
           <div className="text-sm font-medium text-zinc-500">
             最終比較アンケート（全 {uiOrder.length} 画面の振り返り）
           </div>
@@ -296,7 +296,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             体験した画面の中で，好みや使いやすさを教えてください
           </h1>
           <p className="text-sm leading-[1.65] text-zinc-600">
-            すべての操作課題お疲れさまでした．最後に，体験された {uiOrder.length} 種類の画面比較と普段のツール傾向（必須）および感想（任意）にお答えください．各カードの右上「拡大」から画面を大きく確認できます．
+            すべての操作課題お疲れさまでした．各カードの右上「拡大」から実際の画面を大きく見直せます．
           </p>
         </header>
 
@@ -341,7 +341,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
         )}
 
         {/* Q5 独立カード */}
-        <fieldset className="rounded-2xl bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-5">
+        <fieldset className="rounded-[20px] bg-white p-7 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-0.5 text-sm font-semibold text-white">
@@ -459,7 +459,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
         </fieldset>
 
         {/* Q6 独立カード */}
-        <fieldset className="rounded-2xl bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-5">
+        <fieldset className="rounded-[20px] bg-white p-7 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-0.5 text-sm font-semibold text-white">
@@ -605,7 +605,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
         </fieldset>
 
         {/* Q7 独立カード */}
-        <section className="rounded-2xl bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-3.5">
+        <section className="rounded-[20px] bg-white p-7 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-0.5 text-sm font-semibold text-white">
@@ -630,7 +630,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
         </section>
 
         {/* 送信フッターカード */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white px-6 py-5 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04]">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-white px-7 py-5 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04]">
           <span className="text-sm text-zinc-600">
             {allAnswered
               ? '必須項目がすべて選択されました．送信して実験を完了できます．'
@@ -639,7 +639,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           <button
             type="submit"
             disabled={!allAnswered || submitted}
-            className="ui-control rounded-lg bg-[#1d4ed8] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1e40af] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
+            className="ui-control rounded-xl bg-[#1d4ed8] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1e40af] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
           >
             {submitted ? '送信中...' : '回答を送信して実験を完了する'}
           </button>

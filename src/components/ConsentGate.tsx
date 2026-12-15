@@ -33,7 +33,7 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
     <div className="min-h-screen bg-[#f3f3f4] px-6 py-4 text-zinc-900 flex items-center justify-center">
       <form
         onSubmit={handleStart}
-        className="animate-stage-enter w-full max-w-3xl rounded-2xl bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-4"
+        className="animate-stage-enter w-full max-w-3xl rounded-[20px] bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-4"
       >
         <div className="space-y-1.5">
           {wasResetOnReload && (
@@ -74,11 +74,11 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
         {/* 説明本文（無駄な区切り罫線を撤去し，余白と行間 1.6 で階層化） */}
         <div className="space-y-3.5 text-sm leading-[1.6] text-zinc-700">
           <section className="space-y-1.5">
-            <h2 className="text-sm font-semibold text-zinc-950">1. 実験の目的と進め方（マウス専用）</h2>
+            <h2 className="text-sm font-semibold text-zinc-950">1. 実験の目的と進め方</h2>
             <p>
               大学の学習ポータル（履修・課題提出・成績確認など）のさまざまな画面デザインを実際に操作していただき，操作のしやすさや見やすさを評価する実験です．最初に練習課題を行ったあと，本番課題に進みます．各画面の操作が終わるごとに簡単なアンケートに回答していただきます．
             </p>
-            <p className="rounded-lg bg-amber-50/80 px-3.5 py-2 font-medium text-zinc-900">
+            <p className="rounded-xl bg-amber-50/80 px-4 py-2.5 font-medium text-zinc-900">
               操作条件：本実験はマウスのみで行ってください．トラックパッド・キーボード操作やページ内検索（Ctrl+F 等）は使用しないでください．
             </p>
           </section>
@@ -98,8 +98,8 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
           </section>
         </div>
 
-        {/* 同意チェック＋開始ボタン */}
-        <div className="border-t border-zinc-100 pt-4 space-y-4">
+        {/* 同意チェック＋開始ボタン（余分な罫線なしで余白分離） */}
+        <div className="pt-2 space-y-4">
           <label className="flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"
@@ -121,7 +121,7 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
               <button
                 type="button"
                 onClick={onBackToWorkbench}
-                className="ui-control inline-flex items-center gap-1.5 rounded-lg bg-[#f4f4f5] px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-200/80 whitespace-nowrap cursor-pointer"
+                className="ui-control inline-flex items-center gap-1.5 rounded-xl bg-[#f4f4f5] px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-200/80 whitespace-nowrap cursor-pointer"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>担当者用：設定画面へ戻る</span>
@@ -131,7 +131,7 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
             <button
               type="submit"
               disabled={!agreed}
-              className="ui-control inline-flex items-center gap-2 rounded-lg bg-[#1d4ed8] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1e40af] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
+              className="ui-control inline-flex items-center gap-2 rounded-xl bg-[#1d4ed8] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1e40af] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
             >
               {agreed ? (
                 <Play className="h-4 w-4" aria-hidden="true" />

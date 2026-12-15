@@ -70,7 +70,7 @@ export const TrialReadyGate: React.FC<TrialReadyGateProps> = ({
         isOpen ? 'visible opacity-100 pointer-events-auto' : 'invisible opacity-0 pointer-events-none'
       }`}
     >
-      <div className="w-full max-w-lg rounded-2xl bg-white px-8 py-8 text-center shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-6">
+      <div className="w-full max-w-lg rounded-[20px] bg-white px-9 py-9 text-center shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-6">
         {!isPractice && (
           <div className="flex items-center justify-center gap-1.5" aria-label={`全体進捗 ${blockIndex + 1} / ${totalBlocks}`}>
             {Array.from({ length: totalBlocks }).map((_, i) => (
@@ -88,7 +88,7 @@ export const TrialReadyGate: React.FC<TrialReadyGateProps> = ({
           </div>
         )}
 
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <div
             className={`text-sm font-medium tabular-nums ${
               isMainStart || isUiSwitch ? 'text-[#1d4ed8]' : 'text-zinc-500'
@@ -111,7 +111,7 @@ export const TrialReadyGate: React.FC<TrialReadyGateProps> = ({
                   : undefined
               )
             }
-            className="ui-control inline-flex items-center justify-center gap-2 rounded-lg bg-[#1d4ed8] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[#1e40af] whitespace-nowrap cursor-pointer"
+            className="ui-control inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d4ed8] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[#1e40af] whitespace-nowrap cursor-pointer"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             <span>{buttonLabel}</span>
