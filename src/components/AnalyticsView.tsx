@@ -38,19 +38,62 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     .filter(s => s.plotMs !== null && s.meanSubjective !== null);
   const times = plottable.map(p => p.plotMs as number);
 
-  const minMs =
-    times.length === 1
-      ? 0
-      : times.length > 1
-        ? Math.max(0, Math.floor(Math.min(...times) * 0.85))
-        : 1000;
-  const maxMs =
-    times.length === 1
-      ? Math.max(Math.ceil(times[0] * 1.25), 5000)
-      : times.length > 1
-        ? Math.ceil(Math.max(...times) * 1.12)
-        : 10000;
+  const rawMin = times.length > 0 ? Math.min(...times) : 0;
+  const rawMax = times.length > 0 ? Math.max(...times) : 10000;
+  const hasSpread = rawMax - rawMin > 50;
+  const minMs = hasSpread
+    ? Math.max(0, Math.floor(rawMin * 0.85))
+    : Math.max(0, Math.floor(rawMin * 0.85));
+  const maxMs = hasSpread
+    ? Math.ceil(rawMax * 1.12)
+    : Math.max(Math.ceil(rawMax * 1.25), rawMin + 5000);
   const midMs = Math.round((minMs + maxMs) / 2);
+
+  // 4象限プロット上の点座標とラベル重なり回避（同一座標に9点重なっても衝突ゼロで配置）
+  const placedPoints = (() => {
+    const boxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+    const dySteps = [-16, 18, -36, 38, -56, 58, 78, -76, 98, 118, 138];
+
+    return plottable.map(row => {
+      const xNorm = maxMs > minMs ? ((row.plotMs as number) - minMs) / (maxMs - minMs) : 0.5;
+      const cx = 100 + Math.min(1, Math.max(0, xNorm)) * 710;
+      const cy = 275 - (((row.meanSubjective as number) - 1) / 4) * 235;
+      const spec = UI_CATALOG_MAP[row.uiId];
+      const estW = Math.max(66, spec.shortLabel.length * 13 + 8);
+      const estH = 19;
+      const preferRight = cx < 640;
+
+      const candidates: Array<{ lx: number; ly: number; anchor: 'start' | 'end' }> = [];
+      for (const colOffset of [0, 1, 2]) {
+        const dx = 14 + colOffset * 132;
+        for (const dy of dySteps) {
+          if (preferRight) {
+            candidates.push({ lx: cx + dx, ly: cy + dy, anchor: 'start' });
+            if (colOffset === 0) candidates.push({ lx: cx - dx, ly: cy + dy, anchor: 'end' });
+          } else {
+            candidates.push({ lx: cx - dx, ly: cy + dy, anchor: 'end' });
+            if (colOffset === 0) candidates.push({ lx: cx + dx, ly: cy + dy, anchor: 'start' });
+          }
+        }
+      }
+
+      let chosen = { lx: cx + 14, ly: cy + 5, anchor: 'start' as 'start' | 'end' };
+      for (const cand of candidates) {
+        const x1 = cand.anchor === 'start' ? cand.lx : cand.lx - estW;
+        const x2 = x1 + estW;
+        const y1 = cand.ly - estH;
+        const y2 = cand.ly + 4;
+        if (x1 < 80 || x2 > 840 || y1 < 54 || y2 > 266) continue;
+        const overlaps = boxes.some(b => !(x2 < b.x1 || x1 > b.x2 || y2 < b.y1 || y1 > b.y2));
+        if (!overlaps) {
+          boxes.push({ x1, y1, x2, y2 });
+          chosen = cand;
+          break;
+        }
+      }
+      return { row, cx, cy, label: spec.shortLabel, ...chosen };
+    });
+  })();
 
   return (
     <div className="min-h-screen bg-[#f3f3f4] px-6 py-8 text-zinc-900">
@@ -156,44 +199,39 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   適応UI純平均完了時間（左ほど高速・U00事前試行を除く）
                 </text>
 
-                {plottable.map((row, idx) => {
-                  const xNorm =
-                    maxMs > minMs ? ((row.plotMs as number) - minMs) / (maxMs - minMs) : 0.5;
-                  const cx = 100 + Math.min(1, Math.max(0, xNorm)) * 710;
-                  const cy = 275 - (((row.meanSubjective as number) - 1) / 4) * 235;
-                  const spec = UI_CATALOG_MAP[row.uiId];
-                  const nearPrev = plottable.slice(0, idx).some(prev => {
-                    const pxNorm =
-                      maxMs > minMs ? ((prev.plotMs as number) - minMs) / (maxMs - minMs) : 0.5;
-                    const pcx = 100 + Math.min(1, Math.max(0, pxNorm)) * 710;
-                    const pcy = 275 - (((prev.meanSubjective as number) - 1) / 4) * 235;
-                    return Math.abs(cx - pcx) < 120 && Math.abs(cy - pcy) < 28;
-                  });
-                  const labelDy = nearPrev ? 22 : cy < 70 ? 22 : -14;
-                  const textAnchor = xNorm > 0.78 ? 'end' : xNorm < 0.22 ? 'start' : 'middle';
-                  return (
-                    <g key={row.uiId}>
-                      <circle
-                        cx={cx}
-                        cy={cy}
-                        r={row.reverted ? 8 : 7}
-                        fill={row.reverted ? '#d97706' : '#1d4ed8'}
-                        stroke="#ffffff"
-                        strokeWidth="2"
+                {placedPoints.map(({ row, cx, cy, lx, ly, anchor, label }) => (
+                  <g key={row.uiId}>
+                    {Math.hypot(lx - cx, ly - cy) > 26 && (
+                      <line
+                        x1={cx}
+                        y1={cy}
+                        x2={lx}
+                        y2={ly - 4}
+                        stroke="#a1a1aa"
+                        strokeWidth="1"
+                        strokeDasharray="2 2"
                       />
-                      <text
-                        x={cx}
-                        y={cy + labelDy}
-                        fontSize="13.5"
-                        fill="#18181b"
-                        fontWeight="600"
-                        textAnchor={textAnchor}
-                      >
-                        {spec.shortLabel}
-                      </text>
-                    </g>
-                  );
-                })}
+                    )}
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={row.reverted ? 8 : 7}
+                      fill={row.reverted ? '#d97706' : '#1d4ed8'}
+                      stroke="#ffffff"
+                      strokeWidth="2"
+                    />
+                    <text
+                      x={lx}
+                      y={ly}
+                      fontSize="13.5"
+                      fill="#18181b"
+                      fontWeight="600"
+                      textAnchor={anchor}
+                    >
+                      {label}
+                    </text>
+                  </g>
+                ))}
               </svg>
             </div>
           </section>

@@ -911,23 +911,27 @@ export default function App() {
             (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c')));
       if (!isDevSkipKey) {
         const lower = e.key.toLowerCase();
-        const isSearchShortcut = (e.ctrlKey || e.metaKey) && ['f', 'g', 'k', 'p', 'a'].includes(lower);
-        const isNavOrActionKey = [
-          'tab',
-          'enter',
-          ' ',
-          'arrowup',
-          'arrowdown',
-          'arrowleft',
-          'arrowright',
-          'pageup',
-          'pagedown',
-          'home',
-          'end',
-          'f3',
-          '/',
-          "'"
-        ].includes(lower);
+        const isSearchShortcut =
+          (e.ctrlKey || e.metaKey) &&
+          (['f', 'g', 'k', 'p', 'a'].includes(lower) ||
+            ['KeyF', 'KeyG', 'KeyK', 'KeyP', 'KeyA'].includes(e.code));
+        const isNavOrActionKey =
+          [
+            'tab',
+            'enter',
+            ' ',
+            'arrowup',
+            'arrowdown',
+            'arrowleft',
+            'arrowright',
+            'pageup',
+            'pagedown',
+            'home',
+            'end',
+            'f3',
+            '/',
+            "'"
+          ].includes(lower) || ['F3', 'Slash', 'Quote'].includes(e.code);
         if (isSearchShortcut || isNavOrActionKey) {
           e.preventDefault();
           e.stopPropagation();
@@ -1355,13 +1359,71 @@ export default function App() {
     triggerAutoUpload(completedSession);
   };
 
-  // 開発者用スキップ：
-  // Ctrl + Shift + Alt + I : 全URL・全画面（同意/実験/評価/最終アンケート）で有効な緊急スキップ
+  // 実験サイト全体（同意・待機・試行・評価・最終アンケート・完了）で Ctrl+F / Cmd+F / F3 / クイック検索を常時ロック
+  useEffect(() => {
+    const isParticipantFlow =
+      stage === 'consent' ||
+      stage === 'experiment' ||
+      stage === 'evaluation' ||
+      stage === 'final-survey' ||
+      stage === 'complete';
+    if (!isParticipantFlow) return;
+
+    const blockFindShortcuts = (e: KeyboardEvent) => {
+      const lower = e.key.toLowerCase();
+      const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+      const isFindKey =
+        (isCtrlOrCmd &&
+          (['f', 'g', 'k', 'p'].includes(lower) ||
+            ['KeyF', 'KeyG', 'KeyK', 'KeyP'].includes(e.code))) ||
+        lower === 'f3' ||
+        e.code === 'F3';
+
+      const targetEl = e.target as HTMLElement | null;
+      const isTypingField = Boolean(
+        targetEl &&
+          (targetEl.tagName === 'INPUT' ||
+            targetEl.tagName === 'TEXTAREA' ||
+            targetEl.tagName === 'SELECT' ||
+            targetEl.isContentEditable)
+      );
+      const isQuickFindKey =
+        !isTypingField &&
+        !isCtrlOrCmd &&
+        !e.altKey &&
+        (lower === '/' || lower === "'" || e.code === 'Slash' || e.code === 'Quote');
+
+      if (isFindKey || isQuickFindKey) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    window.addEventListener('keydown', blockFindShortcuts, true);
+    return () => window.removeEventListener('keydown', blockFindShortcuts, true);
+  }, [stage]);
+
+  // 開発者用スキップ＆完了画面ショートカット：
+  // Ctrl + Shift + X / Ctrl + Shift + Alt + I : 全URL・全画面で 1 画面スキップ
+  // Ctrl + Shift + A : 完了画面から担当者用分析ダッシュボードを開く
   // C（または F9） / Shift + C（または F10）: ?dev=1 / ?admin=1 / /debug 時のみ有効
   useEffect(() => {
     const allowDevSkip = runtimeCtx.devMode || runtimeCtx.adminMode;
 
     const handleDebugHotkey = (e: KeyboardEvent) => {
+      const isOpenAnalyticsShortcut =
+        stage === 'complete' &&
+        Boolean(session) &&
+        e.ctrlKey &&
+        e.shiftKey &&
+        !e.altKey &&
+        (e.key.toLowerCase() === 'a' || e.code === 'KeyA');
+      if (isOpenAnalyticsShortcut) {
+        e.preventDefault();
+        setStage('analytics');
+        return;
+      }
+
       const isGlobalForceSkip =
         (e.ctrlKey &&
           e.shiftKey &&
