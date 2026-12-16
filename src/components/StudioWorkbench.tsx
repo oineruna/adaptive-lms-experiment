@@ -756,7 +756,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                 }
                 className={`ui-control inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                   includeMissTrials
-                    ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
+                    ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                     : 'bg-[#f4f4f5] text-zinc-600 font-medium hover:bg-zinc-200/80'
                 }`}
               >

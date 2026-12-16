@@ -257,7 +257,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                         }}
                         className={`ui-control rounded-xl py-1.5 text-sm cursor-pointer disabled:opacity-50 focus:outline-none ${
                           active
-                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
+                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                             : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
@@ -289,7 +289,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 }}
                 className={`ui-control rounded-xl px-4 py-2 text-sm cursor-pointer focus:outline-none ${
                   adoptionDecision === 'keep'
-                    ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
+                    ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                     : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
                 }`}
               >
@@ -306,7 +306,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 }}
                 className={`ui-control rounded-xl px-4 py-2 text-sm cursor-pointer focus:outline-none ${
                   adoptionDecision === 'revert'
-                    ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
+                    ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                     : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
                 }`}
               >
@@ -339,7 +339,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                       onClick={() => togglePositiveTag(tag)}
                       className={`ui-control rounded-lg px-3 py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                         active
-                          ? 'bg-blue-50 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f4f4f5]'
+                          ? 'bg-white text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f4f4f5]'
                           : 'bg-white text-zinc-700 font-medium hover:bg-zinc-200/70'
                       }`}
                     >
@@ -365,7 +365,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                       onClick={() => toggleNegativeTag(tag)}
                       className={`ui-control rounded-lg px-3 py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                         active
-                          ? 'bg-blue-50 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f4f4f5]'
+                          ? 'bg-white text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f4f4f5]'
                           : 'bg-white text-zinc-700 font-medium hover:bg-zinc-200/70'
                       }`}
                     >
