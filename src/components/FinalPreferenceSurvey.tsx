@@ -235,11 +235,14 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
     setZoomedPreview({ uiId, index });
   };
 
+  const hasQ1Q4Conflict = Boolean(favoriteUiId && hardestUiId && favoriteUiId === hardestUiId);
+
   const allAnswered = Boolean(
     favoriteUiId &&
       fastestUiId &&
       easiestUiId &&
       hardestUiId &&
+      !hasQ1Q4Conflict &&
       preferredLayoutStyle &&
       preferredDensityStyle &&
       portalUsageFrequency &&
@@ -256,6 +259,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       !fastestUiId ||
       !easiestUiId ||
       !hardestUiId ||
+      hasQ1Q4Conflict ||
       !preferredLayoutStyle ||
       !preferredDensityStyle ||
       !portalUsageFrequency ||
@@ -426,6 +430,15 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             null,
             hardestUiId,
             setHardestUiId
+          )}
+
+          {hasQ1Q4Conflict && (
+            <div
+              role="alert"
+              className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900"
+            >
+              Q1（一番好き）と Q4（一番使いにくい）に同じ画面が選ばれています．別の画面を選び直してください．
+            </div>
           )}
 
           {/* Q5 独立カード */}
@@ -742,10 +755,12 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
 
           {/* 送信フッターカード */}
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-white px-6 py-5 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04]">
-            <span className="text-sm text-zinc-600">
-              {allAnswered
-                ? '必須項目がすべて選択されました．送信して実験を完了できます．'
-                : 'Q1〜Q6 の必須項目をすべて選ぶと送信ボタンが有効になります．'}
+            <span className={`text-sm ${hasQ1Q4Conflict ? 'font-medium text-rose-700' : 'text-zinc-600'}`}>
+              {hasQ1Q4Conflict
+                ? 'Q1（一番好き）と Q4（一番使いにくい）が同じ画面です．どちらかを変更してください．'
+                : allAnswered
+                  ? '必須項目がすべて選択されました．送信して実験を完了できます．'
+                  : 'Q1〜Q6 の必須項目をすべて選ぶと送信ボタンが有効になります．'}
             </span>
             <button
               type="submit"

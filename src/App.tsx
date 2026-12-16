@@ -863,16 +863,20 @@ export default function App() {
       t.lastHoveredKey = hoverKey;
     };
 
+    const stageEl = expStageRef.current;
+
     const handleScroll = () => {
       const now = performance.now();
       const t = telemetryRef.current;
-      const dy = Math.abs(window.scrollY - t.lastScrollY);
-      const dx = Math.abs(window.scrollX - t.lastScrollX);
+      const curY = (stageEl?.scrollTop ?? 0) + window.scrollY;
+      const curX = (stageEl?.scrollLeft ?? 0) + window.scrollX;
+      const dy = Math.abs(curY - t.lastScrollY);
+      const dx = Math.abs(curX - t.lastScrollX);
       if (dx + dy > 0) {
         t.scrollEventCount += 1;
         t.scrollDistancePx += dx + dy;
-        t.lastScrollY = window.scrollY;
-        t.lastScrollX = window.scrollX;
+        t.lastScrollY = curY;
+        t.lastScrollX = curX;
         recordActivity(now);
       }
     };
@@ -949,6 +953,7 @@ export default function App() {
     window.addEventListener('pointerdown', handlePointerDown, true);
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
+    stageEl?.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('wheel', handleWheel, { passive: true });
     window.addEventListener('keydown', handleKeyDown, true);
     window.addEventListener('blur', handleBlur);
@@ -957,6 +962,7 @@ export default function App() {
       window.removeEventListener('pointerdown', handlePointerDown, true);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('scroll', handleScroll);
+      stageEl?.removeEventListener('scroll', handleScroll);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('blur', handleBlur);
@@ -976,8 +982,7 @@ export default function App() {
         // ignore storage errors
       }
     } else {
-      // M3: 途中再開はさせないが，再読み込み検知用に進行フラグと一時記録を保持
-      saveSessionState(session);
+      // M3: 途中再開禁止のため localStorage へ巨大 JSON は保存せず，再読み込み検知用の軽量フラグのみ保持
       try {
         if (typeof sessionStorage !== 'undefined') {
           sessionStorage.setItem(IN_PROGRESS_SESSION_KEY, '1');

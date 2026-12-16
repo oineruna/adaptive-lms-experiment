@@ -44,7 +44,7 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
   }, []);
 
   const isViewportBlocked = vp.width < 1024 || vp.isTouchOnly;
-  const isViewportNarrow = !isViewportBlocked && (vp.width < 1260 || vp.height < 700);
+  const isViewportNarrow = !isViewportBlocked && (vp.width < 1260 || vp.height < 580);
   const canStart = agreed && !isViewportBlocked;
 
   const handleStart = (e: React.FormEvent) => {
@@ -93,7 +93,7 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
             >
               <Monitor className="h-4 w-4 shrink-0 text-[#1d4ed8]" aria-hidden="true" />
               <span>
-                現在の画面サイズ（{vp.width} × {vp.height} px）では一部が狭く見える場合があります．ブラウザを最大化してご参加ください．
+                現在の画面サイズ（{vp.width} × {vp.height} px）では一部が狭く見える場合があります．ブラウザの最大化または拡大率 100% でご参加ください．
               </span>
             </div>
           )}
