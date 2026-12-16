@@ -756,13 +756,13 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                 }
                 className={`ui-control inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                   includeMissTrials
-                    ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                    ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                     : 'bg-[#f4f4f5] text-zinc-600 font-medium hover:bg-zinc-200/80'
                 }`}
               >
                 <span
                   className={`inline-block h-2 w-2 rounded-full ${
-                    includeMissTrials ? 'bg-zinc-900' : 'bg-zinc-400'
+                    includeMissTrials ? 'bg-[#1d4ed8]' : 'bg-zinc-400'
                   }`}
                   aria-hidden="true"
                 />
@@ -864,7 +864,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
               aria-label="カテゴリ絞り込み"
               value={categoryFilter}
               onChange={e => setCategoryFilter(e.target.value as UiGroupCategory | 'すべて')}
-              className="rounded-xl bg-[#f4f4f5] px-3.5 py-1.5 text-sm font-medium text-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 focus:ring-offset-white cursor-pointer"
+              className="rounded-xl bg-[#f4f4f5] px-3.5 py-1.5 text-sm font-medium text-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#1d4ed8] focus:ring-offset-2 focus:ring-offset-white cursor-pointer"
             >
               <option value="すべて">すべてのカテゴリ</option>
               {scopedCategories.map(cat => (
@@ -912,7 +912,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
                 key={spec.id}
                 className={`ui-control flex flex-col justify-between rounded-[20px] p-5 space-y-4 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.05)] ${
                   selected
-                    ? 'ring-2 ring-zinc-900 ring-offset-2 ring-offset-[#f3f3f4]'
+                    ? 'ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f3f3f4]'
                     : 'ring-1 ring-black/[0.04] opacity-75 hover:opacity-100'
                 }`}
               >

@@ -211,7 +211,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 標準表示へ戻し済み
               </span>
             )}
-            <span className="inline-flex items-center rounded-lg bg-[#f4f4f5] px-2.5 py-0.5 font-semibold text-zinc-800 whitespace-nowrap">
+            <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 font-semibold text-[#1d4ed8] whitespace-nowrap">
               Q1〜Q5：各1つ選択（必須）
             </span>
             <span className="font-semibold text-zinc-500 whitespace-nowrap">
@@ -257,7 +257,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                         }}
                         className={`ui-control rounded-xl py-1.5 text-sm cursor-pointer disabled:opacity-50 focus:outline-none ${
                           active
-                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                             : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
@@ -289,7 +289,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 }}
                 className={`ui-control rounded-xl px-4 py-2 text-sm cursor-pointer focus:outline-none ${
                   adoptionDecision === 'keep'
-                    ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                    ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                     : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
                 }`}
               >
@@ -306,7 +306,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 }}
                 className={`ui-control rounded-xl px-4 py-2 text-sm cursor-pointer focus:outline-none ${
                   adoptionDecision === 'revert'
-                    ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                    ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                     : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
                 }`}
               >
@@ -339,7 +339,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                       onClick={() => togglePositiveTag(tag)}
                       className={`ui-control rounded-lg px-3 py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                         active
-                          ? 'bg-white text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-[#f4f4f5]'
+                          ? 'bg-blue-50 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f4f4f5]'
                           : 'bg-white text-zinc-700 font-medium hover:bg-zinc-200/70'
                       }`}
                     >
@@ -365,7 +365,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                       onClick={() => toggleNegativeTag(tag)}
                       className={`ui-control rounded-lg px-3 py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                         active
-                          ? 'bg-white text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-[#f4f4f5]'
+                          ? 'bg-blue-50 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f4f4f5]'
                           : 'bg-white text-zinc-700 font-medium hover:bg-zinc-200/70'
                       }`}
                     >
@@ -388,7 +388,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 value={triggerNote}
                 onChange={e => setTriggerNote(e.target.value)}
                 placeholder="例：気づいたがすぐ慣れた / 項目を探し直した など"
-                className="w-full rounded-lg bg-[#f4f4f5] px-3.5 py-2 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 focus:ring-offset-white"
+                className="w-full rounded-lg bg-[#f4f4f5] px-3.5 py-2 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8] focus:ring-offset-2 focus:ring-offset-white"
               />
             </div>
           )}

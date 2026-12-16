@@ -316,13 +316,13 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
     <fieldset className="rounded-[20px] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-0.5 text-sm font-semibold text-white tabular-nums">
+          <span className="inline-flex items-center rounded-md bg-[#1d4ed8] px-2.5 py-0.5 text-sm font-semibold text-white tabular-nums">
             {stepNum}
           </span>
           <h2 className="text-base font-semibold text-zinc-950">{title}</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-lg bg-[#f4f4f5] px-2.5 py-0.5 text-sm font-semibold text-zinc-800 whitespace-nowrap">
+          <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
             1つだけ選択（必須）
           </span>
           {extraNote && (
@@ -354,19 +354,31 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
               }}
               className={`ui-control flex flex-col items-start rounded-xl px-3.5 py-2.5 text-left cursor-pointer focus:outline-none ${
                 isSelected
-                  ? 'bg-[#f4f4f5] text-zinc-950 ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                  ? 'bg-blue-50/80 text-[#1e3a8a] ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                   : 'bg-[#f4f4f5] text-zinc-900 hover:bg-[#e8e8ec]'
               }`}
             >
               <div className="flex w-full items-baseline justify-between gap-1.5">
-                <span className="text-sm font-semibold text-zinc-950 tabular-nums whitespace-nowrap">
+                <span
+                  className={`text-sm font-semibold tabular-nums whitespace-nowrap ${
+                    isSelected ? 'text-[#1e3a8a]' : 'text-zinc-950'
+                  }`}
+                >
                   画面 {idx + 1}
                 </span>
-                <span className="text-sm font-medium text-zinc-600 truncate">
+                <span
+                  className={`text-sm font-medium truncate ${
+                    isSelected ? 'text-[#1d4ed8]' : 'text-zinc-600'
+                  }`}
+                >
                   {meta.name}
                 </span>
               </div>
-              <span className="mt-0.5 text-sm text-zinc-500 truncate w-full">
+              <span
+                className={`mt-0.5 text-sm truncate w-full ${
+                  isSelected ? 'text-[#1e3a8a]/80' : 'text-zinc-500'
+                }`}
+              >
                 {meta.hint}
               </span>
             </button>
@@ -432,14 +444,14 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           <fieldset className="rounded-[20px] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-0.5 text-sm font-semibold text-white">
+                <span className="inline-flex items-center rounded-md bg-[#1d4ed8] px-2.5 py-0.5 text-sm font-semibold text-white">
                   Q5
                 </span>
                 <h2 className="text-base font-semibold text-zinc-950">
                   普段よく使うツール・画面の傾向
                 </h2>
               </div>
-              <span className="inline-flex items-center rounded-lg bg-[#f4f4f5] px-2.5 py-0.5 text-sm font-semibold text-zinc-800 whitespace-nowrap">
+              <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
                 各項目 1つ選択（必須）
               </span>
             </div>
@@ -470,7 +482,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         }}
                         className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active
-                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                             : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
@@ -506,7 +518,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         }}
                         className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active
-                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                             : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
@@ -542,7 +554,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         }}
                         className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active
-                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                             : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
@@ -559,14 +571,14 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           <fieldset className="rounded-[20px] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-0.5 text-sm font-semibold text-white">
+                <span className="inline-flex items-center rounded-md bg-[#1d4ed8] px-2.5 py-0.5 text-sm font-semibold text-white">
                   Q6
                 </span>
                 <h2 className="text-base font-semibold text-zinc-950">
                   参加者基本情報（統計集計用・匿名）
                 </h2>
               </div>
-              <span className="inline-flex items-center rounded-lg bg-[#f4f4f5] px-2.5 py-0.5 text-sm font-semibold text-zinc-800 whitespace-nowrap">
+              <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
                 各項目 1つ選択（必須・回答しない可）
               </span>
             </div>
@@ -597,7 +609,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         }}
                         className={`ui-control rounded-xl px-2 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active
-                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                             : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
@@ -632,7 +644,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         }}
                         className={`ui-control rounded-xl px-2 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active
-                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                            ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                             : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
@@ -667,7 +679,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                           }}
                           className={`ui-control rounded-xl px-2.5 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                             active
-                              ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                              ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                               : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                           }`}
                         >
@@ -701,7 +713,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                           }}
                           className={`ui-control rounded-xl px-2.5 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                             active
-                              ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                              ? 'bg-blue-50/80 text-[#1e3a8a] font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                               : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
                           }`}
                         >
@@ -719,7 +731,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           <section className="rounded-[20px] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-0.5 text-sm font-semibold text-white">
+                <span className="inline-flex items-center rounded-md bg-[#1d4ed8] px-2.5 py-0.5 text-sm font-semibold text-white">
                   Q7
                 </span>
                 <label htmlFor="final-pref-reason" className="text-base font-semibold text-zinc-950">
@@ -736,7 +748,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
               value={reasonNote}
               onChange={e => setReasonNote(e.target.value)}
               placeholder="例：右から詳細が開く画面は一覧を見失わずに安心感があった，など"
-              className="w-full rounded-xl bg-[#f4f4f5] px-4 py-3 text-sm leading-[1.6] text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 focus:ring-offset-white"
+              className="w-full rounded-xl bg-[#f4f4f5] px-4 py-3 text-sm leading-[1.6] text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8] focus:ring-offset-2 focus:ring-offset-white"
             />
           </section>
 
@@ -790,15 +802,25 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                   onClick={() => hasScreenshot && openZoomPreview(uiId, idx)}
                   className={`ui-control flex flex-col gap-1.5 rounded-xl p-2 text-left cursor-pointer focus:outline-none ${
                     isHighlighted
-                      ? 'bg-[#f4f4f5] ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                      ? 'bg-blue-50/80 ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                       : 'bg-[#f4f4f5] hover:bg-[#e8e8ec]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1 px-0.5">
-                    <span className="text-sm font-semibold text-zinc-950 tabular-nums whitespace-nowrap">
+                    <span
+                      className={`text-sm font-semibold tabular-nums whitespace-nowrap ${
+                        isHighlighted ? 'text-[#1e3a8a]' : 'text-zinc-950'
+                      }`}
+                    >
                       画面 {idx + 1}
                     </span>
-                    <span className="text-sm text-zinc-500 truncate">{meta.name}</span>
+                    <span
+                      className={`text-sm truncate ${
+                        isHighlighted ? 'text-[#1d4ed8]' : 'text-zinc-500'
+                      }`}
+                    >
+                      {meta.name}
+                    </span>
                   </div>
                   {hasScreenshot ? (
                     <div className="aspect-[16/9.5] w-full overflow-hidden rounded-lg bg-white ring-1 ring-black/[0.06]">
@@ -839,7 +861,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
           >
             <div className="flex items-center justify-between gap-4 px-6 py-4">
               <div className="flex items-center gap-2.5">
-                <span className="rounded-md bg-zinc-900 px-2.5 py-0.5 text-sm font-semibold text-white tabular-nums">
+                <span className="rounded-md bg-[#1d4ed8] px-2.5 py-0.5 text-sm font-semibold text-white tabular-nums">
                   画面 {zoomedPreview.index + 1}
                 </span>
                 <span className="text-base font-semibold text-zinc-950">
