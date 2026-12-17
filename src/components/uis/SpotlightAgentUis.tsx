@@ -207,7 +207,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-6 py-4 space-y-4">
+        <main className="mx-auto max-w-5xl px-6 py-3 space-y-3">
           <div>
             <h1 className="text-2xl font-bold text-zinc-950">{areaDef.heading}</h1>
             <p className="text-sm text-zinc-600">{areaDef.subtitle}</p>
@@ -316,7 +316,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
   const largeActiveBtn = 'border-[#f59e0b] bg-[#f59e0b] text-slate-950';
 
   return (
-    <div className="font-lms-standard animate-stage-enter min-h-screen bg-[#fffdf7] text-slate-950 pb-4">
+    <div className="font-lms-standard animate-stage-enter min-h-full bg-[#fffdf7] text-slate-950 pb-2">
       <header data-ui-role="nav-container" className={`sticky top-0 z-30 ${largeHeaderBorder} px-5 py-2`}>
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
           <div className="flex items-center gap-2 justify-self-start">
@@ -351,7 +351,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-4 space-y-4">
+      <main className="mx-auto max-w-5xl px-6 py-3 space-y-3">
         <h1 className="text-xl font-semibold text-slate-950">{areaDef.label}</h1>
 
         {selectedItem ? (

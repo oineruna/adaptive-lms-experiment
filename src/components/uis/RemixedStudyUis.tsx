@@ -65,7 +65,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
     const activeStep = selectedItem ? 3 : wizardStep;
 
     return (
-      <div className="font-ui-rounded animate-stage-enter min-h-screen bg-[#f3f3f4] text-zinc-900 pb-6">
+      <div className="font-ui-rounded animate-stage-enter min-h-full bg-[#f3f3f4] text-zinc-900 pb-6">
         <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white px-6 py-2">
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-2 justify-self-start">
@@ -279,7 +279,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
     const pressed = 'bg-[#e3e9f0] shadow-[inset_4px_4px_8px_#c5cdd8,inset_-4px_-4px_8px_#ffffff]';
 
     return (
-      <div className="font-ui-rounded animate-stage-enter min-h-screen bg-[#e8edf3] text-slate-800 pb-4">
+      <div className="font-ui-rounded animate-stage-enter min-h-full bg-[#e8edf3] text-slate-800 pb-2">
         <header data-ui-role="nav-container" className="sticky top-0 z-30 bg-[#e8edf3] px-6 pt-2.5 pb-1.5">
           <div className={`mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 rounded-2xl px-4 py-2 lg:grid-cols-[1fr_auto_1fr] ${raised}`}>
             <div className="flex items-center gap-2.5 justify-self-start">
@@ -316,7 +316,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-3 space-y-3">
+        <main className="mx-auto max-w-6xl px-6 py-2 space-y-2.5">
           {!selectedItem && (
             <h1 className="px-1 text-xl font-semibold text-slate-900">{areaDef.label}</h1>
           )}
@@ -339,7 +339,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                 </button>
               </div>
 
-              <div className="p-5 space-y-3">
+              <div className="p-4 space-y-2.5">
                 <div className="grid grid-cols-[20px_1fr] items-start gap-x-4">
                   <span className="mt-1.5 h-4 w-4 rounded-[4px] bg-[#1a73e8]" aria-hidden="true" />
                   <div>
@@ -374,7 +374,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                             role="radio"
                             aria-checked={active}
                             onClick={() => setChosenOption(opt)}
-                            className={`ui-control flex w-full items-center gap-3 rounded-xl px-4 py-2 text-left text-sm cursor-pointer ${
+                            className={`ui-control flex w-full items-center gap-3 rounded-xl px-4 py-1.5 text-left text-sm cursor-pointer ${
                               active
                                 ? 'bg-[#dce7f7] text-[#174ea6] font-semibold shadow-[inset_3px_3px_6px_#b9c7da,inset_-3px_-3px_6px_#ffffff]'
                                 : 'bg-[#e8edf3] text-slate-800 hover:bg-[#e1e8f2]'
@@ -402,7 +402,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                   </div>
                 )}
 
-                <div className="flex items-center justify-end gap-3 border-t border-slate-300/60 pt-4">
+                <div className="flex items-center justify-end gap-3 border-t border-slate-300/60 pt-2.5">
                   <button
                     type="button"
                     onClick={onBackToList}
@@ -460,7 +460,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
   // U34：FoldList（U19 行内展開右側保存 × U11 オレンジ系配色・スクロール0）
   // ------------------------------------------------------------------
   return (
-    <div className="font-ui-modern animate-stage-enter min-h-screen bg-[#f3f3f4] text-zinc-900 pb-6">
+    <div className="font-ui-modern animate-stage-enter min-h-full bg-[#f3f3f4] text-zinc-900 pb-6">
       <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b-2 border-[#b45309] bg-[#131921] px-6 py-2 text-white">
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
           <div className="flex items-center gap-2 justify-self-start">

@@ -3,6 +3,7 @@ import { Send } from 'lucide-react';
 import { EVALUATION_QUESTIONS, buildEvaluationRecord } from '../core/sessionEngine';
 import { UI_CATALOG_MAP } from '../data/uiCatalog';
 import type {
+  AdoptionDecision,
   BlockEvaluation,
   PointerSample,
   SurveyAnswerChangeEvent,
@@ -27,6 +28,12 @@ const IMPRESSION_TAG_OPTIONS = [
   '文字・見やすさ'
 ] as const;
 
+const ADOPTION_OPTIONS: ReadonlyArray<{ value: AdoptionDecision; label: string }> = [
+  { value: 'keep', label: 'そのまま使い続ける' },
+  { value: 'keep-with-guide', label: '簡単な案内があれば使う' },
+  { value: 'revert', label: '従来の標準画面へ戻す' }
+];
+
 export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
   blockIndex,
   totalBlocks,
@@ -36,7 +43,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
   onSubmit
 }) => {
   const [scores, setScores] = useState<Record<string, number>>({});
-  const [adoptionDecision, setAdoptionDecision] = useState<'keep' | 'revert' | null>(null);
+  const [adoptionDecision, setAdoptionDecision] = useState<AdoptionDecision | null>(null);
   const [positiveTags, setPositiveTags] = useState<string[]>([]);
   const [negativeTags, setNegativeTags] = useState<string[]>([]);
   const [triggerNote, setTriggerNote] = useState<string>('');
@@ -171,6 +178,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
         {
           easeRating: scores.easeRating,
           findabilityRating: scores.findabilityRating,
+          predictabilityRating: scores.predictabilityRating,
           preferenceRating: scores.preferenceRating,
           naturalnessRating: scores.naturalnessRating
         },
@@ -194,14 +202,14 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
       aria-modal="true"
       aria-label={`画面 ${blockIndex + 1} の評価アンケート`}
       // avoid-ai-design-ignore: K3
-      className="animate-backdrop-fade fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/32 backdrop-blur-md p-4 overflow-y-auto"
+      className="animate-backdrop-fade fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/32 backdrop-blur-md p-2.5 sm:p-3 overflow-y-auto"
     >
       <form
         onSubmit={handleSubmit}
-        className="animate-stage-enter w-full max-w-3xl overflow-hidden rounded-[20px] bg-white shadow-[0_16px_44px_rgba(0,0,0,0.18)] ring-1 ring-black/[0.06]"
+        className="animate-stage-enter my-auto w-full max-w-[820px] overflow-hidden rounded-[20px] bg-white shadow-[0_16px_44px_rgba(0,0,0,0.18)] ring-1 ring-black/[0.06]"
       >
         {/* タイトルバー（アイコン装飾なし・スッキリした単一面） */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-7 pt-6 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-7 pt-3.5 pb-1">
           <h1 className="text-base font-semibold tracking-tight text-zinc-950">
             直前の画面（画面 {blockIndex + 1}：{spec.brandTitle}）についての評価
           </h1>
@@ -212,7 +220,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
               </span>
             )}
             <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 font-semibold text-[#1d4ed8] whitespace-nowrap">
-              Q1〜Q5：各1つ選択（必須）
+              Q1〜Q6：各1つ選択（必須）
             </span>
             <span className="font-semibold text-zinc-500 whitespace-nowrap">
               {blockIndex + 1} / {totalBlocks}
@@ -221,12 +229,12 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
         </div>
 
         {/* 本体（不要な罫線を削り，余白と面コントラストで整理） */}
-        <div className="px-7 py-2 space-y-4">
-          <div className="space-y-3">
+        <div className="px-7 py-1 space-y-2">
+          <div className="space-y-1.5">
             {EVALUATION_QUESTIONS.map((q, idx) => (
-              <fieldset key={q.key} className="space-y-1.5">
+              <fieldset key={q.key} className="space-y-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-sm font-semibold leading-relaxed text-zinc-900">
+                  <span className="text-sm font-semibold leading-snug text-zinc-900">
                     Q{idx + 1}. {q.label}
                   </span>
                   <span className="text-sm text-zinc-500 whitespace-nowrap">
@@ -255,7 +263,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                           );
                           setScores(prev => ({ ...prev, [q.key]: val }));
                         }}
-                        className={`ui-control rounded-xl py-1.5 text-sm cursor-pointer disabled:opacity-50 focus:outline-none ${
+                        className={`ui-control rounded-xl py-1 text-sm cursor-pointer disabled:opacity-50 focus:outline-none ${
                           active
                             ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                             : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
@@ -270,53 +278,42 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
             ))}
           </div>
 
-          {/* Q5: 適応採択意思（罫線撤去・重複バッジ統合） */}
-          <fieldset className="pt-1 space-y-2">
-            <div className="text-sm font-semibold leading-relaxed text-zinc-900">
+          {/* Q6: 適応採択意思（3択：無説明維持／案内付き維持／標準へ戻す） */}
+          <fieldset className="space-y-1">
+            <div className="text-sm font-semibold leading-snug text-zinc-900">
               {triggerMode === 'history-triggered'
-                ? `Q5. 普段の大学ポータルがこの画面（${spec.brandTitle}）へ自動切替されたらどうしますか？`
-                : `Q5. 普段の大学ポータルがこの画面構成（${spec.brandTitle}）に変更されたらどうしますか？`}
+                ? `Q6. 普段の大学ポータルがこの画面（${spec.brandTitle}）へ自動切替されたらどうしますか？`
+                : `Q6. 普段の大学ポータルがこの画面構成（${spec.brandTitle}）に変更されたらどうしますか？`}
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="適応採択意思">
-              <button
-                type="button"
-                role="radio"
-                disabled={submitted}
-                aria-checked={adoptionDecision === 'keep'}
-                onClick={() => {
-                  recordAnswerChange('adoptionDecision', adoptionDecision, 'keep');
-                  setAdoptionDecision('keep');
-                }}
-                className={`ui-control rounded-xl px-4 py-2 text-sm cursor-pointer focus:outline-none ${
-                  adoptionDecision === 'keep'
-                    ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
-                    : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
-                }`}
-              >
-                このまま使い続ける
-              </button>
-              <button
-                type="button"
-                role="radio"
-                disabled={submitted}
-                aria-checked={adoptionDecision === 'revert'}
-                onClick={() => {
-                  recordAnswerChange('adoptionDecision', adoptionDecision, 'revert');
-                  setAdoptionDecision('revert');
-                }}
-                className={`ui-control rounded-xl px-4 py-2 text-sm cursor-pointer focus:outline-none ${
-                  adoptionDecision === 'revert'
-                    ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
-                    : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
-                }`}
-              >
-                従来の標準画面へ戻す
-              </button>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label="適応採択意思">
+              {ADOPTION_OPTIONS.map(opt => {
+                const active = adoptionDecision === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    disabled={submitted}
+                    aria-checked={active}
+                    onClick={() => {
+                      recordAnswerChange('adoptionDecision', adoptionDecision, opt.value);
+                      setAdoptionDecision(opt.value);
+                    }}
+                    className={`ui-control rounded-xl px-3 py-1.5 text-sm whitespace-nowrap cursor-pointer disabled:opacity-50 focus:outline-none ${
+                      active
+                        ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
+                        : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </fieldset>
 
           {/* 印象の要因チップ（重複していた「複数選択可・任意」を1つに統合） */}
-          <div className="rounded-xl bg-[#f4f4f5] px-4 py-3.5 space-y-2.5">
+          <div className="rounded-xl bg-[#f4f4f5] px-4 py-2 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-zinc-900">印象に残った点</span>
               <span className="inline-flex items-center rounded-lg bg-white px-2.5 py-0.5 text-sm font-medium text-zinc-600 whitespace-nowrap">
@@ -395,11 +392,11 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
         </div>
 
         {/* フッター送信バー */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-7 pt-3 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-7 pt-1.5 pb-3">
           <span className="text-sm text-zinc-500">
             {allAnswered
               ? '必須項目の回答が完了しました．次へ進めます．'
-              : 'Q1〜Q5 すべてを選択してください．'}
+              : 'Q1〜Q6 すべてを選択してください．'}
           </span>
           <button
             type="submit"

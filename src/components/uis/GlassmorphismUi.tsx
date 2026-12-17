@@ -67,7 +67,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
 
   return (
     <div
-      className={`animate-stage-enter relative min-h-screen overflow-x-hidden pb-4 text-slate-900 ${canvasBg} ${
+      className={`animate-stage-enter relative min-h-full overflow-x-hidden pb-4 text-slate-900 ${canvasBg} ${
         isNeutral ? 'font-lms-standard' : 'font-ui-modern'
       }`}
     >

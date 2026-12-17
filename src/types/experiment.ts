@@ -401,6 +401,8 @@ export interface SurveyTelemetry {
   pointerTrajectory?: PointerSample[];
 }
 
+export type AdoptionDecision = 'keep' | 'keep-with-guide' | 'revert';
+
 export interface BlockEvaluation {
   blockIndex: number;
   uiId: UiVariantId;
@@ -408,6 +410,7 @@ export interface BlockEvaluation {
   revertedInBlock: boolean;
   easeRating: number;
   findabilityRating: number;
+  predictabilityRating: number | null;
   controlRating: number | null;
   preferenceRating: number;
   naturalnessRating: number;
@@ -415,7 +418,7 @@ export interface BlockEvaluation {
   evaluationDurationMs?: number | null;
   surveyTelemetry?: SurveyTelemetry;
   isDebugSkipped?: boolean;
-  adoptionDecision?: 'keep' | 'revert';
+  adoptionDecision?: AdoptionDecision;
   impressionTags?: string[];
   positiveTags?: string[];
   negativeTags?: string[];

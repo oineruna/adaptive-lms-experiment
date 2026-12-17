@@ -349,7 +349,7 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
   // ------------------------------------------------------------------
   if (uiId === 'u15' || mode === 'large') {
     return (
-      <div className="font-lms-standard animate-panel-reveal rounded-none border-2 border-slate-950 bg-white p-5 space-y-3">
+      <div className="font-lms-standard animate-panel-reveal rounded-none border-2 border-slate-950 bg-white p-4 space-y-2.5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="text-sm font-semibold tracking-wider text-slate-700">
@@ -368,25 +368,25 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
         </div>
 
         <dl className="divide-y divide-slate-300 border-y border-slate-300 text-sm">
-          <div className="grid grid-cols-1 gap-1 py-1.5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-1 py-1 sm:grid-cols-3">
             <dt className="font-semibold text-slate-900">進行ステータス</dt>
             <dd className="sm:col-span-2 text-slate-800">{item.statusLabel}</dd>
           </div>
-          <div className="grid grid-cols-1 gap-1 py-1.5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-1 py-1 sm:grid-cols-3">
             <dt className="font-semibold text-slate-900">期限・枠</dt>
             <dd className="sm:col-span-2 text-slate-800 tabular-nums">{item.dateLabel}</dd>
           </div>
-          <div className="grid grid-cols-1 gap-1 py-1.5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-1 py-1 sm:grid-cols-3">
             <dt className="font-semibold text-slate-900">現在の登録内容</dt>
             <dd className="sm:col-span-2 font-semibold text-slate-950">{item.currentOption}</dd>
           </div>
-          <div className="grid grid-cols-1 gap-1 py-1.5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-1 py-1 sm:grid-cols-3">
             <dt className="font-semibold text-slate-900">案内・補足</dt>
             <dd className="sm:col-span-2 text-slate-800 leading-relaxed">{item.description}</dd>
           </div>
         </dl>
 
-        <fieldset className="space-y-2.5">
+        <fieldset className="space-y-2">
           <legend className="text-base font-semibold text-slate-950">{item.settingLabel}</legend>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={item.settingLabel}>
             {item.options.map(opt => {
@@ -398,7 +398,7 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
                   role="radio"
                   aria-checked={active}
                   onClick={() => handleChoose(opt)}
-                  className={`ui-control flex w-full items-center gap-3 rounded-none border-2 px-4 py-2.5 text-left text-sm cursor-pointer ${
+                  className={`ui-control flex w-full items-center gap-3 rounded-none border-2 px-4 py-2 text-left text-sm cursor-pointer ${
                     active
                       ? 'border-slate-950 bg-amber-100 text-slate-950 font-semibold'
                       : 'border-slate-500 bg-white text-slate-950 hover:border-slate-950'

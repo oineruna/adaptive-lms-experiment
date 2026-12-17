@@ -57,7 +57,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
     const detailLinkColor = isNeutral ? 'text-zinc-900' : 'text-[#1d4ed8]';
 
     return (
-      <div className="font-lms-standard animate-stage-enter flex min-h-screen bg-[#f3f3f4] text-zinc-900">
+      <div className="font-lms-standard animate-stage-enter flex min-h-full bg-[#f3f3f4] text-zinc-900">
         <aside data-ui-role="nav-container" className="w-56 shrink-0 bg-slate-900 text-slate-100 flex flex-col justify-between px-4 py-5">
           <div className="space-y-5">
             <div className="px-2">
@@ -325,7 +325,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
     const rootFont = isNeutral ? 'font-lms-standard' : 'font-ui-modern';
 
     return (
-      <div className={`animate-stage-enter min-h-screen text-zinc-900 pb-6 ${boardBg} ${rootFont}`}>
+      <div className={`animate-stage-enter min-h-full text-zinc-900 pb-6 ${boardBg} ${rootFont}`}>
         <header data-ui-role="nav-container" className={`sticky top-0 z-30 border-b px-6 py-2 ${headerColor}`}>
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-2 justify-self-start">

@@ -1760,7 +1760,13 @@ export default function App() {
           blockUiId,
           blockUiId === 'u00' ? 'static' : session.config.triggerMode,
           revertedInBlock,
-          { easeRating: 4, findabilityRating: 4, preferenceRating: 4, naturalnessRating: 4 },
+          {
+            easeRating: 4,
+            findabilityRating: 4,
+            predictabilityRating: 4,
+            preferenceRating: 4,
+            naturalnessRating: 4
+          },
           '[DEBUG_SKIP]',
           undefined,
           { adoptionDecision: 'keep', impressionTags: [], isDebugSkipped: true }

@@ -428,7 +428,7 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     );
 
     const payload = buildCanonicalSessionExport(session);
-    expect(payload.schema_version).toBe('2026.12-adaptive-studio-v16');
+    expect(payload.schema_version).toBe('2026.12-adaptive-studio-v17');
     expect('trials_csv' in payload).toBe(false);
     expect('evaluations_csv' in payload).toBe(false);
     expect(payload.environment?.viewportWidth).toBe(1920);
@@ -562,6 +562,7 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     expect(cleanExport.debug_skipped_trial_count).toBe(0);
     expect(cleanExport.evaluations[0].surveyTelemetry?.answerChangeCount).toBe(1);
     expect(cleanExport.evaluations[0].controlRating).toBeNull();
+    expect(cleanExport.evaluations[0].predictabilityRating).toBeNull();
     expect(cleanExport.final_preference?.finalSurveyDurationMs).toBe(12400);
     expect(cleanExport.final_preference?.surveyTelemetry?.zoomCount).toBe(1);
 
@@ -704,5 +705,68 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     const canonical = buildCanonicalSessionExport(session);
     expect(canonical.dom_summaries.u26?.alignmentGraph?.siblingEdges).toHaveLength(1);
     expect(canonical.dom_summaries.u26?.prevUiId).toBe('u00');
+  });
+
+  it('records predictabilityRating, 5-item meanScore, zPredictability, and 3-choice adoptionDecision (Option B)', () => {
+    const session = createExperimentSession({
+      participantId: 'P09',
+      seed: 'option-b-survey',
+      enabledUiIds: ['u00', 'u30'],
+      trialsPerBlock: 1,
+      practiceCount: 0,
+      includeMissTrials: false,
+      triggerMode: 'static',
+      chromeMode: 'distinct-identities'
+    });
+    session.evaluations.push(
+      buildEvaluationRecord(
+        0,
+        'u00',
+        'static',
+        false,
+        {
+          easeRating: 4,
+          findabilityRating: 4,
+          predictabilityRating: 2,
+          naturalnessRating: 4,
+          preferenceRating: 4
+        },
+        '',
+        undefined,
+        { adoptionDecision: 'keep-with-guide' }
+      ),
+      buildEvaluationRecord(
+        1,
+        'u30',
+        'static',
+        false,
+        {
+          easeRating: 4,
+          findabilityRating: 4,
+          predictabilityRating: 4,
+          naturalnessRating: 4,
+          preferenceRating: 4
+        },
+        '',
+        undefined,
+        { adoptionDecision: 'keep' }
+      )
+    );
+
+    const payload = buildCanonicalSessionExport(session);
+    expect(payload.evaluations[0].meanScore).toBeCloseTo(3.6, 5);
+    expect(payload.evaluations[1].meanScore).toBeCloseTo(4.0, 5);
+    expect(payload.evaluations[0].predictabilityRating).toBe(2);
+    expect(payload.evaluations[0].zPredictability).toBe(-0.707);
+    expect(payload.evaluations[1].zPredictability).toBe(0.707);
+    expect(payload.evaluations[0].adoptionDecision).toBe('keep-with-guide');
+
+    const csvLines = exportEvaluationsCsv(session).replace(/^\uFEFF/, '').split('\n');
+    const headers = csvLines[0].split(',');
+    const row0 = Object.fromEntries(headers.map((h, i) => [h, csvLines[1].split(',')[i]]));
+    expect(headers.length).toBe(csvLines[1].split(',').length);
+    expect(row0.predictability_rating).toBe('2');
+    expect(row0.z_predictability).toBe('-0.707');
+    expect(row0.adoption_decision).toBe('keep-with-guide');
   });
 });

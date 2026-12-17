@@ -65,7 +65,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
   // ------------------------------------------------------------------
   if (uiId === 'u27') {
     return (
-      <div className="font-ui-modern animate-stage-enter min-h-screen bg-[#fdf6e3] text-[#111111] pb-4">
+      <div className="font-ui-modern animate-stage-enter min-h-full bg-[#fdf6e3] text-[#111111] pb-2">
         <header data-ui-role="nav-container" className="sticky top-0 z-30 border-b-2 border-[#111111] bg-[#fffbeb] px-5 py-2">
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-2.5 justify-self-start">
@@ -104,7 +104,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-3 space-y-3">
+        <main className="mx-auto max-w-6xl px-6 py-2 space-y-2.5">
           <div className="border-b-2 border-[#111111] pb-1.5">
             <h1 className="text-xl font-bold text-[#111111]">{areaDef.label}</h1>
           </div>
@@ -632,8 +632,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
         </header>
 
         <div className="relative flex-1 pb-6">
-          <div className={selectedItem ? 'lg:pr-[420px]' : ''}>
-            <main className="mx-auto max-w-5xl px-6 py-5 space-y-4">
+          <main className="mx-auto max-w-5xl px-6 py-5 space-y-4">
               <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
 
               <div data-ui-role="list-container" className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] divide-y divide-zinc-100">
@@ -674,15 +673,20 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   );
                 })}
               </div>
-            </main>
-          </div>
+          </main>
 
           {selectedItem && (
-            <aside
-              aria-label={`${selectedItem.title} の詳細設定`}
-              className="animate-drawer-in absolute top-0 right-0 bottom-0 z-30 w-full max-w-[420px] bg-white shadow-[-8px_0_32px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.06] overflow-y-auto pb-8"
-            >
-              <div className="flex items-center justify-between border-b border-zinc-100 bg-white px-6 py-3.5">
+            <>
+              <div
+                aria-hidden="true"
+                onClick={onBackToList}
+                className="animate-backdrop-fade absolute inset-0 z-20 bg-slate-950/30 cursor-pointer"
+              />
+              <aside
+                aria-label={`${selectedItem.title} の詳細設定`}
+                className="animate-drawer-in absolute top-0 right-0 bottom-0 z-30 w-full max-w-[420px] border-l border-zinc-200 bg-white shadow-2xl overflow-y-auto pb-3"
+              >
+              <div className="flex items-center justify-between border-b border-zinc-100 bg-white px-6 py-2.5">
                 <span className="text-sm font-semibold text-[#0f4c5c] whitespace-nowrap">
                   詳細パネル
                 </span>
@@ -696,8 +700,8 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                 </button>
               </div>
 
-            <div className="p-6 space-y-4">
-              <div className="space-y-2">
+            <div className="px-6 py-3.5 space-y-3">
+              <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-3 text-sm">
                   <span className="inline-flex items-center gap-1.5 font-medium text-[#0f4c5c] whitespace-nowrap">
                     <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#0f4c5c]" />
@@ -719,13 +723,13 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   終了済み記録のため変更できません．
                 </div>
               ) : (
-                <div className="border-t border-slate-200 pt-4 space-y-3">
+                <div className="border-t border-slate-200 pt-3 space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold text-slate-900">{selectedItem.settingLabel}</span>
                     <span className="text-slate-600">現在：{selectedItem.currentOption}</span>
                   </div>
 
-                  <div className="space-y-2" role="radiogroup" aria-label={selectedItem.settingLabel}>
+                  <div className="space-y-1.5" role="radiogroup" aria-label={selectedItem.settingLabel}>
                     {selectedItem.options.map(opt => {
                       const active = chosenOption === opt;
                       return (
@@ -735,7 +739,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                           role="radio"
                           aria-checked={active}
                           onClick={() => setChosenOption(opt)}
-                          className={`ui-control flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-medium cursor-pointer ${
+                          className={`ui-control flex w-full items-center justify-between rounded-xl px-4 py-2 text-left text-sm font-medium cursor-pointer ${
                             active
                               ? 'bg-[#e6f2f5] text-[#0f4c5c] font-semibold ring-2 ring-[#0f4c5c]'
                               : 'bg-[#f4f4f5] text-zinc-800 hover:bg-zinc-200/80'
@@ -765,7 +769,8 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                 </div>
               )}
             </div>
-          </aside>
+              </aside>
+            </>
           )}
         </div>
       </div>

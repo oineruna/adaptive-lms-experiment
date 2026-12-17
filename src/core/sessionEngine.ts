@@ -1,6 +1,7 @@
 import { buildMissionForSlot } from '../data/domainTasks';
 import { DOMAIN_AREAS, UI_CATALOG_MAP } from '../data/uiCatalog';
 import type {
+  AdoptionDecision,
   BaselineOrderMode,
   BlockEvaluation,
   DomainAreaId,
@@ -18,10 +19,15 @@ import type {
   WorkItem
 } from '../types/experiment';
 
-export const SCHEMA_VERSION = '2026.12-adaptive-studio-v16';
+export const SCHEMA_VERSION = '2026.12-adaptive-studio-v17';
 
 export interface EvaluationQuestion {
-  key: 'easeRating' | 'findabilityRating' | 'naturalnessRating' | 'preferenceRating';
+  key:
+    | 'easeRating'
+    | 'findabilityRating'
+    | 'predictabilityRating'
+    | 'naturalnessRating'
+    | 'preferenceRating';
   label: string;
   lowAnchor: string;
   highAnchor: string;
@@ -39,6 +45,12 @@ export const EVALUATION_QUESTIONS: EvaluationQuestion[] = [
     label: '目的の項目や設定箇所を迷わず見つけられた',
     lowAnchor: '非常に迷った (1)',
     highAnchor: 'すぐに見つかった (5)'
+  },
+  {
+    key: 'predictabilityRating',
+    label: 'どこを押せば次に何が起こるか，予測しやすかった',
+    lowAnchor: '予測しにくい (1)',
+    highAnchor: '非常に予測しやすい (5)'
   },
   {
     key: 'naturalnessRating',
@@ -806,12 +818,14 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
     'reverted_in_block',
     'ease_rating',
     'findability_rating',
+    'predictability_rating',
     'control_rating',
     'preference_rating',
     'naturalness_rating',
     'mean_score',
     'z_ease',
     'z_findability',
+    'z_predictability',
     'z_naturalness',
     'z_preference',
     'z_mean',
@@ -839,6 +853,11 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
 
   const easeStats = computeStats(session.evaluations.map(e => e.easeRating));
   const findStats = computeStats(session.evaluations.map(e => e.findabilityRating));
+  const predStats = computeStats(
+    session.evaluations
+      .map(e => e.predictabilityRating)
+      .filter((v): v is number => typeof v === 'number')
+  );
   const natStats = computeStats(session.evaluations.map(e => e.naturalnessRating));
   const prefStats = computeStats(session.evaluations.map(e => e.preferenceRating));
   const meanStats = computeStats(session.evaluations.map(e => e.meanScore));
@@ -893,12 +912,16 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
       ev.revertedInBlock ? 1 : 0,
       ev.easeRating,
       ev.findabilityRating,
+      ev.predictabilityRating ?? '',
       ev.controlRating ?? '',
       ev.preferenceRating,
       ev.naturalnessRating,
       ev.meanScore.toFixed(2),
       formatZ(ev.easeRating, easeStats),
       formatZ(ev.findabilityRating, findStats),
+      typeof ev.predictabilityRating === 'number'
+        ? formatZ(ev.predictabilityRating, predStats)
+        : '',
       formatZ(ev.naturalnessRating, natStats),
       formatZ(ev.preferenceRating, prefStats),
       formatZ(ev.meanScore, meanStats),
@@ -1111,6 +1134,7 @@ export function buildEvaluationRecord(
   ratings: {
     easeRating: number;
     findabilityRating: number;
+    predictabilityRating?: number | null;
     controlRating?: number | null;
     preferenceRating: number;
     naturalnessRating: number;
@@ -1118,7 +1142,7 @@ export function buildEvaluationRecord(
   comment: string,
   triggerPerceptionNote?: string,
   extra?: {
-    adoptionDecision?: 'keep' | 'revert';
+    adoptionDecision?: AdoptionDecision;
     impressionTags?: string[];
     positiveTags?: string[];
     negativeTags?: string[];
@@ -1127,12 +1151,16 @@ export function buildEvaluationRecord(
     isDebugSkipped?: boolean;
   }
 ): BlockEvaluation {
-  const meanScore =
-    (ratings.easeRating +
-      ratings.findabilityRating +
-      ratings.preferenceRating +
-      ratings.naturalnessRating) /
-    4;
+  const predictabilityRating =
+    typeof ratings.predictabilityRating === 'number' ? ratings.predictabilityRating : null;
+  const scoreItems = [
+    ratings.easeRating,
+    ratings.findabilityRating,
+    ...(predictabilityRating !== null ? [predictabilityRating] : []),
+    ratings.preferenceRating,
+    ratings.naturalnessRating
+  ];
+  const meanScore = scoreItems.reduce((acc, v) => acc + v, 0) / scoreItems.length;
 
   return {
     blockIndex,
@@ -1141,6 +1169,7 @@ export function buildEvaluationRecord(
     revertedInBlock,
     easeRating: ratings.easeRating,
     findabilityRating: ratings.findabilityRating,
+    predictabilityRating,
     controlRating: ratings.controlRating ?? null,
     preferenceRating: ratings.preferenceRating,
     naturalnessRating: ratings.naturalnessRating,
@@ -1176,6 +1205,11 @@ export function buildCanonicalSessionExport(session: ExperimentSession) {
 
   const easeStats = computeStats(session.evaluations.map(e => e.easeRating));
   const findStats = computeStats(session.evaluations.map(e => e.findabilityRating));
+  const predStats = computeStats(
+    session.evaluations
+      .map(e => e.predictabilityRating)
+      .filter((v): v is number => typeof v === 'number')
+  );
   const natStats = computeStats(session.evaluations.map(e => e.naturalnessRating));
   const prefStats = computeStats(session.evaluations.map(e => e.preferenceRating));
   const meanStats = computeStats(session.evaluations.map(e => e.meanScore));
@@ -1217,6 +1251,10 @@ export function buildCanonicalSessionExport(session: ExperimentSession) {
       changeAxis: spec?.changeAxis ?? '',
       zEase: calcZ(ev.easeRating, easeStats),
       zFindability: calcZ(ev.findabilityRating, findStats),
+      zPredictability:
+        typeof ev.predictabilityRating === 'number'
+          ? calcZ(ev.predictabilityRating, predStats)
+          : null,
       zNaturalness: calcZ(ev.naturalnessRating, natStats),
       zPreference: calcZ(ev.preferenceRating, prefStats),
       zMean: calcZ(ev.meanScore, meanStats),
