@@ -19,15 +19,10 @@ import type {
   WorkItem
 } from '../types/experiment';
 
-export const SCHEMA_VERSION = '2026.12-adaptive-studio-v17';
+export const SCHEMA_VERSION = '2026.12-adaptive-studio-v18';
 
 export interface EvaluationQuestion {
-  key:
-    | 'easeRating'
-    | 'findabilityRating'
-    | 'predictabilityRating'
-    | 'naturalnessRating'
-    | 'preferenceRating';
+  key: 'easeRating' | 'predictabilityRating' | 'naturalnessRating';
   label: string;
   lowAnchor: string;
   highAnchor: string;
@@ -36,33 +31,21 @@ export interface EvaluationQuestion {
 export const EVALUATION_QUESTIONS: EvaluationQuestion[] = [
   {
     key: 'easeRating',
-    label: '直前の画面構成は，作業を進めやすかった',
-    lowAnchor: '扱いにくい (1)',
-    highAnchor: '非常に扱いやすい (5)'
-  },
-  {
-    key: 'findabilityRating',
-    label: '目的の項目や設定箇所を迷わず見つけられた',
-    lowAnchor: '非常に迷った (1)',
-    highAnchor: 'すぐに見つかった (5)'
+    label: '【操作のしやすさ】この画面は操作しやすかった',
+    lowAnchor: 'やりにくい (1)',
+    highAnchor: 'やりやすい (5)'
   },
   {
     key: 'predictabilityRating',
-    label: 'どこを押せば次に何が起こるか，予測しやすかった',
-    lowAnchor: '予測しにくい (1)',
-    highAnchor: '非常に予測しやすい (5)'
+    label: '【初見での分かりやすさ】どこを押せばよいか，迷わず分かった',
+    lowAnchor: '迷った (1)',
+    highAnchor: 'すぐ分かった (5)'
   },
   {
     key: 'naturalnessRating',
-    label: '画面の構成や見え方が自然で，違和感がなかった',
+    label: '【見た目の違和感のなさ】この画面の見え方に違和感がなかった',
     lowAnchor: '強い違和感がある (1)',
-    highAnchor: 'とても自然だった (5)'
-  },
-  {
-    key: 'preferenceRating',
-    label: '普段の大学ポータルとして，この表示方式を使いたい',
-    lowAnchor: '使いたくない (1)',
-    highAnchor: 'ぜひ使いたい (5)'
+    highAnchor: '違和感がない (5)'
   }
 ];
 
@@ -852,14 +835,22 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
   };
 
   const easeStats = computeStats(session.evaluations.map(e => e.easeRating));
-  const findStats = computeStats(session.evaluations.map(e => e.findabilityRating));
+  const findStats = computeStats(
+    session.evaluations
+      .map(e => e.findabilityRating)
+      .filter((v): v is number => typeof v === 'number')
+  );
   const predStats = computeStats(
     session.evaluations
       .map(e => e.predictabilityRating)
       .filter((v): v is number => typeof v === 'number')
   );
   const natStats = computeStats(session.evaluations.map(e => e.naturalnessRating));
-  const prefStats = computeStats(session.evaluations.map(e => e.preferenceRating));
+  const prefStats = computeStats(
+    session.evaluations
+      .map(e => e.preferenceRating)
+      .filter((v): v is number => typeof v === 'number')
+  );
   const meanStats = computeStats(session.evaluations.map(e => e.meanScore));
 
   const rows = session.evaluations.map(ev => {
@@ -911,19 +902,19 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
       ev.triggerMode,
       ev.revertedInBlock ? 1 : 0,
       ev.easeRating,
-      ev.findabilityRating,
+      ev.findabilityRating ?? '',
       ev.predictabilityRating ?? '',
       ev.controlRating ?? '',
-      ev.preferenceRating,
+      ev.preferenceRating ?? '',
       ev.naturalnessRating,
       ev.meanScore.toFixed(2),
       formatZ(ev.easeRating, easeStats),
-      formatZ(ev.findabilityRating, findStats),
+      typeof ev.findabilityRating === 'number' ? formatZ(ev.findabilityRating, findStats) : '',
       typeof ev.predictabilityRating === 'number'
         ? formatZ(ev.predictabilityRating, predStats)
         : '',
       formatZ(ev.naturalnessRating, natStats),
-      formatZ(ev.preferenceRating, prefStats),
+      typeof ev.preferenceRating === 'number' ? formatZ(ev.preferenceRating, prefStats) : '',
       formatZ(ev.meanScore, meanStats),
       ev.adoptionDecision ?? '',
       (ev.impressionTags ?? []).join('|'),
@@ -1133,10 +1124,10 @@ export function buildEvaluationRecord(
   revertedInBlock: boolean,
   ratings: {
     easeRating: number;
-    findabilityRating: number;
+    findabilityRating?: number | null;
     predictabilityRating?: number | null;
     controlRating?: number | null;
-    preferenceRating: number;
+    preferenceRating?: number | null;
     naturalnessRating: number;
   },
   comment: string,
@@ -1151,13 +1142,17 @@ export function buildEvaluationRecord(
     isDebugSkipped?: boolean;
   }
 ): BlockEvaluation {
+  const findabilityRating =
+    typeof ratings.findabilityRating === 'number' ? ratings.findabilityRating : null;
   const predictabilityRating =
     typeof ratings.predictabilityRating === 'number' ? ratings.predictabilityRating : null;
+  const preferenceRating =
+    typeof ratings.preferenceRating === 'number' ? ratings.preferenceRating : null;
   const scoreItems = [
     ratings.easeRating,
-    ratings.findabilityRating,
+    ...(findabilityRating !== null ? [findabilityRating] : []),
     ...(predictabilityRating !== null ? [predictabilityRating] : []),
-    ratings.preferenceRating,
+    ...(preferenceRating !== null ? [preferenceRating] : []),
     ratings.naturalnessRating
   ];
   const meanScore = scoreItems.reduce((acc, v) => acc + v, 0) / scoreItems.length;
@@ -1168,10 +1163,10 @@ export function buildEvaluationRecord(
     triggerMode,
     revertedInBlock,
     easeRating: ratings.easeRating,
-    findabilityRating: ratings.findabilityRating,
+    findabilityRating,
     predictabilityRating,
     controlRating: ratings.controlRating ?? null,
-    preferenceRating: ratings.preferenceRating,
+    preferenceRating,
     naturalnessRating: ratings.naturalnessRating,
     meanScore,
     evaluationDurationMs: extra?.evaluationDurationMs ?? null,
@@ -1204,14 +1199,22 @@ export function buildCanonicalSessionExport(session: ExperimentSession) {
   };
 
   const easeStats = computeStats(session.evaluations.map(e => e.easeRating));
-  const findStats = computeStats(session.evaluations.map(e => e.findabilityRating));
+  const findStats = computeStats(
+    session.evaluations
+      .map(e => e.findabilityRating)
+      .filter((v): v is number => typeof v === 'number')
+  );
   const predStats = computeStats(
     session.evaluations
       .map(e => e.predictabilityRating)
       .filter((v): v is number => typeof v === 'number')
   );
   const natStats = computeStats(session.evaluations.map(e => e.naturalnessRating));
-  const prefStats = computeStats(session.evaluations.map(e => e.preferenceRating));
+  const prefStats = computeStats(
+    session.evaluations
+      .map(e => e.preferenceRating)
+      .filter((v): v is number => typeof v === 'number')
+  );
   const meanStats = computeStats(session.evaluations.map(e => e.meanScore));
 
   const trials = session.trialRecords.map(r => {
@@ -1250,13 +1253,15 @@ export function buildCanonicalSessionExport(session: ExperimentSession) {
       uiName: spec?.name ?? ev.uiId,
       changeAxis: spec?.changeAxis ?? '',
       zEase: calcZ(ev.easeRating, easeStats),
-      zFindability: calcZ(ev.findabilityRating, findStats),
+      zFindability:
+        typeof ev.findabilityRating === 'number' ? calcZ(ev.findabilityRating, findStats) : null,
       zPredictability:
         typeof ev.predictabilityRating === 'number'
           ? calcZ(ev.predictabilityRating, predStats)
           : null,
       zNaturalness: calcZ(ev.naturalnessRating, natStats),
-      zPreference: calcZ(ev.preferenceRating, prefStats),
+      zPreference:
+        typeof ev.preferenceRating === 'number' ? calcZ(ev.preferenceRating, prefStats) : null,
       zMean: calcZ(ev.meanScore, meanStats),
       domSnapshot: domSnap
     };

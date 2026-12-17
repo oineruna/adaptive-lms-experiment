@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  EVALUATION_QUESTIONS,
   buildCanonicalSessionExport,
   buildEvaluationRecord,
   buildWilliamsLatinSquare,
@@ -428,7 +429,7 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     );
 
     const payload = buildCanonicalSessionExport(session);
-    expect(payload.schema_version).toBe('2026.12-adaptive-studio-v17');
+    expect(payload.schema_version).toBe('2026.12-adaptive-studio-v18');
     expect('trials_csv' in payload).toBe(false);
     expect('evaluations_csv' in payload).toBe(false);
     expect(payload.environment?.viewportWidth).toBe(1920);
@@ -707,10 +708,15 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     expect(canonical.dom_summaries.u26?.prevUiId).toBe('u00');
   });
 
-  it('records predictabilityRating, 5-item meanScore, zPredictability, and 3-choice adoptionDecision (Option B)', () => {
+  it('records 3-item evaluation (findabilityRating/preferenceRating null), zPredictability, and 3-choice adoptionDecision (v18 Option A)', () => {
+    expect(EVALUATION_QUESTIONS.map(q => q.key)).toEqual([
+      'easeRating',
+      'predictabilityRating',
+      'naturalnessRating'
+    ]);
     const session = createExperimentSession({
       participantId: 'P09',
-      seed: 'option-b-survey',
+      seed: 'v18-survey',
       enabledUiIds: ['u00', 'u30'],
       trialsPerBlock: 1,
       practiceCount: 0,
@@ -726,10 +732,8 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
         false,
         {
           easeRating: 4,
-          findabilityRating: 4,
-          predictabilityRating: 2,
-          naturalnessRating: 4,
-          preferenceRating: 4
+          predictabilityRating: 1,
+          naturalnessRating: 4
         },
         '',
         undefined,
@@ -742,10 +746,8 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
         false,
         {
           easeRating: 4,
-          findabilityRating: 4,
           predictabilityRating: 4,
-          naturalnessRating: 4,
-          preferenceRating: 4
+          naturalnessRating: 4
         },
         '',
         undefined,
@@ -754,9 +756,13 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     );
 
     const payload = buildCanonicalSessionExport(session);
-    expect(payload.evaluations[0].meanScore).toBeCloseTo(3.6, 5);
+    expect(payload.evaluations[0].findabilityRating).toBeNull();
+    expect(payload.evaluations[0].zFindability).toBeNull();
+    expect(payload.evaluations[0].preferenceRating).toBeNull();
+    expect(payload.evaluations[0].zPreference).toBeNull();
+    expect(payload.evaluations[0].meanScore).toBeCloseTo(3.0, 5);
     expect(payload.evaluations[1].meanScore).toBeCloseTo(4.0, 5);
-    expect(payload.evaluations[0].predictabilityRating).toBe(2);
+    expect(payload.evaluations[0].predictabilityRating).toBe(1);
     expect(payload.evaluations[0].zPredictability).toBe(-0.707);
     expect(payload.evaluations[1].zPredictability).toBe(0.707);
     expect(payload.evaluations[0].adoptionDecision).toBe('keep-with-guide');
@@ -765,7 +771,11 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     const headers = csvLines[0].split(',');
     const row0 = Object.fromEntries(headers.map((h, i) => [h, csvLines[1].split(',')[i]]));
     expect(headers.length).toBe(csvLines[1].split(',').length);
-    expect(row0.predictability_rating).toBe('2');
+    expect(row0.findability_rating).toBe('');
+    expect(row0.z_findability).toBe('');
+    expect(row0.preference_rating).toBe('');
+    expect(row0.z_preference).toBe('');
+    expect(row0.predictability_rating).toBe('1');
     expect(row0.z_predictability).toBe('-0.707');
     expect(row0.adoption_decision).toBe('keep-with-guide');
   });

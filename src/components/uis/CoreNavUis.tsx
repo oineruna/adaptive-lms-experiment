@@ -196,25 +196,13 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
               })}
             </nav>
 
-            <span className="hidden lg:inline-block justify-self-end text-sm text-white/90 whitespace-nowrap tabular-nums">
-              全 {items.length} 件
-            </span>
+            <span className="hidden lg:inline-block justify-self-end" aria-hidden="true" />
           </div>
         </header>
 
         <main className="mx-auto max-w-5xl px-6 py-4 space-y-3.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200 pb-2.5">
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h1 className="text-xl font-bold text-zinc-950">{areaDef.heading}</h1>
-              <span className="text-sm text-zinc-600">{areaDef.subtitle}</span>
-            </div>
-            <span
-              className={`text-sm font-semibold tabular-nums whitespace-nowrap ${
-                isNeutral ? 'text-slate-600' : 'text-[#137333]'
-              }`}
-            >
-              {isNeutral ? `一覧表示・全 ${items.length} 件` : `ストリーム表示・全 ${items.length} 件`}
-            </span>
+            <h1 className="text-xl font-bold text-zinc-950">{areaDef.heading}</h1>
           </div>
 
           {selectedItem ? (

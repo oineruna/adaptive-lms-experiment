@@ -241,7 +241,7 @@ const DOMAIN_POOL: Record<DomainAreaId, SeedTemplate[]> = {
     {
       title: '回帰分析課題',
       contextLabel: '統計データ論',
-      dateLabel: '明日 18:00',
+      dateLabel: '1日後',
       urgency: 'urgent',
       statusLabel: '未提出',
       description: '重回帰モデルと残差診断図のレポート提出ページです．',
@@ -579,8 +579,8 @@ export const ITEMS_PER_DOMAIN = 8;
 
 const COMPARE_SCORES_LOW = ['54点', '63点', '68点', '72点', '76点', '80点', '84点', '90点'];
 const COMPARE_SCORES_HIGH = ['98点', '61点', '65点', '70点', '74点', '78点', '82点', '88点'];
-const COMPARE_DEADLINES_URGENT = ['明日 18:00', '2日後', '3日後', '4日後', '5日後', '6日後', '8日後', '10日後'];
-const COMPARE_DEADLINES_LATEST = ['14日後', '明日 18:00', '2日後', '3日後', '4日後', '5日後', '7日後', '10日後'];
+const COMPARE_DEADLINES_URGENT = ['1日後', '2日後', '3日後', '4日後', '5日後', '6日後', '8日後', '10日後'];
+const COMPARE_DEADLINES_LATEST = ['14日後', '1日後', '2日後', '3日後', '4日後', '5日後', '7日後', '10日後'];
 const COURSE_SLOTS = ['月曜 2限', '月曜 4限', '火曜 2限', '火曜 3限', '水曜 1限', '水曜 3限', '木曜 1限', '金曜 2限'];
 const ANNOUNCE_SLOTS = ['月曜 13:00', '月曜 16:00', '火曜 10:30', '火曜 14:30', '水曜 10:00', '水曜 15:00', '木曜 11:00', '金曜 14:00'];
 const ALERT_SLOTS = ['08:00 配信', '09:30 配信', '11:00 配信', '12:30 配信', '15:00 配信', '17:00 配信', '19:00 配信', '21:00 配信'];

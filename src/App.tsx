@@ -614,8 +614,13 @@ export default function App() {
   const [expDomain, setExpDomain] = useState<DomainAreaId>('announcements');
   const [expSelectedItem, setExpSelectedItem] = useState<WorkItem | null>(null);
   const [expFeedback, setExpFeedback] = useState<string>('');
+  const [lastTrialOutcomeLabel, setLastTrialOutcomeLabel] = useState<string | null>(null);
   const [trialReady, setTrialReady] = useState<boolean>(false);
   const readyGateShownAtRef = useRef<number>(performance.now());
+  const startedTrialIdxRef = useRef<number | null>(null);
+  const submittedTrialIdxRef = useRef<number | null>(null);
+  const submittedEvalBlockRef = useRef<number | null>(null);
+  const lastDebugSkipAtRef = useRef<number>(0);
   const [uploadResult, setUploadResult] = useState<UploadResult>(() =>
     existingCompletedLock
       ? {
@@ -699,7 +704,9 @@ export default function App() {
   }, [stage, session?.currentTrialIndex]);
 
   const handleBeginActiveTrial = (startPos?: [number, number]) => {
-    if (!session || !activeTrial) return;
+    if (!session || !activeTrial || trialReady) return;
+    if (startedTrialIdxRef.current === activeTrial.globalIndex) return;
+    startedTrialIdxRef.current = activeTrial.globalIndex;
     const now = performance.now();
     const readyWaitMs = Math.max(0, Math.round(now - readyGateShownAtRef.current));
     const initialRecord = createTrialRecord(
@@ -1341,7 +1348,13 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
+    startedTrialIdxRef.current = null;
+    submittedTrialIdxRef.current = null;
+    submittedEvalBlockRef.current = null;
+    lastDebugSkipAtRef.current = 0;
+    setLastTrialOutcomeLabel(null);
     setTrialReady(false);
+    setActiveRecord(null);
     setSession(newSession);
     setPendingConfig(null);
     setStage('experiment');
@@ -1361,6 +1374,12 @@ export default function App() {
 
   const handleResumeSession = () => {
     if (!savedSession) return;
+    startedTrialIdxRef.current = null;
+    submittedTrialIdxRef.current = null;
+    submittedEvalBlockRef.current = null;
+    setLastTrialOutcomeLabel(null);
+    setTrialReady(false);
+    setActiveRecord(null);
     setSession(savedSession);
     if (savedSession.pendingEvaluationBlockIndex !== null) {
       setStage('evaluation');
@@ -1441,7 +1460,8 @@ export default function App() {
   };
 
   const handleExpSubmitOption = (item: WorkItem, chosenOption: string) => {
-    if (!session || !activeTrial || !activeRecord) return;
+    if (!session || !activeTrial || !activeRecord || !trialReady) return;
+    if (submittedTrialIdxRef.current === activeTrial.globalIndex) return;
     const now = performance.now();
     const t = telemetryRef.current;
     const finalPause = now - t.lastActivityAtMs;
@@ -1470,6 +1490,11 @@ export default function App() {
       return;
     }
 
+    submittedTrialIdxRef.current = activeTrial.globalIndex;
+    setTrialReady(false);
+    setActiveRecord(null);
+    setExpFeedback('');
+
     const completedRecords = [...session.trialRecords, outcome.updatedRecord];
     const nextIndex = session.currentTrialIndex + 1;
     const nextTrial = session.plannedTrials[nextIndex] ?? null;
@@ -1478,6 +1503,7 @@ export default function App() {
       !activeTrial.isPractice && (!nextTrial || nextTrial.blockIndex !== activeTrial.blockIndex);
 
     if (isEndOfRealBlock) {
+      setLastTrialOutcomeLabel(null);
       setSession({
         ...session,
         trialRecords: completedRecords,
@@ -1487,6 +1513,15 @@ export default function App() {
       setStage('evaluation');
       return;
     }
+
+    const finishedPractice = activeTrial.isPractice && Boolean(nextTrial && !nextTrial.isPractice);
+    setLastTrialOutcomeLabel(
+      finishedPractice
+        ? `練習 ${activeTrial.withinBlockIndex + 1}：正解・保存完了（すべての練習が終了しました）`
+        : activeTrial.isPractice
+          ? `直前の練習 ${activeTrial.withinBlockIndex + 1}：正解・保存完了`
+          : `直前の課題 ${activeTrial.withinBlockIndex + 1}：正解・保存完了`
+    );
 
     setSession({
       ...session,
@@ -1511,6 +1546,16 @@ export default function App() {
 
   const handleEvaluationSubmit = (evaluation: BlockEvaluation) => {
     if (!session) return;
+    if (
+      submittedEvalBlockRef.current === evaluation.blockIndex ||
+      session.evaluations.some(e => e.blockIndex === evaluation.blockIndex)
+    ) {
+      return;
+    }
+    submittedEvalBlockRef.current = evaluation.blockIndex;
+    setTrialReady(false);
+    setActiveRecord(null);
+    setLastTrialOutcomeLabel(null);
     const updatedEvaluations = [...session.evaluations, evaluation];
     const allFinished = session.currentTrialIndex >= session.plannedTrials.length;
 
@@ -1603,6 +1648,7 @@ export default function App() {
     const allowDevSkip = runtimeCtx.devMode || runtimeCtx.adminMode;
 
     const handleDebugHotkey = (e: KeyboardEvent) => {
+      if (e.repeat) return;
       const isOpenAnalyticsShortcut =
         stage === 'complete' &&
         Boolean(session) &&
@@ -1648,6 +1694,12 @@ export default function App() {
         e.key === 'F10' ||
         (noCtrlMetaAlt && e.shiftKey && e.key.toLowerCase() === 'c');
       if (!isSkipOne && !isSkipBlock) return;
+      const skipNow = performance.now();
+      if (skipNow - lastDebugSkipAtRef.current < 350) {
+        e.preventDefault();
+        return;
+      }
+      lastDebugSkipAtRef.current = skipNow;
 
       if (stage === 'consent' && isGlobalForceSkip) {
         e.preventDefault();
@@ -1679,6 +1731,10 @@ export default function App() {
           const isEndOfRealBlock =
             !activeTrial.isPractice && (!nextTrial || nextTrial.blockIndex !== activeTrial.blockIndex);
 
+          submittedTrialIdxRef.current = activeTrial.globalIndex;
+          setTrialReady(false);
+          setActiveRecord(null);
+          setLastTrialOutcomeLabel(null);
           if (isEndOfRealBlock) {
             setSession({
               ...session,
@@ -1724,6 +1780,12 @@ export default function App() {
             });
             nextIndex++;
           }
+          if (skipped.length > 0 && nextIndex > 0) {
+            submittedTrialIdxRef.current = session.plannedTrials[nextIndex - 1].globalIndex;
+          }
+          setTrialReady(false);
+          setActiveRecord(null);
+          setLastTrialOutcomeLabel(null);
           const completedRecords = [...session.trialRecords, ...skipped];
           if (activeTrial.isPractice) {
             setSession({
@@ -1762,9 +1824,7 @@ export default function App() {
           revertedInBlock,
           {
             easeRating: 4,
-            findabilityRating: 4,
             predictabilityRating: 4,
-            preferenceRating: 4,
             naturalnessRating: 4
           },
           '[DEBUG_SKIP]',
@@ -2099,6 +2159,7 @@ export default function App() {
             withinBlockIndex={activeTrial.withinBlockIndex}
             totalInBlock={totalInBlock}
             isPractice={activeTrial.isPractice}
+            lastOutcomeLabel={lastTrialOutcomeLabel}
             onStartTrial={handleBeginActiveTrial}
           />
         </div>
@@ -2112,6 +2173,12 @@ export default function App() {
     const revertedInBlock = session.trialRecords.some(
       r => !r.isPractice && r.blockIndex === blockIdx && r.revertedToBaseline
     );
+    const completedBlockTrials = session.trialRecords.filter(
+      r => !r.isPractice && r.blockIndex === blockIdx && r.completedAtMs !== null
+    );
+    const allBlockTrialsCorrect =
+      completedBlockTrials.length >= session.config.trialsPerBlock &&
+      completedBlockTrials.every(r => !r.isDebugSkipped);
     const previewMission =
       session.plannedTrials.find(t => !t.isPractice && t.blockIndex === blockIdx)?.mission ??
       buildMissionForSlot('eval-bg', 0);
@@ -2151,6 +2218,8 @@ export default function App() {
           uiId={blockUiId}
           triggerMode={blockUiId === 'u00' ? 'static' : session.config.triggerMode}
           revertedInBlock={revertedInBlock}
+          completedTrialCount={session.config.trialsPerBlock}
+          allTrialsCorrect={allBlockTrialsCorrect}
           onSubmit={handleEvaluationSubmit}
         />
       </div>

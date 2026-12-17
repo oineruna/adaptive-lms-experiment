@@ -497,7 +497,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-3 space-y-3">
+      <main className="mx-auto max-w-5xl px-6 py-3 space-y-3 [@media(min-height:680px)]:py-5 [@media(min-height:680px)]:space-y-4">
         <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
 
         <div data-ui-role="list-container" className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] divide-y divide-zinc-100">
@@ -520,11 +520,11 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                     if (next) onOpenItem(item);
                     else onBackToList();
                   }}
-                  className={`ui-control flex w-full items-center justify-between gap-4 px-5 py-2 text-left cursor-pointer ${
+                  className={`ui-control flex w-full items-center justify-between gap-5 px-6 py-2 [@media(min-height:680px)]:py-3 text-left cursor-pointer ${
                     isOpen ? 'border-l-4 border-l-[#c2410c] bg-amber-50/50' : 'hover:bg-zinc-50'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-4 sm:gap-5 min-w-0">
                     {isOpen ? (
                       <ChevronDown className="h-4 w-4 text-[#b45309] shrink-0" aria-hidden="true" />
                     ) : (

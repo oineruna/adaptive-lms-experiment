@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { CheckSquare, Download, Lock, RefreshCw } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { CheckSquare, Download, Lock, RefreshCw, X } from 'lucide-react';
 import type { UploadResult } from '../core/resultUploader';
 import { buildCanonicalSessionExport } from '../core/sessionEngine';
 import { UI_CATALOG_MAP } from '../data/uiCatalog';
@@ -26,6 +26,33 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
   onOpenResearcherAnalytics
 }) => {
   const isError = uploadResult.state === 'error';
+  const [closeBlocked, setCloseBlocked] = useState<boolean>(false);
+  const closeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCloseTab = () => {
+    setCloseBlocked(false);
+    try {
+      window.close();
+    } catch {
+      // ignore and rely on fallback notice below
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      if (!window.closed) {
+        setCloseBlocked(true);
+      }
+    }, 150);
+  };
 
   const performanceSummary = useMemo(() => {
     const mainTrials = session.trialRecords.filter(
@@ -102,7 +129,7 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
             すべての課題とアンケートが完了しました
           </h1>
           <p className="text-sm leading-[1.65] text-zinc-600">
-            ご協力いただき，誠にありがとうございました．送信完了後はこのままタブを閉じて終了できます．
+            ご協力ありがとうございました．送信完了後はこのままタブを閉じて終了できます．
           </p>
         </div>
 
@@ -226,18 +253,41 @@ export const ParticipantCompleteView: React.FC<ParticipantCompleteViewProps> = (
           </span>
         </div>
 
-        {showResearcherLink && (
-          <div className="pt-1 flex justify-end">
+        <div className="pt-1 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {showResearcherLink ? (
+              <button
+                type="button"
+                onClick={onOpenResearcherAnalytics}
+                className="ui-control inline-flex items-center gap-1.5 rounded-xl bg-[#f4f4f5] px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-200/80 whitespace-nowrap cursor-pointer"
+              >
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>担当者用：分析ダッシュボードを開く</span>
+              </button>
+            ) : (
+              <span aria-hidden="true" />
+            )}
             <button
               type="button"
-              onClick={onOpenResearcherAnalytics}
-              className="ui-control inline-flex items-center gap-1.5 rounded-xl bg-[#f4f4f5] px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-200/80 whitespace-nowrap cursor-pointer"
+              onClick={handleCloseTab}
+              className="ui-control inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
             >
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>担当者用：分析ダッシュボードを開く</span>
+              <X className="h-4 w-4" aria-hidden="true" />
+              <span>タブを閉じる</span>
             </button>
           </div>
-        )}
+          {closeBlocked && (
+            <p
+              role="status"
+              data-testid="close-tab-fallback"
+              className="text-sm text-zinc-600 text-right leading-relaxed"
+            >
+              ブラウザの仕様により自動で閉じられませんでした．
+              <br className="hidden sm:inline" />
+              タブ右上の「×」または <span className="whitespace-nowrap">Ctrl+W（Mac は Cmd+W）</span> で閉じてください．
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

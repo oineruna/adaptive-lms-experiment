@@ -409,10 +409,10 @@ export interface BlockEvaluation {
   triggerMode: TriggerMode;
   revertedInBlock: boolean;
   easeRating: number;
-  findabilityRating: number;
+  findabilityRating: number | null;
   predictabilityRating: number | null;
   controlRating: number | null;
-  preferenceRating: number;
+  preferenceRating: number | null;
   naturalnessRating: number;
   meanScore: number;
   evaluationDurationMs?: number | null;

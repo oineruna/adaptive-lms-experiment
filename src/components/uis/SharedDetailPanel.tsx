@@ -1146,7 +1146,6 @@ export const SharedDetailPanel: React.FC<SharedDetailPanelProps> = ({
           <label htmlFor={`detail-opt-${item.id}`} className="text-base font-bold text-zinc-900">
             {item.settingLabel}
           </label>
-          <span className="text-sm text-zinc-500">指示された選択肢を選んで確定</span>
         </div>
 
         {(effectiveShape === 'select' || effectiveShape === 'rows') && (

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Send } from 'lucide-react';
+import { CheckSquare, Send } from 'lucide-react';
 import { EVALUATION_QUESTIONS, buildEvaluationRecord } from '../core/sessionEngine';
 import { UI_CATALOG_MAP } from '../data/uiCatalog';
 import type {
@@ -18,6 +18,8 @@ interface EvaluationSheetProps {
   uiId: UiVariantId;
   triggerMode: TriggerMode;
   revertedInBlock: boolean;
+  completedTrialCount?: number;
+  allTrialsCorrect?: boolean;
   onSubmit: (evaluation: BlockEvaluation) => void;
 }
 
@@ -29,9 +31,9 @@ const IMPRESSION_TAG_OPTIONS = [
 ] as const;
 
 const ADOPTION_OPTIONS: ReadonlyArray<{ value: AdoptionDecision; label: string }> = [
-  { value: 'keep', label: 'そのまま使い続ける' },
+  { value: 'keep', label: 'そのまま使う' },
   { value: 'keep-with-guide', label: '簡単な案内があれば使う' },
-  { value: 'revert', label: '従来の標準画面へ戻す' }
+  { value: 'revert', label: '普段の画面へ戻す' }
 ];
 
 export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
@@ -40,6 +42,8 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
   uiId,
   triggerMode,
   revertedInBlock,
+  completedTrialCount,
+  allTrialsCorrect = false,
   onSubmit
 }) => {
   const [scores, setScores] = useState<Record<string, number>>({});
@@ -48,6 +52,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
   const [negativeTags, setNegativeTags] = useState<string[]>([]);
   const [triggerNote, setTriggerNote] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
+  const submittedRef = useRef<boolean>(false);
   const openedAtRef = useRef<number>(performance.now());
   const telemetryRef = useRef({
     mouseDistancePx: 0,
@@ -150,7 +155,8 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!allAnswered || !adoptionDecision || submitted) return;
+    if (!allAnswered || !adoptionDecision || submitted || submittedRef.current) return;
+    submittedRef.current = true;
     setSubmitted(true);
     const combinedImpressionTags = [
       ...positiveTags.map(t => `+${t}`),
@@ -177,9 +183,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
         revertedInBlock,
         {
           easeRating: scores.easeRating,
-          findabilityRating: scores.findabilityRating,
           predictabilityRating: scores.predictabilityRating,
-          preferenceRating: scores.preferenceRating,
           naturalnessRating: scores.naturalnessRating
         },
         '',
@@ -202,17 +206,28 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
       aria-modal="true"
       aria-label={`画面 ${blockIndex + 1} の評価アンケート`}
       // avoid-ai-design-ignore: K3
-      className="animate-backdrop-fade fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/32 backdrop-blur-md p-2.5 sm:p-3 overflow-y-auto"
+      className="animate-backdrop-fade fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/32 backdrop-blur-md p-4 sm:p-5 [@media(max-height:680px)]:p-2.5 overflow-y-auto"
     >
       <form
         onSubmit={handleSubmit}
-        className="animate-stage-enter my-auto w-full max-w-[820px] overflow-hidden rounded-[20px] bg-white shadow-[0_16px_44px_rgba(0,0,0,0.18)] ring-1 ring-black/[0.06]"
+        className="animate-stage-enter my-auto w-full max-w-[920px] overflow-hidden rounded-[22px] bg-white shadow-[0_16px_44px_rgba(0,0,0,0.18)] ring-1 ring-black/[0.06]"
       >
-        {/* タイトルバー（アイコン装飾なし・スッキリした単一面） */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-7 pt-3.5 pb-1">
-          <h1 className="text-base font-semibold tracking-tight text-zinc-950">
-            直前の画面（画面 {blockIndex + 1}：{spec.brandTitle}）についての評価
-          </h1>
+        {/* タイトルバー（1行に収めつつ完了バッジ・進捗を整理） */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 px-8 pt-5 pb-2.5 [@media(max-height:680px)]:px-7 [@media(max-height:680px)]:pt-3.5 [@media(max-height:680px)]:pb-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-base font-semibold tracking-tight text-zinc-950 whitespace-nowrap">
+              直前の画面（画面 {blockIndex + 1}：{spec.brandTitle}）の評価
+            </h1>
+            {allTrialsCorrect && typeof completedTrialCount === 'number' && completedTrialCount > 0 && (
+              <span
+                data-testid="eval-completed-badge"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#eef7f0] px-3 py-0.5 text-sm font-semibold text-[#166534] ring-1 ring-[#bbf7d0] whitespace-nowrap"
+              >
+                <CheckSquare className="h-4 w-4 shrink-0 text-[#15803d]" aria-hidden="true" />
+                <span>{completedTrialCount} 問すべて正解・保存済</span>
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-2.5 text-sm tabular-nums">
             {revertedInBlock && (
               <span className="font-medium text-[#1e40af] whitespace-nowrap">
@@ -220,7 +235,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
               </span>
             )}
             <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 font-semibold text-[#1d4ed8] whitespace-nowrap">
-              Q1〜Q6：各1つ選択（必須）
+              Q1〜Q4：各1つ選択（必須）
             </span>
             <span className="font-semibold text-zinc-500 whitespace-nowrap">
               {blockIndex + 1} / {totalBlocks}
@@ -229,10 +244,10 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
         </div>
 
         {/* 本体（不要な罫線を削り，余白と面コントラストで整理） */}
-        <div className="px-7 py-1 space-y-2">
-          <div className="space-y-1.5">
+        <div className="px-8 py-2 space-y-4 [@media(max-height:680px)]:px-7 [@media(max-height:680px)]:py-1 [@media(max-height:680px)]:space-y-2.5">
+          <div className="space-y-3.5 [@media(max-height:680px)]:space-y-2">
             {EVALUATION_QUESTIONS.map((q, idx) => (
-              <fieldset key={q.key} className="space-y-1">
+              <fieldset key={q.key} className="space-y-2 [@media(max-height:680px)]:space-y-1.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-sm font-semibold leading-snug text-zinc-900">
                     Q{idx + 1}. {q.label}
@@ -263,7 +278,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                           );
                           setScores(prev => ({ ...prev, [q.key]: val }));
                         }}
-                        className={`ui-control rounded-xl py-1 text-sm cursor-pointer disabled:opacity-50 focus:outline-none ${
+                        className={`ui-control rounded-xl py-2 [@media(max-height:680px)]:py-1 text-sm cursor-pointer disabled:opacity-50 focus:outline-none ${
                           active
                             ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                             : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
@@ -278,14 +293,19 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
             ))}
           </div>
 
-          {/* Q6: 適応採択意思（3択：無説明維持／案内付き維持／標準へ戻す） */}
-          <fieldset className="space-y-1">
-            <div className="text-sm font-semibold leading-snug text-zinc-900">
-              {triggerMode === 'history-triggered'
-                ? `Q6. 普段の大学ポータルがこの画面（${spec.brandTitle}）へ自動切替されたらどうしますか？`
-                : `Q6. 普段の大学ポータルがこの画面構成（${spec.brandTitle}）に変更されたらどうしますか？`}
+          {/* Q4: 適応採択意思（3択：普段の大学ポータルと比較して回答） */}
+          <fieldset className="space-y-2 pt-0.5 [@media(max-height:680px)]:space-y-1.5 [@media(max-height:680px)]:pt-0">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="text-sm font-semibold leading-snug text-zinc-900">
+                {triggerMode === 'history-triggered'
+                  ? `Q4. 普段使っている大学ポータルが，この画面（${spec.brandTitle}）へ自動切替されたらどうしますか？`
+                  : `Q4. 普段使っている大学ポータルが，この画面（${spec.brandTitle}）に変わったらどうしますか？`}
+              </span>
+              <span className="text-sm text-zinc-500 whitespace-nowrap">
+                ※画面 1 ではなく普段のポータルと比較
+              </span>
             </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label="適応採択意思">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="適応採択意思">
               {ADOPTION_OPTIONS.map(opt => {
                 const active = adoptionDecision === opt.value;
                 return (
@@ -299,7 +319,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                       recordAnswerChange('adoptionDecision', adoptionDecision, opt.value);
                       setAdoptionDecision(opt.value);
                     }}
-                    className={`ui-control rounded-xl px-3 py-1.5 text-sm whitespace-nowrap cursor-pointer disabled:opacity-50 focus:outline-none ${
+                    className={`ui-control rounded-xl px-3 py-2 [@media(max-height:680px)]:py-1.5 text-sm whitespace-nowrap cursor-pointer disabled:opacity-50 focus:outline-none ${
                       active
                         ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                         : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
@@ -313,7 +333,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
           </fieldset>
 
           {/* 印象の要因チップ（重複していた「複数選択可・任意」を1つに統合） */}
-          <div className="rounded-xl bg-[#f4f4f5] px-4 py-2 space-y-1.5">
+          <div className="rounded-xl bg-[#f4f4f5] px-5 py-3 space-y-2 [@media(max-height:680px)]:px-4 [@media(max-height:680px)]:py-2 [@media(max-height:680px)]:space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-zinc-900">印象に残った点</span>
               <span className="inline-flex items-center rounded-lg bg-white px-2.5 py-0.5 text-sm font-medium text-zinc-600 whitespace-nowrap">
@@ -334,7 +354,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                       disabled={submitted}
                       aria-pressed={active}
                       onClick={() => togglePositiveTag(tag)}
-                      className={`ui-control rounded-lg px-3 py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
+                      className={`ui-control rounded-lg px-3 py-1.5 [@media(max-height:680px)]:py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                         active
                           ? 'bg-white text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f4f4f5]'
                           : 'bg-white text-zinc-700 font-medium hover:bg-zinc-200/70'
@@ -360,7 +380,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                       disabled={submitted}
                       aria-pressed={active}
                       onClick={() => toggleNegativeTag(tag)}
-                      className={`ui-control rounded-lg px-3 py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
+                      className={`ui-control rounded-lg px-3 py-1.5 [@media(max-height:680px)]:py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                         active
                           ? 'bg-white text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f4f4f5]'
                           : 'bg-white text-zinc-700 font-medium hover:bg-zinc-200/70'
@@ -392,11 +412,11 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
         </div>
 
         {/* フッター送信バー */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-7 pt-1.5 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-8 pt-2.5 pb-5 [@media(max-height:680px)]:px-7 [@media(max-height:680px)]:pt-1.5 [@media(max-height:680px)]:pb-3">
           <span className="text-sm text-zinc-500">
             {allAnswered
               ? '必須項目の回答が完了しました．次へ進めます．'
-              : 'Q1〜Q6 すべてを選択してください．'}
+              : 'Q1〜Q4 すべてを選択してください．'}
           </span>
           <button
             type="submit"

@@ -195,7 +195,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
           aria-modal="true"
           aria-label={`${selectedItem.title} の設定`}
           // avoid-ai-design-ignore: K3
-          className="animate-backdrop-fade fixed inset-0 z-40 flex items-start justify-center bg-slate-900/20 px-4 pt-12 pb-24 backdrop-blur-sm overflow-y-auto"
+          className="animate-backdrop-fade fixed inset-0 z-40 flex items-center justify-center bg-slate-900/25 px-4 pt-[76px] pb-6 sm:px-8 backdrop-blur-sm overflow-y-auto"
           onClick={e => {
             if (e.target === e.currentTarget) {
               onBackToList();
@@ -204,7 +204,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
         >
           <div
             // avoid-ai-design-ignore: K3
-            className="animate-panel-reveal relative max-h-[84vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/85 bg-white/78 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.16)] backdrop-blur-2xl"
+            className="animate-panel-reveal relative my-auto max-h-[calc(100vh-6.25rem)] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/85 bg-white/82 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.16)] backdrop-blur-2xl"
           >
             <div className="flex items-center justify-between gap-3 border-b border-slate-900/10 pb-3.5">
               <button
@@ -281,7 +281,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
                   </div>
 
                   <div
-                    className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                    className="grid grid-cols-1 gap-3 sm:grid-cols-2"
                     role="radiogroup"
                     aria-label={selectedItem.settingLabel}
                   >
