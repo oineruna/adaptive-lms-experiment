@@ -7,8 +7,8 @@
 
 :root {
   color-scheme: light;
-  /* 全UIの切替モーション時間（800ms 統一・純粋イージング透過のみ・上下移動／Z軸拡大なし） */
-  --ui-motion-ms: 800ms;
+  /* 全UIの切替モーション時間（180ms 統一・純粋イージング透過のみ・上下移動／Z軸拡大なし） */
+  --ui-motion-ms: 180ms;
 }
 
 body {

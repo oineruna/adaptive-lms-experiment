@@ -316,7 +316,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-4 space-y-4">
+        <main className="mx-auto max-w-6xl px-6 py-3 space-y-3">
           {!selectedItem && (
             <h1 className="px-1 text-xl font-semibold text-slate-900">{areaDef.label}</h1>
           )}
@@ -324,7 +324,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
           {selectedItem ? (
             /* U03 画像1 の縦ラジオ詳細設定シートをニューモーフィズム凹凸カード上に構成 */
             <div className={`animate-panel-reveal mx-auto max-w-3xl overflow-hidden rounded-3xl ${raised}`}>
-              <div className="flex items-center justify-between gap-3 border-b border-slate-300/60 px-6 py-3.5">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-300/60 px-5 py-2.5">
                 <div className="flex items-center gap-2.5 text-sm font-semibold text-slate-700">
                   <span className="h-3.5 w-3.5 rounded-[4px] bg-[#1a73e8]" aria-hidden="true" />
                   <span>詳細設定</span>
@@ -339,11 +339,11 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                 </button>
               </div>
 
-              <div className="p-6 space-y-4">
+              <div className="p-5 space-y-3">
                 <div className="grid grid-cols-[20px_1fr] items-start gap-x-4">
-                  <span className="mt-2 h-4 w-4 rounded-[4px] bg-[#1a73e8]" aria-hidden="true" />
+                  <span className="mt-1.5 h-4 w-4 rounded-[4px] bg-[#1a73e8]" aria-hidden="true" />
                   <div>
-                    <h2 className="text-2xl font-semibold text-slate-900">{selectedItem.title}</h2>
+                    <h2 className="text-xl font-semibold text-slate-900">{selectedItem.title}</h2>
                     <div className="mt-0.5 text-sm text-slate-600 tabular-nums">{selectedItem.dateLabel}</div>
                   </div>
                 </div>
@@ -360,11 +360,11 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                   <p className="leading-relaxed">{selectedItem.description}</p>
                 </div>
 
-                <div className="grid grid-cols-[20px_1fr] items-start gap-x-4 border-t border-slate-300/60 pt-4">
+                <div className="grid grid-cols-[20px_1fr] items-start gap-x-4 border-t border-slate-300/60 pt-3">
                   <SlidersHorizontal className="mt-1 h-4 w-4 text-[#1a73e8]" aria-hidden="true" />
-                  <div className="space-y-2.5">
+                  <div className="space-y-2">
                     <div className="text-sm font-semibold text-slate-900">{selectedItem.settingLabel}</div>
-                    <div className="space-y-2" role="radiogroup" aria-label={selectedItem.settingLabel}>
+                    <div className="space-y-1.5" role="radiogroup" aria-label={selectedItem.settingLabel}>
                       {selectedItem.options.map(opt => {
                         const active = chosenOption === opt;
                         return (
@@ -497,7 +497,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-5 space-y-4">
+      <main className="mx-auto max-w-5xl px-6 py-3 space-y-3">
         <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
 
         <div data-ui-role="list-container" className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] divide-y divide-zinc-100">
@@ -520,7 +520,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                     if (next) onOpenItem(item);
                     else onBackToList();
                   }}
-                  className={`ui-control flex w-full items-center justify-between gap-4 px-5 py-3 text-left cursor-pointer ${
+                  className={`ui-control flex w-full items-center justify-between gap-4 px-5 py-2 text-left cursor-pointer ${
                     isOpen ? 'border-l-4 border-l-[#c2410c] bg-amber-50/50' : 'hover:bg-zinc-50'
                   }`}
                 >
@@ -547,7 +547,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                 </button>
 
                 {isOpen && (
-                  <div className="animate-panel-reveal border-t border-zinc-100 bg-[#faf9f7] px-6 py-4">
+                  <div className="animate-panel-reveal border-t border-zinc-100 bg-[#faf9f7] px-5 py-2.5">
                     {/* 選択肢と保存ボタンを近接横配置して不要な横往復と縦スクロールを抑制 */}
                     <div className="space-y-3">
                       <p className="text-sm text-zinc-700 leading-relaxed">{item.description}</p>

@@ -267,7 +267,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-700 whitespace-nowrap">
                     <span>{trayExpanded ? 'トレイを閉じる' : 'すべて表示する'}</span>
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-[800ms] ${trayExpanded ? 'rotate-180' : ''}`}
+                      className={`h-4 w-4 transition-transform duration-[180ms] ${trayExpanded ? 'rotate-180' : ''}`}
                       aria-hidden="true"
                     />
                   </span>

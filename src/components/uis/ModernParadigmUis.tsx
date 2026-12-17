@@ -104,8 +104,8 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-4 space-y-4">
-          <div className="border-b-2 border-[#111111] pb-2">
+        <main className="mx-auto max-w-6xl px-6 py-3 space-y-3">
+          <div className="border-b-2 border-[#111111] pb-1.5">
             <h1 className="text-xl font-bold text-[#111111]">{areaDef.label}</h1>
           </div>
 
@@ -194,7 +194,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
               </aside>
             </div>
           ) : (
-            <div data-ui-role="list-container" className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div data-ui-role="list-container" className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
               {items.map(item => (
                 <button
                   key={item.id}
@@ -202,9 +202,9 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                   data-ui-role="work-item"
                   data-ui-key={item.id}
                   onClick={() => onOpenItem(item)}
-                  className="ui-control flex flex-col justify-between gap-2.5 border-2 border-[#111111] bg-white px-4 py-3 text-left shadow-[4px_4px_0_#111111] hover:bg-[#fef9c3] cursor-pointer"
+                  className="ui-control flex flex-col justify-between gap-2 border-2 border-[#111111] bg-white px-4 py-2 text-left shadow-[4px_4px_0_#111111] hover:bg-[#fef9c3] cursor-pointer"
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2 text-sm">
                       <span className="border border-[#111111] bg-[#facc15] px-2 py-0.5 font-bold text-[#111111] whitespace-nowrap">
                         {item.statusLabel}
@@ -213,10 +213,10 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                         {item.dateLabel}
                       </span>
                     </div>
-                    <h2 className="text-lg font-bold text-[#111111]">{item.title}</h2>
+                    <h2 className="text-lg font-bold leading-snug text-[#111111]">{item.title}</h2>
                     <p className="text-sm font-medium text-stone-700">{item.contextLabel}</p>
                   </div>
-                  <div className="flex items-center justify-between border-t-2 border-[#111111] pt-2.5 text-sm font-bold">
+                  <div className="flex items-center justify-between border-t-2 border-[#111111] pt-1.5 text-sm font-bold">
                     <span>現在：{item.currentOption}</span>
                     <span className="inline-flex items-center gap-1 text-[#e11d48] whitespace-nowrap">
                       <span>開く</span>
