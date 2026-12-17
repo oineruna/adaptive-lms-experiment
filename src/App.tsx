@@ -18,6 +18,7 @@ import { StudioWorkbench } from './components/StudioWorkbench';
 import { TrialReadyGate } from './components/TrialReadyGate';
 import { AdaptiveStageRouter } from './components/uis/AdaptiveStageRouter';
 import {
+  buildCompactAlignmentGraph,
   captureDomSnapshot,
   computeDomDiff,
   computeRelativeRelation,
@@ -103,6 +104,18 @@ const DEFAULT_CONFIG: ExperimentConfig = {
   baselineOrderMode: 'balanced-random'
 };
 
+function scheduleAfterLayoutPaint(callback: () => void): () => void {
+  let raf1 = 0;
+  let raf2 = 0;
+  raf1 = window.requestAnimationFrame(() => {
+    raf2 = window.requestAnimationFrame(callback);
+  });
+  return () => {
+    window.cancelAnimationFrame(raf1);
+    window.cancelAnimationFrame(raf2);
+  };
+}
+
 function normalizeSnapshotBySlot(snap: DomLayoutSnapshot): DomLayoutSnapshot {
   const idToSlot = new Map<string, string>();
   const orderedIds =
@@ -120,6 +133,12 @@ function normalizeSnapshotBySlot(snap: DomLayoutSnapshot): DomLayoutSnapshot {
     normalizedWorkItems[slotKey] = { ...box, key: slotKey };
   }
 
+  const normalizedParentAligns: DomLayoutSnapshot['itemParentAligns'] = {};
+  for (const [origId, attrs] of Object.entries(snap.itemParentAligns ?? {})) {
+    const slotKey = idToSlot.get(origId) ?? origId;
+    normalizedParentAligns[slotKey] = attrs;
+  }
+
   const normalizedEdges = snap.itemAlignmentEdges.map(edge => ({
     ...edge,
     from: idToSlot.get(edge.from) ?? edge.from,
@@ -130,6 +149,7 @@ function normalizeSnapshotBySlot(snap: DomLayoutSnapshot): DomLayoutSnapshot {
     ...snap,
     expectedItemIds: orderedIds.map((_, idx) => `slot-${idx}`),
     workItems: normalizedWorkItems,
+    itemParentAligns: normalizedParentAligns,
     itemAlignmentEdges: normalizedEdges
   };
 }
@@ -138,8 +158,10 @@ function buildBlockDomSummary(
   uiId: UiVariantId,
   blockIndex: number,
   snap: DomLayoutSnapshot,
-  baselineSnap: DomLayoutSnapshot | null
+  baselineSnap: DomLayoutSnapshot | null,
+  prevSnap: DomLayoutSnapshot | null
 ): BlockDomSummary {
+  const normalizedSelf = normalizeSnapshotBySlot(snap);
   const ownHiddenRatio =
     snap.expectedItemIds.length > 0
       ? Number(
@@ -150,38 +172,84 @@ function buildBlockDomSummary(
         )
       : 0;
 
-  if (!baselineSnap) {
-    return {
-      uiId,
-      blockIndex,
-      navToListRelation: snap.navToListRelation,
-      visibleItemCount: snap.visibleItemCount,
-      minItemOpacity: snap.minItemOpacity,
-      maxBackdropBlurPx: snap.maxBackdropBlurPx,
-      navShiftDistPx: uiId === 'u00' ? 0 : null,
-      meanItemShiftPx: uiId === 'u00' ? 0 : null,
-      alignmentChangeRatio: uiId === 'u00' ? 0 : null,
-      hiddenItemRatio: ownHiddenRatio,
-      capturedAtIso: snap.capturedAtIso
-    };
-  }
+  const baseDiff = baselineSnap
+    ? computeDomDiff(normalizeSnapshotBySlot(baselineSnap), normalizedSelf)
+    : null;
+  const prevDiff = prevSnap
+    ? computeDomDiff(normalizeSnapshotBySlot(prevSnap), normalizedSelf)
+    : null;
 
-  const diff = computeDomDiff(
-    normalizeSnapshotBySlot(baselineSnap),
-    normalizeSnapshotBySlot(snap)
-  );
+  const prevOwnHiddenRatio =
+    prevSnap && prevSnap.expectedItemIds.length > 0
+      ? Math.max(0, prevSnap.expectedItemIds.length - prevSnap.visibleItemCount) /
+        prevSnap.expectedItemIds.length
+      : null;
+
   return {
     uiId,
     blockIndex,
+    capturedAtIso: snap.capturedAtIso,
+    // C. Self DOM & Visual Surface Features
+    viewportWidth: snap.viewportWidth,
+    viewportHeight: snap.viewportHeight,
     navToListRelation: snap.navToListRelation,
+    navToListAlignedEdges: snap.navToListAlignedEdges,
+    navParentAlign: snap.navParentAlign,
+    listParentAlign: snap.listParentAlign,
+    navAreaRatio: snap.navAreaRatio,
+    listAreaRatio: snap.listAreaRatio,
+    listColumnCount: snap.listColumnCount,
     visibleItemCount: snap.visibleItemCount,
+    inViewportItemCount: snap.inViewportItemCount,
+    interactiveElementCount: snap.interactiveElementCount,
+    meanItemWidthPx: snap.meanItemWidthPx,
+    meanItemHeightPx: snap.meanItemHeightPx,
+    meanItemAreaNorm: snap.meanItemAreaNorm,
+    meanFontSizePx: snap.meanFontSizePx,
+    meanBorderWidthPx: snap.meanBorderWidthPx,
+    meanBorderRadiusPx: snap.meanBorderRadiusPx,
+    shadowedItemRatio: snap.shadowedItemRatio,
+    meanItemContrastRatio: snap.meanItemContrastRatio,
     minItemOpacity: snap.minItemOpacity,
     maxBackdropBlurPx: snap.maxBackdropBlurPx,
-    navShiftDistPx: diff.navShiftDistPx,
-    meanItemShiftPx: diff.meanItemShiftPx,
-    alignmentChangeRatio: diff.alignmentChangeRatio,
+    hasBannerInsert: snap.hasBannerInsert,
+    // A. Diff vs Baseline U00
+    navShiftDistPx: baseDiff ? baseDiff.navShiftDistPx : uiId === 'u00' ? 0 : null,
+    navShiftNorm: baseDiff ? baseDiff.navShiftNorm : uiId === 'u00' ? 0 : null,
+    navItemMeanShiftPx: baseDiff ? baseDiff.navItemMeanShiftPx : uiId === 'u00' ? 0 : null,
+    meanItemShiftPx: baseDiff ? baseDiff.meanItemShiftPx : uiId === 'u00' ? 0 : null,
+    meanItemShiftNorm: baseDiff ? baseDiff.meanItemShiftNorm : uiId === 'u00' ? 0 : null,
+    meanItemShiftDyPx: baseDiff ? baseDiff.meanItemShiftDyPx : uiId === 'u00' ? 0 : null,
+    maxItemShiftPx: baseDiff ? baseDiff.maxItemShiftPx : uiId === 'u00' ? 0 : null,
+    meanItemAreaRatio: baseDiff ? baseDiff.meanItemAreaRatio : uiId === 'u00' ? 1 : null,
+    navRelationChanged: baseDiff ? baseDiff.navRelationChanged : uiId === 'u00' ? false : null,
+    alignmentChangeRatio: baseDiff ? baseDiff.alignmentChangeRatio : uiId === 'u00' ? 0 : null,
+    alignmentEdgeChangeRatio: baseDiff
+      ? baseDiff.alignmentEdgeChangeRatio
+      : uiId === 'u00'
+        ? 0
+        : null,
+    parentChildAlignChangeRatio: baseDiff
+      ? baseDiff.parentChildAlignChangeRatio
+      : uiId === 'u00'
+        ? 0
+        : null,
     hiddenItemRatio: ownHiddenRatio,
-    capturedAtIso: snap.capturedAtIso
+    outOfViewportAddedCount: baseDiff ? baseDiff.outOfViewportAddedCount : uiId === 'u00' ? 0 : null,
+    // B. Sequential Transition Diff vs Previous Block UI
+    prevUiId: prevSnap ? prevSnap.uiId : null,
+    prevNavShiftDistPx: prevDiff ? prevDiff.navShiftDistPx : null,
+    prevNavShiftNorm: prevDiff ? prevDiff.navShiftNorm : null,
+    prevMeanItemShiftPx: prevDiff ? prevDiff.meanItemShiftPx : null,
+    prevMeanItemShiftNorm: prevDiff ? prevDiff.meanItemShiftNorm : null,
+    prevAlignmentChangeRatio: prevDiff ? prevDiff.alignmentChangeRatio : null,
+    prevAlignmentEdgeChangeRatio: prevDiff ? prevDiff.alignmentEdgeChangeRatio : null,
+    prevParentChildAlignChangeRatio: prevDiff ? prevDiff.parentChildAlignChangeRatio : null,
+    prevNavRelationChanged: prevDiff ? prevDiff.navRelationChanged : null,
+    prevHiddenDelta:
+      prevOwnHiddenRatio !== null ? Number((ownHiddenRatio - prevOwnHiddenRatio).toFixed(3)) : null,
+    // Compact Alignment Graph (slot-normalized for reproducible graph analysis)
+    alignmentGraph: buildCompactAlignmentGraph(normalizedSelf)
   };
 }
 
@@ -566,7 +634,18 @@ export default function App() {
   const expDomSnapshotsRef = useRef<
     Record<string, { blockIndex: number; snap: DomLayoutSnapshot }>
   >({});
-  const expNavFallbackRef = useRef<Record<string, DomLayoutSnapshot['navContainer']>>({});
+  const expPracticeBaselineRef = useRef<DomLayoutSnapshot | null>(null);
+  const expNavFallbackRef = useRef<
+    Record<
+      string,
+      {
+        navContainer: DomLayoutSnapshot['navContainer'];
+        navItems: DomLayoutSnapshot['navItems'];
+        navParentAlign: DomLayoutSnapshot['navParentAlign'];
+        navAreaRatio: number;
+      }
+    >
+  >({});
 
   // M3: 実験実施中（課題・評価・最終アンケート）の誤リロード・タブ閉じに確認警告を表示
   useEffect(() => {
@@ -1016,27 +1095,77 @@ export default function App() {
     return computeDomDiff(galleryDomBaseline, galleryDomCurrent);
   }, [galleryDomBaseline, galleryDomCurrent]);
 
-  // ギャラリー画面のDOMスナップショットをアニメーション着地後に自動計測
+  // ギャラリー画面のDOMスナップショットをレイアウト確定直後（double rAF）に自動計測（U32等のステップ切替も監視）
   useEffect(() => {
     if (stage !== 'gallery' || gallerySelectedItem !== null) return;
     if (!galleryDomOpen && galleryUi !== 'u00') return;
 
-    const timer = window.setTimeout(() => {
-      const root = galleryStageRef.current;
-      if (!root) return;
-      const snap = captureDomSnapshot(
-        root,
-        galleryUi,
-        galleryDomain,
-        galleryItems.map(i => i.id)
-      );
-      setGalleryDomCurrent(snap);
-      if (galleryUi === 'u00') {
-        setGalleryDomBaseline(prev => (prev === null || prev.uiId === 'u00' ? snap : prev));
-      }
-    }, 280);
+    let cancelRaf: (() => void) | null = null;
+    let observer: MutationObserver | null = null;
 
-    return () => window.clearTimeout(timer);
+    const runCapture = () => {
+      cancelRaf = scheduleAfterLayoutPaint(() => {
+        const root = galleryStageRef.current;
+        if (!root) return;
+        const snap = captureDomSnapshot(
+          root,
+          galleryUi,
+          galleryDomain,
+          galleryItems.map(i => i.id)
+        );
+        if (snap.visibleItemCount === 0 && snap.navContainer) {
+          expNavFallbackRef.current[`gallery:${galleryUi}`] = {
+            navContainer: snap.navContainer,
+            navItems: snap.navItems,
+            navParentAlign: snap.navParentAlign,
+            navAreaRatio: snap.navAreaRatio
+          };
+        }
+        const fallback =
+          snap.visibleItemCount > 0 && !snap.navContainer
+            ? expNavFallbackRef.current[`gallery:${galleryUi}`] ?? null
+            : null;
+        const enrichedSnap: DomLayoutSnapshot =
+          fallback && fallback.navContainer
+            ? (() => {
+                const rel = computeRelativeRelation(fallback.navContainer, snap.listContainer);
+                return {
+                  ...snap,
+                  navContainer: fallback.navContainer,
+                  navItems:
+                    Object.keys(snap.navItems).length > 0 ? snap.navItems : fallback.navItems,
+                  navParentAlign:
+                    snap.navParentAlign.length > 0 ? snap.navParentAlign : fallback.navParentAlign,
+                  navAreaRatio: snap.navAreaRatio > 0 ? snap.navAreaRatio : fallback.navAreaRatio,
+                  navToListRelation: rel.relation,
+                  navToListAlignedEdges: rel.alignedEdges
+                };
+              })()
+            : snap;
+
+        setGalleryDomCurrent(enrichedSnap);
+        if (galleryUi === 'u00') {
+          setGalleryDomBaseline(prev => (prev === null || prev.uiId === 'u00' ? enrichedSnap : prev));
+        }
+
+        if (snap.visibleItemCount === 0 && !observer && typeof MutationObserver !== 'undefined') {
+          observer = new MutationObserver(() => {
+            if (root.querySelector('[data-ui-role="work-item"]')) {
+              observer?.disconnect();
+              observer = null;
+              runCapture();
+            }
+          });
+          observer.observe(root, { childList: true, subtree: true });
+        }
+      });
+    };
+
+    runCapture();
+    return () => {
+      cancelRaf?.();
+      observer?.disconnect();
+    };
   }, [stage, galleryUi, galleryChrome, galleryDomain, gallerySlot, galleryHit, gallerySelectedItem, galleryDomOpen, galleryItems]);
 
   const expItems = useMemo(() => {
@@ -1056,57 +1185,113 @@ export default function App() {
     );
   }, [activeTrial, session?.config.participantId]);
 
-  // 本番実験中のDOM実測スナップショットを被験者の邪魔にならないようバックグラウンドで自動記録
+  // 本番実験中のDOM実測スナップショットをレイアウト確定直後（double rAF）に自動記録
   useEffect(() => {
     if (stage !== 'experiment' || !trialReady || !session || !activeTrial || !activeRecord) return;
     if (expSelectedItem !== null) return;
     const displayedUiId = activeRecord.revertedToBaseline
       ? 'u00'
       : activeTrial.initialDisplayUiId;
-    if (expDomSnapshotsRef.current[displayedUiId]) return;
+    const isTemporaryBaseline =
+      activeTrial.isPractice || displayedUiId !== activeTrial.targetUiId;
 
-    const timer = window.setTimeout(() => {
-      const root = expStageRef.current;
-      if (!root) return;
-      const snap = captureDomSnapshot(
-        root,
-        displayedUiId,
-        expDomain,
-        expItems.map(i => i.id)
-      );
-      // M5: U32 Step 1（領域選択のみで項目が 0 件の状態）では確定せず，ナビ座標のみ退避し Step 2 の項目一覧描画後に記録する
-      if (snap.visibleItemCount === 0) {
-        if (snap.navContainer) {
-          expNavFallbackRef.current[displayedUiId] = snap.navContainer;
-        }
-        return;
-      }
-      const fallbackNav = !snap.navContainer ? expNavFallbackRef.current[displayedUiId] ?? null : null;
-      const enrichedSnap: DomLayoutSnapshot = fallbackNav
-        ? {
-            ...snap,
-            navContainer: fallbackNav,
-            navToListRelation: computeRelativeRelation(fallbackNav, snap.listContainer).relation
-          }
-        : snap;
-      expDomSnapshotsRef.current[displayedUiId] = {
-        blockIndex: activeTrial.blockIndex,
-        snap: enrichedSnap
-      };
-      const baseSnap = expDomSnapshotsRef.current.u00?.snap ?? null;
-      const summaries: Record<string, BlockDomSummary> = {};
-      for (const [id, entry] of Object.entries(expDomSnapshotsRef.current)) {
-        summaries[id] = buildBlockDomSummary(
-          id as UiVariantId,
-          entry.blockIndex,
-          entry.snap,
-          baseSnap
+    if (isTemporaryBaseline) {
+      if (expPracticeBaselineRef.current) return;
+    } else if (expDomSnapshotsRef.current[displayedUiId]) {
+      return;
+    }
+
+    let cancelRaf: (() => void) | null = null;
+    let observer: MutationObserver | null = null;
+
+    const runCapture = () => {
+      cancelRaf = scheduleAfterLayoutPaint(() => {
+        const root = expStageRef.current;
+        if (!root) return;
+        const snap = captureDomSnapshot(
+          root,
+          displayedUiId,
+          expDomain,
+          expItems.map(i => i.id)
         );
-      }
-      setSession(prev => (prev ? { ...prev, blockDomSummaries: summaries } : prev));
-    }, 180);
+        // M5: U32 Step 1（領域選択のみで項目が 0 件の状態）では確定せず，ナビ座標・領域ボタン群を退避し Step 2 の項目一覧描画を MutationObserver で監視して合体記録する
+        if (snap.visibleItemCount === 0) {
+          if (snap.navContainer) {
+            expNavFallbackRef.current[displayedUiId] = {
+              navContainer: snap.navContainer,
+              navItems: snap.navItems,
+              navParentAlign: snap.navParentAlign,
+              navAreaRatio: snap.navAreaRatio
+            };
+          }
+          if (!observer && typeof MutationObserver !== 'undefined') {
+            observer = new MutationObserver(() => {
+              if (root.querySelector('[data-ui-role="work-item"]')) {
+                observer?.disconnect();
+                observer = null;
+                runCapture();
+              }
+            });
+            observer.observe(root, { childList: true, subtree: true });
+          }
+          return;
+        }
+        const fallback = !snap.navContainer ? expNavFallbackRef.current[displayedUiId] ?? null : null;
+        const enrichedSnap: DomLayoutSnapshot =
+          fallback && fallback.navContainer
+            ? (() => {
+                const rel = computeRelativeRelation(fallback.navContainer, snap.listContainer);
+                return {
+                  ...snap,
+                  navContainer: fallback.navContainer,
+                  navItems:
+                    Object.keys(snap.navItems).length > 0 ? snap.navItems : fallback.navItems,
+                  navParentAlign:
+                    snap.navParentAlign.length > 0 ? snap.navParentAlign : fallback.navParentAlign,
+                  navAreaRatio: snap.navAreaRatio > 0 ? snap.navAreaRatio : fallback.navAreaRatio,
+                  navToListRelation: rel.relation,
+                  navToListAlignedEdges: rel.alignedEdges
+                };
+              })()
+            : snap;
 
-    return () => window.clearTimeout(timer);
+        if (isTemporaryBaseline) {
+          expPracticeBaselineRef.current = enrichedSnap;
+          return;
+        }
+
+        expDomSnapshotsRef.current[displayedUiId] = {
+          blockIndex: activeTrial.blockIndex,
+          snap: enrichedSnap
+        };
+        const baseSnap =
+          expDomSnapshotsRef.current.u00?.snap ?? expPracticeBaselineRef.current ?? null;
+        const summaries: Record<string, BlockDomSummary> = {};
+        for (const [id, entry] of Object.entries(expDomSnapshotsRef.current)) {
+          let prevSnap: DomLayoutSnapshot | null = null;
+          if (entry.blockIndex === 0) {
+            prevSnap = expPracticeBaselineRef.current;
+          } else if (entry.blockIndex > 0) {
+            const prevUiId = session.uiOrder[entry.blockIndex - 1];
+            prevSnap = prevUiId ? expDomSnapshotsRef.current[prevUiId]?.snap ?? null : null;
+          }
+          summaries[id] = buildBlockDomSummary(
+            id as UiVariantId,
+            entry.blockIndex,
+            entry.snap,
+            baseSnap,
+            prevSnap
+          );
+        }
+        setSession(prev => (prev ? { ...prev, blockDomSummaries: summaries } : prev));
+      });
+    };
+
+    runCapture();
+    return () => {
+      cancelRaf?.();
+      observer?.disconnect();
+    };
   }, [
     stage,
     trialReady,
@@ -1147,6 +1332,7 @@ export default function App() {
       debugSkipped: wasDebugSkipped || undefined
     };
     expDomSnapshotsRef.current = {};
+    expPracticeBaselineRef.current = null;
     expNavFallbackRef.current = {};
     try {
       if (typeof sessionStorage !== 'undefined') {

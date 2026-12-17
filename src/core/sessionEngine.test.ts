@@ -561,6 +561,7 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     expect(cleanExport.is_debug_skipped).toBe(false);
     expect(cleanExport.debug_skipped_trial_count).toBe(0);
     expect(cleanExport.evaluations[0].surveyTelemetry?.answerChangeCount).toBe(1);
+    expect(cleanExport.evaluations[0].controlRating).toBeNull();
     expect(cleanExport.final_preference?.finalSurveyDurationMs).toBe(12400);
     expect(cleanExport.final_preference?.surveyTelemetry?.zoomCount).toBe(1);
 
@@ -580,5 +581,128 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     const skippedExport = buildCanonicalSessionExport(skippedSession);
     expect(skippedExport.is_debug_skipped).toBe(true);
     expect(skippedExport.debug_skipped_trial_count).toBe(1);
+  });
+
+  it('exports extended DOM self features, full Alignment Graph diffs, and sequential previous-UI transition diffs in CSV and JSON', () => {
+    const session = createExperimentSession({
+      participantId: 'P07',
+      seed: 'dom-alg-export',
+      enabledUiIds: ['u00', 'u26'],
+      trialsPerBlock: 1,
+      practiceCount: 0,
+      includeMissTrials: false,
+      triggerMode: 'static',
+      chromeMode: 'distinct-identities',
+      baselineOrderMode: 'fixed-first'
+    });
+
+    session.blockDomSummaries = {
+      u26: {
+        uiId: 'u26',
+        blockIndex: 1,
+        capturedAtIso: '2026-12-17T00:00:00.000Z',
+        viewportWidth: 1280,
+        viewportHeight: 800,
+        navToListRelation: 'A',
+        navToListAlignedEdges: ['LE', 'RE'],
+        navParentAlign: ['CJ', 'TJ'],
+        listParentAlign: ['CJ', 'TJ'],
+        navAreaRatio: 0.082,
+        listAreaRatio: 0.612,
+        listColumnCount: 2,
+        visibleItemCount: 6,
+        inViewportItemCount: 6,
+        interactiveElementCount: 14,
+        meanItemWidthPx: 480,
+        meanItemHeightPx: 148,
+        meanItemAreaNorm: 0.0694,
+        meanFontSizePx: 17,
+        meanBorderWidthPx: 1,
+        meanBorderRadiusPx: 16,
+        shadowedItemRatio: 1,
+        meanItemContrastRatio: 12.4,
+        minItemOpacity: 1,
+        maxBackdropBlurPx: 16,
+        hasBannerInsert: false,
+        navShiftDistPx: 590.2,
+        navShiftNorm: 0.391,
+        navItemMeanShiftPx: 412.5,
+        meanItemShiftPx: 142.3,
+        meanItemShiftNorm: 0.094,
+        meanItemShiftDyPx: -34.2,
+        maxItemShiftPx: 210.4,
+        meanItemAreaRatio: 1.08,
+        navRelationChanged: true,
+        alignmentChangeRatio: 0.2,
+        alignmentEdgeChangeRatio: 0.4,
+        parentChildAlignChangeRatio: 0.25,
+        hiddenItemRatio: 0,
+        outOfViewportAddedCount: 0,
+        prevUiId: 'u00',
+        prevNavShiftDistPx: 590.2,
+        prevNavShiftNorm: 0.391,
+        prevMeanItemShiftPx: 142.3,
+        prevMeanItemShiftNorm: 0.094,
+        prevAlignmentChangeRatio: 0.2,
+        prevAlignmentEdgeChangeRatio: 0.4,
+        prevParentChildAlignChangeRatio: 0.25,
+        prevNavRelationChanged: true,
+        prevHiddenDelta: 0,
+        alignmentGraph: {
+          viewport: { w: 1280, h: 800 },
+          navToList: { relation: 'A', alignedEdges: ['LE', 'RE'] },
+          nodes: [{ id: 'nav', x: 40, y: 12, w: 1200, h: 68, visibleInViewport: true, opacity: 1, parentAlign: ['CJ', 'TJ'] }],
+          siblingEdges: [{ from: 'slot-0', to: 'slot-1', relation: 'L', alignedEdges: ['TE', 'BE'] }]
+        }
+      }
+    };
+
+    const u26Trial = session.plannedTrials.find(t => t.targetUiId === 'u26')!;
+    const rec = createTrialRecord(u26Trial, 'distinct-identities', 1000);
+    rec.completedAtMs = 4500;
+    rec.totalMs = 3500;
+    session.trialRecords.push(rec);
+    session.evaluations.push(
+      buildEvaluationRecord(1, 'u26', 'static', false, {
+        easeRating: 4,
+        findabilityRating: 4,
+        controlRating: 4,
+        preferenceRating: 5,
+        naturalnessRating: 4
+      }, '')
+    );
+
+    const trialsCsv = exportTrialsCsv(session);
+    const trialLines = trialsCsv.replace(/^\uFEFF/, '').split('\n');
+    const trialHeaders = trialLines[0].split(',');
+    const trialValues = trialLines[1].split(',');
+    expect(trialHeaders.length).toBe(trialValues.length);
+    const trialMap = Object.fromEntries(trialHeaders.map((h, i) => [h, trialValues[i]]));
+    expect(trialMap.dom_list_columns).toBe('2');
+    expect(trialMap.dom_contrast_ratio).toBe('12.4');
+    expect(trialMap.dom_nav_shift_px).toBe('590.2');
+    expect(trialMap.dom_nav_shift_norm).toBe('0.391');
+    expect(trialMap.dom_nav_relation_changed).toBe('1');
+    expect(trialMap.dom_align_edge_change_ratio).toBe('0.4');
+    expect(trialMap.dom_pc_align_change_ratio).toBe('0.25');
+    expect(trialMap.prev_ui_id).toBe('u00');
+    expect(trialMap.prev_dom_align_edge_change_ratio).toBe('0.4');
+    expect(trialMap.prev_dom_nav_relation_changed).toBe('1');
+
+    const evalCsv = exportEvaluationsCsv(session);
+    const evalLines = evalCsv.replace(/^\uFEFF/, '').split('\n');
+    const evalHeaders = evalLines[0].split(',');
+    const evalValues = evalLines[1].split(',');
+    expect(evalHeaders.length).toBe(evalValues.length);
+    const evalMap = Object.fromEntries(evalHeaders.map((h, i) => [h, evalValues[i]]));
+    expect(evalMap.dom_list_columns).toBe('2');
+    expect(evalMap.dom_pc_align_change_ratio).toBe('0.25');
+    expect(evalMap.prev_dom_nav_shift_px).toBe('590.2');
+    expect(evalMap.dom_contrast_ratio).toBe('12.4');
+    expect(evalMap.trigger_mode).toBe('static');
+
+    const canonical = buildCanonicalSessionExport(session);
+    expect(canonical.dom_summaries.u26?.alignmentGraph?.siblingEdges).toHaveLength(1);
+    expect(canonical.dom_summaries.u26?.prevUiId).toBe('u00');
   });
 });

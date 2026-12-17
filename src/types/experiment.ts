@@ -60,15 +60,78 @@ export type UiChangeAxis =
 export interface BlockDomSummary {
   uiId: UiVariantId;
   blockIndex: number;
+  capturedAtIso: string;
+  // C. Self DOM & Visual Surface Features
+  viewportWidth?: number;
+  viewportHeight?: number;
   navToListRelation: string;
+  navToListAlignedEdges?: string[];
+  navParentAlign?: string[];
+  listParentAlign?: string[];
+  navAreaRatio?: number;
+  listAreaRatio?: number;
+  listColumnCount?: number;
   visibleItemCount: number;
+  inViewportItemCount?: number;
+  interactiveElementCount?: number;
+  meanItemWidthPx?: number;
+  meanItemHeightPx?: number;
+  meanItemAreaNorm?: number;
+  meanFontSizePx?: number;
+  meanBorderWidthPx?: number;
+  meanBorderRadiusPx?: number;
+  shadowedItemRatio?: number;
+  meanItemContrastRatio?: number | null;
   minItemOpacity: number;
   maxBackdropBlurPx: number;
+  hasBannerInsert?: boolean;
+  // A. Diff vs Baseline U00 (Geometry + Alignment Graph + Visibility)
   navShiftDistPx: number | null;
+  navShiftNorm?: number | null;
+  navItemMeanShiftPx?: number | null;
   meanItemShiftPx: number | null;
+  meanItemShiftNorm?: number | null;
+  meanItemShiftDyPx?: number | null;
+  maxItemShiftPx?: number | null;
+  meanItemAreaRatio?: number | null;
+  navRelationChanged?: boolean | null;
   alignmentChangeRatio: number | null;
+  alignmentEdgeChangeRatio?: number | null;
+  parentChildAlignChangeRatio?: number | null;
   hiddenItemRatio: number | null;
-  capturedAtIso: string;
+  outOfViewportAddedCount?: number | null;
+  // B. Sequential Transition Diff vs Previous Block UI (Williams adjacent pair A -> B)
+  prevUiId?: UiVariantId | null;
+  prevNavShiftDistPx?: number | null;
+  prevNavShiftNorm?: number | null;
+  prevMeanItemShiftPx?: number | null;
+  prevMeanItemShiftNorm?: number | null;
+  prevAlignmentChangeRatio?: number | null;
+  prevAlignmentEdgeChangeRatio?: number | null;
+  prevParentChildAlignChangeRatio?: number | null;
+  prevNavRelationChanged?: boolean | null;
+  prevHiddenDelta?: number | null;
+  // Full Compact Alignment Graph for downstream graph-distance recomputation
+  alignmentGraph?: {
+    viewport: { w: number; h: number };
+    navToList: { relation: string; alignedEdges: string[] };
+    nodes: Array<{
+      id: string;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      visibleInViewport: boolean;
+      opacity: number;
+      parentAlign: string[];
+    }>;
+    siblingEdges: Array<{
+      from: string;
+      to: string;
+      relation: string;
+      alignedEdges: string[];
+    }>;
+  };
 }
 
 export type TriggerMode = 'static' | 'history-triggered';
@@ -345,7 +408,7 @@ export interface BlockEvaluation {
   revertedInBlock: boolean;
   easeRating: number;
   findabilityRating: number;
-  controlRating: number;
+  controlRating: number | null;
   preferenceRating: number;
   naturalnessRating: number;
   meanScore: number;

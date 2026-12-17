@@ -42,10 +42,45 @@ export const DomDiffInspector: React.FC<DomDiffInspectorProps> = ({
   const [showJson, setShowJson] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const exportPayload =
+    diff && currentSnapshot
+      ? {
+          beforeUiId: diff.beforeUiId,
+          afterUiId: diff.afterUiId,
+          viewport: `${diff.viewportWidth}x${diff.viewportHeight}`,
+          // Self DOM & Visual Surface
+          listColumnCount: currentSnapshot.listColumnCount,
+          interactiveElementCount: currentSnapshot.interactiveElementCount,
+          navAreaRatio: currentSnapshot.navAreaRatio,
+          meanItemAreaNorm: currentSnapshot.meanItemAreaNorm,
+          meanFontSizePx: currentSnapshot.meanFontSizePx,
+          meanBorderWidthPx: currentSnapshot.meanBorderWidthPx,
+          meanBorderRadiusPx: currentSnapshot.meanBorderRadiusPx,
+          shadowedItemRatio: currentSnapshot.shadowedItemRatio,
+          meanItemContrastRatio: currentSnapshot.meanItemContrastRatio,
+          backdropBlurAfterPx: diff.backdropBlurAfterPx,
+          // Geometry & Alignment Graph Diff
+          navShiftDistPx: diff.navShiftDistPx,
+          navShiftNorm: diff.navShiftNorm,
+          navToList: `${diff.navToListBefore} -> ${diff.navToListAfter}`,
+          navParentAlign: currentSnapshot.navParentAlign.join(','),
+          meanItemShiftPx: diff.meanItemShiftPx,
+          meanItemShiftNorm: diff.meanItemShiftNorm,
+          meanItemShiftDyPx: diff.meanItemShiftDyPx,
+          meanItemAreaRatio: diff.meanItemAreaRatio,
+          alignmentChangeRatio: diff.alignmentChangeRatio,
+          alignmentEdgeChangeRatio: diff.alignmentEdgeChangeRatio,
+          parentChildAlignChangeRatio: diff.parentChildAlignChangeRatio,
+          visibleItems: `${diff.visibleItemsBefore} -> ${diff.visibleItemsAfter}`,
+          hiddenItemRatio: diff.hiddenItemRatio,
+          minItemOpacityAfter: diff.minItemOpacityAfter
+        }
+      : null;
+
   const handleCopyJson = async () => {
-    if (!diff) return;
+    if (!exportPayload) return;
     try {
-      await navigator.clipboard.writeText(JSON.stringify(diff, null, 2));
+      await navigator.clipboard.writeText(JSON.stringify(exportPayload, null, 2));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -60,12 +95,12 @@ export const DomDiffInspector: React.FC<DomDiffInspectorProps> = ({
   return (
     <aside
       aria-label="DOM差分インスペクタ"
-      className="fixed right-5 bottom-5 z-50 flex max-h-[82vh] w-[460px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-[20px] bg-white text-zinc-900 shadow-[0_16px_44px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.06]"
+      className="fixed right-5 bottom-5 z-50 flex max-h-[82vh] w-[476px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-[20px] bg-white text-zinc-900 shadow-[0_16px_44px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.06]"
     >
       <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
         <div className="min-w-0">
           <div className="text-sm font-semibold text-zinc-950 whitespace-nowrap">
-            DOM実測差分
+            DOM ＆ Alignment Graph 実測差分
           </div>
           <div className="font-ui-mono text-sm text-zinc-500 tabular-nums">
             {baselineSnapshot
@@ -109,7 +144,7 @@ export const DomDiffInspector: React.FC<DomDiffInspectorProps> = ({
           <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950">
             このUI（{currentUiId.toUpperCase()}）には計測タグがありません．
           </div>
-        ) : !diff ? (
+        ) : !diff || !currentSnapshot ? (
           <div className="rounded-xl bg-[#f4f4f5] px-4 py-3 text-sm text-zinc-600">
             基準画面（例：U00）を固定して別UIへ切り替えると差分が表示されます．
           </div>
@@ -121,15 +156,16 @@ export const DomDiffInspector: React.FC<DomDiffInspectorProps> = ({
               </div>
             )}
 
-            {/* 4軸サマリーグリッド（罫線なしニュートラル面） */}
+            {/* 4軸サマリーグリッド */}
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-[#f4f4f5] p-3.5 space-y-1">
-                <div className="text-sm font-medium text-zinc-500">1. 空間変位</div>
+                <div className="text-sm font-medium text-zinc-500">1. 空間変位 (Geometry)</div>
                 <div className="font-ui-mono text-base font-semibold text-zinc-950 tabular-nums">
-                  ナビ移動：{fmtPx(diff.navShiftDistPx)}
+                  ナビ：{fmtPx(diff.navShiftDistPx)}
+                  {diff.navShiftNorm !== null ? ` (${Math.round(diff.navShiftNorm * 100)}%)` : ''}
                 </div>
                 <div className="font-ui-mono text-sm text-zinc-600 tabular-nums">
-                  項目縦ズレ：{fmtPx(diff.meanItemShiftDyPx, true)}
+                  項目移動：{fmtPx(diff.meanItemShiftPx)} / 縦 {fmtPx(diff.meanItemShiftDyPx, true)}
                 </div>
                 <div className="font-ui-mono text-sm text-zinc-500 tabular-nums">
                   面積比：{diff.meanItemAreaRatio !== null ? `${diff.meanItemAreaRatio.toFixed(2)}x` : '--'}
@@ -137,45 +173,41 @@ export const DomDiffInspector: React.FC<DomDiffInspectorProps> = ({
               </div>
 
               <div className="rounded-xl bg-[#f4f4f5] p-3.5 space-y-1">
-                <div className="text-sm font-medium text-zinc-500">2. 配置関係</div>
+                <div className="text-sm font-medium text-zinc-500">2. Alignment Graph</div>
                 <div className="font-ui-mono text-base font-semibold text-zinc-950 tabular-nums">
                   {DIR_LABEL[diff.navToListBefore]} → {DIR_LABEL[diff.navToListAfter]}
                 </div>
                 <div className="font-ui-mono text-sm text-zinc-600 tabular-nums">
-                  変化：{diff.alignmentChangedEdges}/{diff.alignmentTotalEdges} ({Math.round(diff.alignmentChangeRatio * 100)}%)
-                </div>
-                <div className="text-sm text-zinc-500">
-                  ナビ配置：{diff.navRelationChanged ? '変化あり' : '維持'}
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-[#f4f4f5] p-3.5 space-y-1">
-                <div className="text-sm font-medium text-zinc-500">3. 可視・隠蔽</div>
-                <div className="font-ui-mono text-base font-semibold text-zinc-950 tabular-nums">
-                  隠蔽率：{Math.round(diff.hiddenItemRatio * 100)}%
-                </div>
-                <div className="font-ui-mono text-sm text-zinc-600 tabular-nums">
-                  表示件数：{diff.visibleItemsBefore}件 → {diff.visibleItemsAfter}件
+                  兄弟方向：{Math.round(diff.alignmentChangeRatio * 100)}% ／ 端揃込：{Math.round(diff.alignmentEdgeChangeRatio * 100)}%
                 </div>
                 <div className="font-ui-mono text-sm text-zinc-500 tabular-nums">
-                  画面外押出：{diff.outOfViewportAddedCount}件
+                  親子揃え変化：{Math.round(diff.parentChildAlignChangeRatio * 100)}%
                 </div>
               </div>
 
               <div className="rounded-xl bg-[#f4f4f5] p-3.5 space-y-1">
-                <div className="text-sm font-medium text-zinc-500">4. 視覚介入</div>
+                <div className="text-sm font-medium text-zinc-500">3. 構造密度・可視性</div>
                 <div className="font-ui-mono text-base font-semibold text-zinc-950 tabular-nums">
-                  最小透明度：{diff.minItemOpacityAfter.toFixed(2)}
+                  {currentSnapshot.listColumnCount}列 ／ 隠蔽 {Math.round(diff.hiddenItemRatio * 100)}%
                 </div>
                 <div className="font-ui-mono text-sm text-zinc-600 tabular-nums">
-                  ぼかし：{diff.backdropBlurAfterPx.toFixed(0)}px
+                  表示：{diff.visibleItemsBefore}→{diff.visibleItemsAfter}件（操作要素 {currentSnapshot.interactiveElementCount}）
                 </div>
-                <div className="text-sm text-zinc-500">
-                  {diff.bannerInserted
-                    ? '割込バナーあり'
-                    : diff.visualSpotAdded
-                      ? '対象強調あり'
-                      : '強調・割込なし'}
+                <div className="font-ui-mono text-sm text-zinc-500 tabular-nums">
+                  ナビ占有：{Math.round(currentSnapshot.navAreaRatio * 100)}%
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-[#f4f4f5] p-3.5 space-y-1">
+                <div className="text-sm font-medium text-zinc-500">4. 視覚表層 (Style)</div>
+                <div className="font-ui-mono text-base font-semibold text-zinc-950 tabular-nums">
+                  対比：{currentSnapshot.meanItemContrastRatio !== null ? `${currentSnapshot.meanItemContrastRatio}:1` : '--'}
+                </div>
+                <div className="font-ui-mono text-sm text-zinc-600 tabular-nums">
+                  枠 {currentSnapshot.meanBorderWidthPx}px ／ 角丸 {currentSnapshot.meanBorderRadiusPx}px
+                </div>
+                <div className="font-ui-mono text-sm text-zinc-500 tabular-nums">
+                  ぼかし {diff.backdropBlurAfterPx.toFixed(0)}px ／ 影 {Math.round(currentSnapshot.shadowedItemRatio * 100)}%
                 </div>
               </div>
             </div>
@@ -188,7 +220,7 @@ export const DomDiffInspector: React.FC<DomDiffInspectorProps> = ({
                   {diff.viewportWidth}x{diff.viewportHeight}
                 </span>
               </div>
-              <div className="rounded-lg bg-white divide-y divide-zinc-100 max-h-44 overflow-y-auto">
+              <div className="rounded-lg bg-white divide-y divide-zinc-100 max-h-40 overflow-y-auto">
                 {diff.workItemDeltas.map(row => (
                   <div
                     key={row.key}
@@ -245,30 +277,9 @@ export const DomDiffInspector: React.FC<DomDiffInspectorProps> = ({
                 </button>
               </div>
 
-              {showJson && (
+              {showJson && exportPayload && (
                 <pre className="max-h-52 overflow-auto rounded-xl bg-zinc-900 p-3.5 font-ui-mono text-sm leading-snug text-zinc-100 tabular-nums">
-                  {JSON.stringify(
-                    {
-                      beforeUiId: diff.beforeUiId,
-                      afterUiId: diff.afterUiId,
-                      viewport: `${diff.viewportWidth}x${diff.viewportHeight}`,
-                      navShiftDistPx: diff.navShiftDistPx,
-                      navShiftNorm: diff.navShiftNorm,
-                      navToList: `${diff.navToListBefore} -> ${diff.navToListAfter}`,
-                      meanItemShiftPx: diff.meanItemShiftPx,
-                      meanItemShiftDyPx: diff.meanItemShiftDyPx,
-                      meanItemAreaRatio: diff.meanItemAreaRatio,
-                      alignmentChangeRatio: diff.alignmentChangeRatio,
-                      visibleItems: `${diff.visibleItemsBefore} -> ${diff.visibleItemsAfter}`,
-                      hiddenItemRatio: diff.hiddenItemRatio,
-                      minItemOpacityAfter: diff.minItemOpacityAfter,
-                      backdropBlurAfterPx: diff.backdropBlurAfterPx,
-                      visualSpotAdded: diff.visualSpotAdded,
-                      bannerInserted: diff.bannerInserted
-                    },
-                    null,
-                    2
-                  )}
+                  {JSON.stringify(exportPayload, null, 2)}
                 </pre>
               )}
             </div>
