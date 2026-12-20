@@ -224,7 +224,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#eef7f0] px-3 py-0.5 text-sm font-semibold text-[#166534] ring-1 ring-[#bbf7d0] whitespace-nowrap"
               >
                 <CheckSquare className="h-4 w-4 shrink-0 text-[#15803d]" aria-hidden="true" />
-                <span>{completedTrialCount} 問すべて正解・保存済</span>
+                <span>正解！全 {completedTrialCount} 問保存済</span>
               </span>
             )}
           </div>
@@ -252,9 +252,6 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                   <span className="text-sm font-semibold leading-snug text-zinc-900">
                     Q{idx + 1}. {q.label}
                   </span>
-                  <span className="text-sm text-zinc-500 whitespace-nowrap">
-                    {q.lowAnchor} 〜 {q.highAnchor}
-                  </span>
                 </div>
                 <div
                   role="radiogroup"
@@ -278,13 +275,20 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                           );
                           setScores(prev => ({ ...prev, [q.key]: val }));
                         }}
-                        className={`ui-control rounded-xl py-2 [@media(max-height:680px)]:py-1 text-sm cursor-pointer disabled:opacity-50 focus:outline-none ${
+                        className={`ui-control flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 [@media(max-height:680px)]:py-1.5 text-sm cursor-pointer disabled:opacity-50 focus:outline-none ${
                           active
                             ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
                             : 'bg-[#f4f4f5] text-zinc-700 font-medium hover:bg-[#e8e8ec]'
                         }`}
                       >
-                        {val}
+                        <span className="text-base font-semibold leading-none">{val}</span>
+                        <span
+                          className={`text-sm leading-tight whitespace-nowrap ${
+                            active ? 'text-zinc-900 font-medium' : 'text-zinc-600 font-normal'
+                          }`}
+                        >
+                          {q.scaleLabels[val - 1]}
+                        </span>
                       </button>
                     );
                   })}

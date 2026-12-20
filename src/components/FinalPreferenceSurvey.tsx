@@ -443,7 +443,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                     [
                       { v: 'list-table', label: 'リスト・表形式' },
                       { v: 'card-board', label: 'カード・ボード' },
-                      { v: 'no-preference', label: 'こだわらない' }
+                      { v: 'no-preference', label: '特にこだわりなし' }
                     ] as const
                   ).map(opt => {
                     const active = preferredLayoutStyle === opt.v;
@@ -479,7 +479,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                     [
                       { v: 'compact', label: '一覧性重視' },
                       { v: 'spacious', label: '余白重視' },
-                      { v: 'no-preference', label: 'こだわらない' }
+                      { v: 'no-preference', label: '特にこだわりなし' }
                     ] as const
                   ).map(opt => {
                     const active = preferredDensityStyle === opt.v;

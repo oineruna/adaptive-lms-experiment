@@ -26,6 +26,7 @@ export interface EvaluationQuestion {
   label: string;
   lowAnchor: string;
   highAnchor: string;
+  scaleLabels: [string, string, string, string, string];
 }
 
 export const EVALUATION_QUESTIONS: EvaluationQuestion[] = [
@@ -33,19 +34,22 @@ export const EVALUATION_QUESTIONS: EvaluationQuestion[] = [
     key: 'easeRating',
     label: '【操作のしやすさ】この画面は操作しやすかった',
     lowAnchor: 'やりにくい (1)',
-    highAnchor: 'やりやすい (5)'
+    highAnchor: 'やりやすい (5)',
+    scaleLabels: ['やりにくい', 'やややりにくい', 'どちらでもない', 'やややりやすい', 'やりやすい']
   },
   {
     key: 'predictabilityRating',
     label: '【初見での分かりやすさ】どこを押せばよいか，迷わず分かった',
     lowAnchor: '迷った (1)',
-    highAnchor: 'すぐ分かった (5)'
+    highAnchor: 'すぐ分かった (5)',
+    scaleLabels: ['迷った', 'やや迷った', 'どちらでもない', 'やや分かった', 'すぐ分かった']
   },
   {
     key: 'naturalnessRating',
     label: '【見た目の違和感のなさ】この画面の見え方に違和感がなかった',
     lowAnchor: '強い違和感がある (1)',
-    highAnchor: '違和感がない (5)'
+    highAnchor: '違和感がない (5)',
+    scaleLabels: ['強い違和感', 'やや違和感', 'どちらでもない', 'ほぼ違和感なし', '違和感なし']
   }
 ];
 

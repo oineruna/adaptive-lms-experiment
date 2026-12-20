@@ -116,14 +116,13 @@ export const TrialReadyGate: React.FC<TrialReadyGateProps> = ({
         )}
 
         {lastOutcomeLabel && (
-          <div className="flex justify-center">
-            <span
-              data-testid="trial-outcome-badge"
-              className="inline-flex items-center gap-2 rounded-full bg-[#eef7f0] px-4 py-1.5 text-sm font-semibold text-[#166534] ring-1 ring-[#bbf7d0]"
-            >
-              <CheckSquare className="h-4 w-4 shrink-0 text-[#15803d]" aria-hidden="true" />
-              <span>{lastOutcomeLabel}</span>
-            </span>
+          <div
+            data-testid="trial-outcome-badge"
+            role="status"
+            className="flex items-center justify-center gap-2 rounded-xl bg-[#eef7f0] px-4 py-2.5 text-base font-semibold text-[#166534] ring-1 ring-[#86efac]"
+          >
+            <CheckSquare className="h-5 w-5 shrink-0 text-[#15803d]" aria-hidden="true" />
+            <span>{lastOutcomeLabel}</span>
           </div>
         )}
 

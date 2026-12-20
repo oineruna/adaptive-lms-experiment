@@ -243,9 +243,9 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                     data-ui-role="work-item"
                     data-ui-key={item.id}
                     onClick={() => onOpenItem(item)}
-                    className="ui-control flex w-full items-center justify-between gap-4 px-5 py-3 text-left hover:bg-[#f4faf6] cursor-pointer"
+                    className="ui-control flex w-full items-center justify-between gap-4 px-6 py-2.5 [@media(min-height:680px)]:py-3.5 text-left hover:bg-[#f4faf6] cursor-pointer"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-4 min-w-0">
                       <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#137333] whitespace-nowrap shrink-0">
                         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#137333]" />
                         {item.statusLabel}
@@ -520,7 +520,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
                     if (next) onOpenItem(item);
                     else onBackToList();
                   }}
-                  className={`ui-control flex w-full items-center justify-between gap-5 px-6 py-2 [@media(min-height:680px)]:py-3 text-left cursor-pointer ${
+                  className={`ui-control flex w-full items-center justify-between gap-5 px-6 py-2 [@media(min-height:680px)]:py-3.5 text-left cursor-pointer ${
                     isOpen ? 'border-l-4 border-l-[#c2410c] bg-amber-50/50' : 'hover:bg-zinc-50'
                   }`}
                 >

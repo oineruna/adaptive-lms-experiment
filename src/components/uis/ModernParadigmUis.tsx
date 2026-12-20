@@ -645,13 +645,13 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
                       data-ui-role="work-item"
                       data-ui-key={item.id}
                       onClick={() => onOpenItem(item)}
-                      className={`ui-control flex w-full items-center justify-between gap-4 px-5 py-3 text-left cursor-pointer ${
+                      className={`ui-control flex w-full items-center justify-between gap-4 px-6 py-2.5 [@media(min-height:680px)]:py-3.5 text-left cursor-pointer ${
                         active
                           ? 'bg-[#e6f2f5] border-l-4 border-l-[#0f4c5c]'
                           : 'hover:bg-zinc-50'
                       }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex items-center gap-4 min-w-0">
                         <span className="text-[15px] font-semibold text-slate-950 whitespace-nowrap">
                           {item.title}
                         </span>

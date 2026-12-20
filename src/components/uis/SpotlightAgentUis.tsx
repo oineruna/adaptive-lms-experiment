@@ -373,11 +373,11 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
                 data-ui-role="work-item"
                 data-ui-key={item.id}
                 onClick={() => onOpenItem(item)}
-                className={`ui-control group flex w-full items-center justify-between gap-4 py-2.5 px-4 text-left cursor-pointer ${
+                className={`ui-control group flex w-full items-center justify-between gap-4 px-5 py-2.5 [@media(min-height:680px)]:py-3.5 text-left cursor-pointer ${
                   item.isArchived ? 'bg-slate-100 hover:bg-slate-200/70' : 'bg-white hover:bg-amber-50/40'
                 }`}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-4 min-w-0">
                   <span className="border border-slate-900 bg-amber-100 px-2 py-0.5 text-sm font-semibold text-slate-950 whitespace-nowrap shrink-0">
                     {item.statusLabel}
                   </span>

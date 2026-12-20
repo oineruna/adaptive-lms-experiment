@@ -68,6 +68,7 @@ describe('UI Catalog & Domain Tasks', () => {
       expect(items).toHaveLength(8);
       expect(items.filter(i => i.isArchived)).toHaveLength(0);
       expect(new Set(items.map(i => i.title)).size).toBe(8);
+      expect(new Set(items.map(i => i.statusLabel)).size).toBe(1);
 
       const targetItem = items.find(i => i.id === mission.targetItemId);
       expect(targetItem).toBeDefined();

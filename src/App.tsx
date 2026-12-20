@@ -1483,9 +1483,9 @@ export default function App() {
       if (outcome.reason === 'archived_item') {
         setExpFeedback('受付終了の記録です．一覧から現行項目を選択してください．');
       } else if (outcome.reason === 'wrong_item') {
-        setExpFeedback('条件に一致する別の項目です．上の課題バーを確認して選び直してください．');
+        setExpFeedback('選んだ項目が違います．一覧へ戻り，上の課題バーの条件に合う項目を選び直してください．');
       } else {
-        setExpFeedback('選択肢が条件と一致しません．詳細の判定や上の課題バーを確認してください．');
+        setExpFeedback('選んだ選択肢が違います．詳細の説明や上の課題バーを確認して選び直してください．');
       }
       return;
     }
@@ -1517,10 +1517,10 @@ export default function App() {
     const finishedPractice = activeTrial.isPractice && Boolean(nextTrial && !nextTrial.isPractice);
     setLastTrialOutcomeLabel(
       finishedPractice
-        ? `練習 ${activeTrial.withinBlockIndex + 1}：正解・保存完了（すべての練習が終了しました）`
+        ? '正解！設定を保存しました（すべての練習が終了しました）'
         : activeTrial.isPractice
-          ? `直前の練習 ${activeTrial.withinBlockIndex + 1}：正解・保存完了`
-          : `直前の課題 ${activeTrial.withinBlockIndex + 1}：正解・保存完了`
+          ? `正解！設定を保存しました（練習 ${activeTrial.withinBlockIndex + 1} 完了）`
+          : `正解！設定を保存しました（課題 ${activeTrial.withinBlockIndex + 1} 完了）`
     );
 
     setSession({
