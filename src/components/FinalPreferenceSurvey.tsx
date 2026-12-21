@@ -82,14 +82,11 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
   const [fastestUiId, setFastestUiId] = useState<UiVariantId | null>(null);
   const [easiestUiId, setEasiestUiId] = useState<UiVariantId | null>(null);
   const [hardestUiId, setHardestUiId] = useState<UiVariantId | null>(null);
-  const [preferredLayoutStyle, setPreferredLayoutStyle] = useState<
-    FinalPreferenceSurveyResponse['preferredLayoutStyle'] | null
+  const [operationStyle, setOperationStyle] = useState<
+    FinalPreferenceSurveyResponse['operationStyle'] | null
   >(null);
-  const [preferredDensityStyle, setPreferredDensityStyle] = useState<
-    FinalPreferenceSurveyResponse['preferredDensityStyle'] | null
-  >(null);
-  const [portalUsageFrequency, setPortalUsageFrequency] = useState<
-    FinalPreferenceSurveyResponse['portalUsageFrequency'] | null
+  const [uiChangeAttitude, setUiChangeAttitude] = useState<
+    FinalPreferenceSurveyResponse['uiChangeAttitude'] | null
   >(null);
   const [reasonNote, setReasonNote] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
@@ -231,9 +228,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       easiestUiId &&
       hardestUiId &&
       !hasQ1Q4Conflict &&
-      preferredLayoutStyle &&
-      preferredDensityStyle &&
-      portalUsageFrequency
+      operationStyle &&
+      uiChangeAttitude
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -244,9 +240,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       !easiestUiId ||
       !hardestUiId ||
       hasQ1Q4Conflict ||
-      !preferredLayoutStyle ||
-      !preferredDensityStyle ||
-      !portalUsageFrequency ||
+      !operationStyle ||
+      !uiChangeAttitude ||
       submitted
     ) {
       return;
@@ -276,9 +271,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       fastestUiId,
       easiestUiId,
       hardestUiId,
-      preferredLayoutStyle,
-      preferredDensityStyle,
-      portalUsageFrequency,
+      operationStyle,
+      uiChangeAttitude,
       reasonNote: reasonNote.trim(),
       finalSurveyDurationMs: durationMs,
       surveyTelemetry,
@@ -425,7 +419,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                   Q5
                 </span>
                 <h2 className="text-base font-semibold text-zinc-950">
-                  普段よく使うツール・画面の傾向
+                  普段の操作スタイル・画面変更への印象
                 </h2>
               </div>
               <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
@@ -436,17 +430,17 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
             <div className="space-y-4">
               <div className="space-y-2">
                 <span className="block text-sm font-medium text-zinc-700">
-                  1) 普段よく使う一覧表示の好み
+                  1) 普段の操作スタイル（手早く進めるか，確認して進めるか）
                 </span>
-                <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="普段よく使う一覧表示の好み">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="普段の操作スタイル">
                   {(
                     [
-                      { v: 'list-table', label: 'リスト・表形式' },
-                      { v: 'card-board', label: 'カード・ボード' },
-                      { v: 'no-preference', label: '特にこだわりなし' }
+                      { v: 'speed', label: '速さ重視' },
+                      { v: 'balanced', label: 'バランス重視' },
+                      { v: 'accuracy', label: '正確さ重視' }
                     ] as const
                   ).map(opt => {
-                    const active = preferredLayoutStyle === opt.v;
+                    const active = operationStyle === opt.v;
                     return (
                       <button
                         key={opt.v}
@@ -454,8 +448,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         role="radio"
                         aria-checked={active}
                         onClick={() => {
-                          recordAnswerChange('Q5_layout', preferredLayoutStyle, opt.v);
-                          setPreferredLayoutStyle(opt.v);
+                          recordAnswerChange('Q5_operation_style', operationStyle, opt.v);
+                          setOperationStyle(opt.v);
                         }}
                         className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active
@@ -472,17 +466,17 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
 
               <div className="space-y-2">
                 <span className="block text-sm font-medium text-zinc-700">
-                  2) 画面の情報量・余白の好み
+                  2) 普段のアプリやサイトの画面変更に対する気持ち
                 </span>
-                <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="画面の情報量・余白の好み">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="普段のアプリやサイトの画面変更に対する気持ち">
                   {(
                     [
-                      { v: 'compact', label: '一覧性重視' },
-                      { v: 'spacious', label: '余白重視' },
-                      { v: 'no-preference', label: '特にこだわりなし' }
+                      { v: 'adapt-easily', label: '変わってもすぐ慣れる' },
+                      { v: 'neutral', label: 'どちらとも言えない' },
+                      { v: 'prefer-unchanged', label: '画面が変わるのは苦手' }
                     ] as const
                   ).map(opt => {
-                    const active = preferredDensityStyle === opt.v;
+                    const active = uiChangeAttitude === opt.v;
                     return (
                       <button
                         key={opt.v}
@@ -490,44 +484,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         role="radio"
                         aria-checked={active}
                         onClick={() => {
-                          recordAnswerChange('Q5_density', preferredDensityStyle, opt.v);
-                          setPreferredDensityStyle(opt.v);
-                        }}
-                        className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
-                          active
-                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
-                            : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <span className="block text-sm font-medium text-zinc-700">
-                  3) 大学ポータル・Web ツールの利用頻度
-                </span>
-                <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="大学ポータル・Webツールの利用頻度">
-                  {(
-                    [
-                      { v: 'daily', label: 'ほぼ毎日' },
-                      { v: 'weekly', label: '週に数回' },
-                      { v: 'monthly-or-less', label: '月に数回以下' }
-                    ] as const
-                  ).map(opt => {
-                    const active = portalUsageFrequency === opt.v;
-                    return (
-                      <button
-                        key={opt.v}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => {
-                          recordAnswerChange('Q5_frequency', portalUsageFrequency, opt.v);
-                          setPortalUsageFrequency(opt.v);
+                          recordAnswerChange('Q5_change_attitude', uiChangeAttitude, opt.v);
+                          setUiChangeAttitude(opt.v);
                         }}
                         className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active

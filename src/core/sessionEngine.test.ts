@@ -429,7 +429,7 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     );
 
     const payload = buildCanonicalSessionExport(session);
-    expect(payload.schema_version).toBe('2026.12-adaptive-studio-v18');
+    expect(payload.schema_version).toBe('2026.12-adaptive-studio-v19');
     expect('trials_csv' in payload).toBe(false);
     expect('evaluations_csv' in payload).toBe(false);
     expect(payload.environment?.viewportWidth).toBe(1920);
@@ -708,15 +708,18 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     expect(canonical.dom_summaries.u26?.prevUiId).toBe('u00');
   });
 
-  it('records 3-item evaluation (findabilityRating/preferenceRating null), zPredictability, and 3-choice adoptionDecision (v18 Option A)', () => {
+  it('records 3-item evaluation with 5-level scaleLabels, block comment, zPredictability, and 3-choice adoptionDecision (v19)', () => {
     expect(EVALUATION_QUESTIONS.map(q => q.key)).toEqual([
       'easeRating',
       'predictabilityRating',
       'naturalnessRating'
     ]);
+    for (const q of EVALUATION_QUESTIONS) {
+      expect(q.scaleLabels).toHaveLength(5);
+    }
     const session = createExperimentSession({
       participantId: 'P09',
-      seed: 'v18-survey',
+      seed: 'v19-survey',
       enabledUiIds: ['u00', 'u30'],
       trialsPerBlock: 1,
       practiceCount: 0,
@@ -724,6 +727,16 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
       triggerMode: 'static',
       chromeMode: 'distinct-identities'
     });
+    session.finalPreference = {
+      favoriteUiId: 'u30',
+      fastestUiId: 'u30',
+      easiestUiId: 'u30',
+      hardestUiId: 'u00',
+      operationStyle: 'accuracy',
+      uiChangeAttitude: 'neutral',
+      reasonNote: '',
+      submittedAtIso: '2026-12-21T00:00:00.000Z'
+    };
     session.evaluations.push(
       buildEvaluationRecord(
         0,
@@ -735,7 +748,7 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
           predictabilityRating: 1,
           naturalnessRating: 4
         },
-        '',
+        '左メニューが遠い',
         undefined,
         { adoptionDecision: 'keep-with-guide' }
       ),
@@ -778,5 +791,8 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     expect(row0.predictability_rating).toBe('1');
     expect(row0.z_predictability).toBe('-0.707');
     expect(row0.adoption_decision).toBe('keep-with-guide');
+    expect(row0.operation_style).toBe('accuracy');
+    expect(row0.ui_change_attitude).toBe('neutral');
+    expect(row0.comment).toBe('左メニューが遠い');
   });
 });

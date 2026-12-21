@@ -448,6 +448,8 @@ export interface FinalPreferenceSurveyResponse {
   preferredLayoutStyle?: 'list-table' | 'card-board' | 'no-preference';
   preferredDensityStyle?: 'compact' | 'spacious' | 'no-preference';
   portalUsageFrequency?: 'daily' | 'weekly' | 'monthly-or-less';
+  operationStyle?: 'speed' | 'balanced' | 'accuracy';
+  uiChangeAttitude?: 'adapt-easily' | 'neutral' | 'prefer-unchanged';
   ageGroup?: 'under-20' | '20-24' | '25-29' | '30-plus' | 'no-answer';
   gender?: 'male' | 'female' | 'other' | 'no-answer';
   handedness?: 'right' | 'left' | 'both';

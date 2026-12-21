@@ -19,7 +19,7 @@ import type {
   WorkItem
 } from '../types/experiment';
 
-export const SCHEMA_VERSION = '2026.12-adaptive-studio-v18';
+export const SCHEMA_VERSION = '2026.12-adaptive-studio-v19';
 
 export interface EvaluationQuestion {
   key: 'easeRating' | 'predictabilityRating' | 'naturalnessRating';
@@ -32,24 +32,24 @@ export interface EvaluationQuestion {
 export const EVALUATION_QUESTIONS: EvaluationQuestion[] = [
   {
     key: 'easeRating',
-    label: '【操作のしやすさ】この画面は操作しやすかった',
-    lowAnchor: 'やりにくい (1)',
-    highAnchor: 'やりやすい (5)',
-    scaleLabels: ['やりにくい', 'やややりにくい', 'どちらでもない', 'やややりやすい', 'やりやすい']
+    label: '【操作しやすさ】この画面は操作しやすかったですか？',
+    lowAnchor: '非常に使いにくい (1)',
+    highAnchor: '非常に使いやすい (5)',
+    scaleLabels: ['非常に使いにくい', '少し使いにくい', 'どちらでもない', '少し使いやすい', '非常に使いやすい']
   },
   {
     key: 'predictabilityRating',
-    label: '【初見での分かりやすさ】どこを押せばよいか，迷わず分かった',
-    lowAnchor: '迷った (1)',
+    label: '【初見の分かりやすさ】どこを押せばよいか，初見でも分かりやすかったですか？',
+    lowAnchor: '非常に迷った (1)',
     highAnchor: 'すぐ分かった (5)',
-    scaleLabels: ['迷った', 'やや迷った', 'どちらでもない', 'やや分かった', 'すぐ分かった']
+    scaleLabels: ['非常に迷った', '少し迷った', 'どちらでもない', 'ほぼ分かった', 'すぐ分かった']
   },
   {
     key: 'naturalnessRating',
-    label: '【見た目の違和感のなさ】この画面の見え方に違和感がなかった',
-    lowAnchor: '強い違和感がある (1)',
-    highAnchor: '違和感がない (5)',
-    scaleLabels: ['強い違和感', 'やや違和感', 'どちらでもない', 'ほぼ違和感なし', '違和感なし']
+    label: '【見た目の自然さ】この画面の見え方は自然でしたか？',
+    lowAnchor: '全く不自然 (1)',
+    highAnchor: 'とても自然 (5)',
+    scaleLabels: ['全く不自然', '少し不自然', 'どちらでもない', 'ほぼ自然', 'とても自然']
   }
 ];
 
@@ -822,6 +822,8 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
     'pref_layout_style',
     'pref_density_style',
     'portal_usage_freq',
+    'operation_style',
+    'ui_change_attitude',
     'comment',
     'submitted_at_iso'
   ];
@@ -926,6 +928,8 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
       session.finalPreference?.preferredLayoutStyle ?? '',
       session.finalPreference?.preferredDensityStyle ?? '',
       session.finalPreference?.portalUsageFrequency ?? '',
+      session.finalPreference?.operationStyle ?? '',
+      session.finalPreference?.uiChangeAttitude ?? '',
       ev.comment,
       ev.submittedAtIso
     ]

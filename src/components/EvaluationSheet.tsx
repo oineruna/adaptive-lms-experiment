@@ -50,6 +50,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
   const [adoptionDecision, setAdoptionDecision] = useState<AdoptionDecision | null>(null);
   const [positiveTags, setPositiveTags] = useState<string[]>([]);
   const [negativeTags, setNegativeTags] = useState<string[]>([]);
+  const [comment, setComment] = useState<string>('');
   const [triggerNote, setTriggerNote] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
   const submittedRef = useRef<boolean>(false);
@@ -186,7 +187,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
           predictabilityRating: scores.predictabilityRating,
           naturalnessRating: scores.naturalnessRating
         },
-        '',
+        comment.trim(),
         askTriggerNotice ? triggerNote.trim() : undefined,
         {
           adoptionDecision,
@@ -341,7 +342,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-zinc-900">印象に残った点</span>
               <span className="inline-flex items-center rounded-lg bg-white px-2.5 py-0.5 text-sm font-medium text-zinc-600 whitespace-nowrap">
-                複数選択可・任意
+                任意
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -395,6 +396,23 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
                   );
                 })}
               </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 pt-0.5">
+              <label
+                htmlFor="eval-comment"
+                className="text-sm font-medium text-zinc-600 min-w-[96px] whitespace-nowrap"
+              >
+                一言メモ
+              </label>
+              <input
+                id="eval-comment"
+                type="text"
+                disabled={submitted}
+                value={comment}
+                onChange={e => setComment(e.target.value)}
+                placeholder="気になった点があれば一言（任意）"
+                className="flex-1 min-w-[220px] rounded-lg bg-white px-3.5 py-1.5 [@media(max-height:680px)]:py-1 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]"
+              />
             </div>
           </div>
 
