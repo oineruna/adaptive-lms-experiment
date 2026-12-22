@@ -1,6 +1,6 @@
 # Vercel 単体（Vercel Blob）自動回収・データ抽出ガイド
 
-外部データベース（Supabase 等）を使わず，Vercel アカウント内のプライベート Blob ストア（`adaptive-lms-results`・東京リージョン `hnd1`）へ回答結果の単一 JSON（`schemaVersion: 2026.12-adaptive-studio-v17`）を自動保存する構成です．
+外部データベース（Supabase 等）を使わず，Vercel アカウント内のプライベート Blob ストア（`adaptive-lms-results`・東京リージョン `hnd1`）へ回答結果の単一 JSON（`schemaVersion: 2026.12-adaptive-studio-v20`）を自動保存する構成です．
 
 ## 1. 自動保存の仕組み
 
@@ -25,19 +25,30 @@
 2. `sessions/` フォルダ内の各被験者 JSON ファイルを確認・ダウンロードする．
 
 ### 方法 B：ローカルで全被験者分を JSON / CSV へ一括結合（推奨）
-プロジェクトフォルダで以下を実行すると，**`debug_skip_` を自動除外**したうえで `exports/` に以下の 5 ファイルが生成されます（生マウス軌跡・`alignmentGraph` 本体は `all_sessions.json` に全量保持，CSV 4 種は UTF-8 BOM 付き）．
+プロジェクトルートで以下を実行すると，**`debug_skip_` を自動除外**したうえで `exports/` に以下の 5 ファイルが生成されます（生マウス軌跡・`alignmentGraph` 本体は `all_sessions.json` に全量保持，CSV 4 種は UTF-8 BOM 付き）．
 
 - `all_sessions.json`
 - `all_trials.csv`
-- `all_evaluations.csv`（Q1〜Q5 評価・Z スコア・Q6 3 択採択・アンケート迷いログ含む）
-- `all_final_preferences.csv`（最終 Q1〜Q7・環境メタ情報含む）
+- `all_evaluations.csv`（Q1〜Q3 5 段階・Z スコア・Q4 3 択採択・1 行 5 項目印象タグ・一言メモ・回答迷いログ含む）
+- `all_final_preferences.csv`（最終 Q1〜Q6・Q5 4 問〔操作スタイル・変化態度・`preferred_menu_position`・`portal_usage_frequency`〕・環境メタ情報含む）
 - `all_dom_summaries.csv`（自己特徴・対 `u00` 差分・直前 `prev_ui_id` 差分）
 
-```powershell
-cd "D:\OneDrive - Kyushu Institute Of Technolgy\adaptive-lms-experiment"
-npx vercel env pull .env.local
+```bash
+# 別 PC の初回のみログイン・リンク
+npx vercel login
+npx vercel link
+
+# 本番環境変数を .env.local へ取得（.gitignore 対象・Git へ含めないこと）
+npx vercel env pull .env.local --environment=production --yes
 node --env-file=.env.local scripts/download_vercel_blobs.mjs
 ```
 
 - `debug_skip_` も別ファイル（`debug_skipped_sessions.json`）へ残したい場合：`--include-debug` を付与．
 - 手動バックアップ JSON を入れたローカルフォルダから同じ CSV 群を作りたい場合：`node scripts/download_vercel_blobs.mjs --from-dir ./path/to/jsons`．
+
+## 4. 本番募集開始前のデータ整理注意
+
+2026-12-22 時点で，開発・動作確認・AI 被験者テスト（`UV97YN` 等）による **過去テストデータ 9 件（うち `is_debug_skipped: false` が 8 件）** が `sessions/` に保存されています．本番被験者の集計を開始する前に，以下のいずれかを実施してください．
+
+1. Vercel ダッシュボードから過去テスト用 9 件を削除する．
+2. 回収時に本番連番 ID（`P01`〜`P18`）または本番開始日時以降のデータのみを抽出して集計する．
