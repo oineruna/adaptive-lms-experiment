@@ -109,7 +109,7 @@ export const CornerMissionWidget: React.FC<CornerMissionWidgetProps> = ({
         <div className="hidden lg:flex items-center gap-2 absolute right-6 top-1/2 -translate-y-1/2 text-sm font-medium tabular-nums">
           {devMode && (
             <span className="rounded-lg bg-zinc-100 px-2.5 py-1 text-sm font-medium text-zinc-600 whitespace-nowrap">
-              C: 次問 / Ctrl+Shift+X: 画面スキップ
+              Shift+Alt+M（Mac: Option）: 1問スキップ
             </span>
           )}
           {trial.canRevert && !record?.revertedToBaseline && (

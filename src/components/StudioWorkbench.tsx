@@ -544,7 +544,7 @@ export const StudioWorkbench: React.FC<StudioWorkbenchProps> = ({
               学習ポータルUI評価実験コンソール
             </h1>
             <span className="hidden 2xl:inline text-sm text-zinc-500 whitespace-nowrap">
-              C: 1問スキップ ／ Ctrl+Shift+X: 画面スキップ
+              Shift+Alt+M（Mac: Shift+Option+M）: 1問スキップ
             </span>
           </div>
 

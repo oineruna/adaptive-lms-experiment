@@ -18,6 +18,13 @@ import { ParticipantCompleteView } from './components/ParticipantCompleteView';
 import { StudioWorkbench } from './components/StudioWorkbench';
 import { TrialReadyGate } from './components/TrialReadyGate';
 import { AdaptiveStageRouter } from './components/uis/AdaptiveStageRouter';
+
+const isDebugSkipShortcut = (e: KeyboardEvent): boolean =>
+  e.shiftKey &&
+  e.altKey &&
+  !e.ctrlKey &&
+  !e.metaKey &&
+  (e.code === 'KeyM' || e.key.toLowerCase() === 'm');
 import {
   buildCompactAlignmentGraph,
   captureDomSnapshot,
@@ -1009,17 +1016,8 @@ export default function App() {
       t.keyPressCount += 1;
       pushTrace('key', now, e.key);
 
-      // マウス専用統制：開発者スキップ・画面スキップ以外のキーボード操作・ページ内検索（Ctrl+F等）を無効化
-      const isGlobalSkipKey =
-        (e.ctrlKey && e.shiftKey && !e.altKey && (e.key.toLowerCase() === 'x' || e.code === 'KeyX')) ||
-        (e.ctrlKey && e.shiftKey && e.altKey && (e.key.toLowerCase() === 'i' || e.code === 'KeyI'));
-      const allowDevSkip = runtimeCtx.devMode || runtimeCtx.adminMode;
-      const isDevSkipKey =
-        isGlobalSkipKey ||
-        (allowDevSkip &&
-          (e.key === 'F9' ||
-            e.key === 'F10' ||
-            (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c')));
+      // マウス専用統制：開発者 1 問スキップ（Shift+Alt+M ／ Mac: Shift+Option+M）以外のキーボード操作・ページ内検索（Ctrl+F等）を無効化
+      const isDevSkipKey = isDebugSkipShortcut(e);
       if (!isDevSkipKey) {
         const lower = e.key.toLowerCase();
         const isSearchShortcut =
@@ -1684,60 +1682,13 @@ export default function App() {
     return () => window.removeEventListener('keydown', blockFindShortcuts, true);
   }, [stage]);
 
-  // 開発者用スキップ＆完了画面ショートカット：
-  // Ctrl + Shift + X / Ctrl + Shift + Alt + I : 全URL・全画面で 1 画面スキップ
-  // Ctrl + Shift + A : 完了画面から担当者用分析ダッシュボードを開く
-  // C（または F9） / Shift + C（または F10）: ?dev=1 / ?admin=1 / /debug 時のみ有効
+  // 開発者用スキップショートカット（全 URL・全画面で 1 問 / 1 ステップずつスキップ）：
+  // Windows: Shift + Alt + M ／ macOS: Shift + Option + M
   useEffect(() => {
-    const allowDevSkip = runtimeCtx.devMode || runtimeCtx.adminMode;
-
     const handleDebugHotkey = (e: KeyboardEvent) => {
       if (e.repeat) return;
-      const isOpenAnalyticsShortcut =
-        stage === 'complete' &&
-        Boolean(session) &&
-        e.ctrlKey &&
-        e.shiftKey &&
-        !e.altKey &&
-        (e.key.toLowerCase() === 'a' || e.code === 'KeyA');
-      if (isOpenAnalyticsShortcut) {
-        e.preventDefault();
-        setStage('analytics');
-        return;
-      }
+      if (!isDebugSkipShortcut(e)) return;
 
-      const isGlobalForceSkip =
-        (e.ctrlKey &&
-          e.shiftKey &&
-          !e.altKey &&
-          (e.key.toLowerCase() === 'x' || e.code === 'KeyX')) ||
-        (e.ctrlKey &&
-          e.shiftKey &&
-          e.altKey &&
-          (e.key.toLowerCase() === 'i' || e.code === 'KeyI'));
-
-      if (!isGlobalForceSkip && !allowDevSkip) return;
-
-      const targetEl = e.target as HTMLElement | null;
-      if (
-        !isGlobalForceSkip &&
-        targetEl &&
-        (targetEl.tagName === 'INPUT' ||
-          targetEl.tagName === 'TEXTAREA' ||
-          targetEl.tagName === 'SELECT' ||
-          targetEl.isContentEditable)
-      ) {
-        return;
-      }
-      const noCtrlMetaAlt = !e.ctrlKey && !e.metaKey && !e.altKey;
-      const isSkipOne =
-        !isGlobalForceSkip &&
-        (e.key === 'F9' || (noCtrlMetaAlt && !e.shiftKey && e.key.toLowerCase() === 'c'));
-      const isSkipBlock =
-        isGlobalForceSkip ||
-        e.key === 'F10' ||
-        (noCtrlMetaAlt && e.shiftKey && e.key.toLowerCase() === 'c');
-      if (!isSkipOne && !isSkipBlock) return;
       const skipNow = performance.now();
       if (skipNow - lastDebugSkipAtRef.current < 350) {
         e.preventDefault();
@@ -1745,7 +1696,7 @@ export default function App() {
       }
       lastDebugSkipAtRef.current = skipNow;
 
-      if (stage === 'consent' && isGlobalForceSkip) {
+      if (stage === 'consent') {
         e.preventDefault();
         handleConsentAndStart(new Date().toISOString(), true);
         return;
@@ -1756,108 +1707,53 @@ export default function App() {
           e.preventDefault();
           return;
         }
-        if (isSkipOne) {
-          e.preventDefault();
-          const now = performance.now();
-          const baseRec = activeRecord
-            ? mergeTelemetrySnapshot(activeRecord, telemetryRef.current)
-            : createTrialRecord(
-                activeTrial,
-                session.config.chromeMode,
-                now,
-                session.config.instructionMode ?? 'accuracy-priority'
-              );
-          const skippedRecord: TrialRecord = {
-            ...baseRec,
-            completedAtMs: now,
-            totalMs: Math.max(0, Math.round(now - baseRec.startedAtMs)),
-            isDebugSkipped: true
-          };
-          const completedRecords = [...session.trialRecords, skippedRecord];
-          const nextIndex = session.currentTrialIndex + 1;
-          const nextTrial = session.plannedTrials[nextIndex] ?? null;
-          const isEndOfRealBlock =
-            !activeTrial.isPractice && (!nextTrial || nextTrial.blockIndex !== activeTrial.blockIndex);
+        e.preventDefault();
+        const now = performance.now();
+        const baseRec = activeRecord
+          ? mergeTelemetrySnapshot(activeRecord, telemetryRef.current)
+          : createTrialRecord(
+              activeTrial,
+              session.config.chromeMode,
+              now,
+              session.config.instructionMode ?? 'accuracy-priority'
+            );
+        const skippedRecord: TrialRecord = {
+          ...baseRec,
+          completedAtMs: now,
+          totalMs: Math.max(0, Math.round(now - baseRec.startedAtMs)),
+          isDebugSkipped: true
+        };
+        const completedRecords = [...session.trialRecords, skippedRecord];
+        const nextIndex = session.currentTrialIndex + 1;
+        const nextTrial = session.plannedTrials[nextIndex] ?? null;
+        const isEndOfRealBlock =
+          !activeTrial.isPractice && (!nextTrial || nextTrial.blockIndex !== activeTrial.blockIndex);
 
-          submittedTrialIdxRef.current = activeTrial.globalIndex;
-          setTrialReady(false);
-          setActiveRecord(null);
-          setLastTrialOutcomeLabel(null);
-          if (isEndOfRealBlock) {
-            setSession({
-              ...session,
-              debugSkipped: true,
-              trialRecords: completedRecords,
-              currentTrialIndex: nextIndex,
-              pendingEvaluationBlockIndex: activeTrial.blockIndex
-            });
-            setStage('evaluation');
-          } else {
-            setSession({
-              ...session,
-              debugSkipped: true,
-              trialRecords: completedRecords,
-              currentTrialIndex: nextIndex
-            });
-          }
-        } else if (isSkipBlock) {
-          e.preventDefault();
-          const now = performance.now();
-          const blockIdx = activeTrial.blockIndex;
-          const skipped: TrialRecord[] = [];
-          let nextIndex = session.currentTrialIndex;
-          while (
-            nextIndex < session.plannedTrials.length &&
-            session.plannedTrials[nextIndex].blockIndex === blockIdx
-          ) {
-            const tr = session.plannedTrials[nextIndex];
-            const baseRec =
-              nextIndex === session.currentTrialIndex && activeRecord
-                ? mergeTelemetrySnapshot(activeRecord, telemetryRef.current)
-                : createTrialRecord(
-                    tr,
-                    session.config.chromeMode,
-                    now,
-                    session.config.instructionMode ?? 'accuracy-priority'
-                  );
-            skipped.push({
-              ...baseRec,
-              completedAtMs: now,
-              totalMs: Math.max(0, Math.round(now - baseRec.startedAtMs)),
-              isDebugSkipped: true
-            });
-            nextIndex++;
-          }
-          if (skipped.length > 0 && nextIndex > 0) {
-            submittedTrialIdxRef.current = session.plannedTrials[nextIndex - 1].globalIndex;
-          }
-          setTrialReady(false);
-          setActiveRecord(null);
-          setLastTrialOutcomeLabel(null);
-          const completedRecords = [...session.trialRecords, ...skipped];
-          if (activeTrial.isPractice) {
-            setSession({
-              ...session,
-              debugSkipped: true,
-              trialRecords: completedRecords,
-              currentTrialIndex: nextIndex
-            });
-          } else {
-            setSession({
-              ...session,
-              debugSkipped: true,
-              trialRecords: completedRecords,
-              currentTrialIndex: nextIndex,
-              pendingEvaluationBlockIndex: blockIdx
-            });
-            setStage('evaluation');
-          }
+        submittedTrialIdxRef.current = activeTrial.globalIndex;
+        setTrialReady(false);
+        setActiveRecord(null);
+        setLastTrialOutcomeLabel(null);
+        if (isEndOfRealBlock) {
+          setSession({
+            ...session,
+            debugSkipped: true,
+            trialRecords: completedRecords,
+            currentTrialIndex: nextIndex,
+            pendingEvaluationBlockIndex: activeTrial.blockIndex
+          });
+          setStage('evaluation');
+        } else {
+          setSession({
+            ...session,
+            debugSkipped: true,
+            trialRecords: completedRecords,
+            currentTrialIndex: nextIndex
+          });
         }
       } else if (
         stage === 'evaluation' &&
         session &&
-        session.pendingEvaluationBlockIndex !== null &&
-        (isSkipOne || isSkipBlock)
+        session.pendingEvaluationBlockIndex !== null
       ) {
         e.preventDefault();
         const blockIdx = session.pendingEvaluationBlockIndex;
@@ -1880,7 +1776,7 @@ export default function App() {
           { adoptionDecision: 'keep', impressionTags: [], isDebugSkipped: true }
         );
         handleEvaluationSubmit(debugEval);
-      } else if (stage === 'final-survey' && session && (isSkipOne || isSkipBlock)) {
+      } else if (stage === 'final-survey' && session) {
         e.preventDefault();
         const firstUi = session.uiOrder[0] ?? 'u00';
         const lastUi = session.uiOrder[session.uiOrder.length - 1] ?? firstUi;
@@ -1898,7 +1794,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleDebugHotkey);
     return () => window.removeEventListener('keydown', handleDebugHotkey);
-  }, [runtimeCtx.devMode, runtimeCtx.adminMode, stage, session, activeTrial, activeRecord]);
+  }, [stage, session, activeTrial, activeRecord]);
 
   if (stage === 'workbench') {
     return (
