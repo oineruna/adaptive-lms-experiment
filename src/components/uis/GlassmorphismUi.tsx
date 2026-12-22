@@ -118,7 +118,7 @@ export const GlassmorphismUi: React.FC<AdaptiveUiViewProps> = ({
       </header>
 
       {/* メイン：1層フロストガラスカード一覧（2列×4行・余白ゆとり・スクロール0） */}
-      <main className="mx-auto max-w-6xl px-6 py-4 space-y-4">
+      <main className="mx-auto max-w-[1100px] px-6 py-4 space-y-4">
         <h1 className="px-1 text-xl font-semibold text-slate-950">{areaDef.label}</h1>
 
         <section

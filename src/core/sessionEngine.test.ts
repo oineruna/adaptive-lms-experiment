@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EVALUATION_QUESTIONS,
+  SCHEMA_VERSION,
   buildCanonicalSessionExport,
   buildEvaluationRecord,
   buildWilliamsLatinSquare,
@@ -429,7 +430,7 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     );
 
     const payload = buildCanonicalSessionExport(session);
-    expect(payload.schema_version).toBe('2026.12-adaptive-studio-v19');
+    expect(payload.schema_version).toBe('2026.12-adaptive-studio-v20');
     expect('trials_csv' in payload).toBe(false);
     expect('evaluations_csv' in payload).toBe(false);
     expect(payload.environment?.viewportWidth).toBe(1920);
@@ -708,18 +709,27 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     expect(canonical.dom_summaries.u26?.prevUiId).toBe('u00');
   });
 
-  it('records 3-item evaluation with 5-level scaleLabels, block comment, zPredictability, and 3-choice adoptionDecision (v19)', () => {
+  it('records 3-item evaluation with 5-level scaleLabels, block comment, zPredictability, impressionTags, and v20 final survey fields', () => {
+    expect(SCHEMA_VERSION).toBe('2026.12-adaptive-studio-v20');
     expect(EVALUATION_QUESTIONS.map(q => q.key)).toEqual([
       'easeRating',
       'predictabilityRating',
       'naturalnessRating'
+    ]);
+    expect(EVALUATION_QUESTIONS[0].label).toContain('手順のスムーズさ');
+    expect(EVALUATION_QUESTIONS[0].scaleLabels).toEqual([
+      '非常に手間',
+      '少し手間',
+      'どちらでもない',
+      'ほぼスムーズ',
+      '非常にスムーズ'
     ]);
     for (const q of EVALUATION_QUESTIONS) {
       expect(q.scaleLabels).toHaveLength(5);
     }
     const session = createExperimentSession({
       participantId: 'P09',
-      seed: 'v19-survey',
+      seed: 'v20-survey',
       enabledUiIds: ['u00', 'u30'],
       trialsPerBlock: 1,
       practiceCount: 0,
@@ -734,6 +744,8 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
       hardestUiId: 'u00',
       operationStyle: 'accuracy',
       uiChangeAttitude: 'neutral',
+      preferredMenuPosition: 'left',
+      portalUsageFrequency: 'daily',
       reasonNote: '',
       submittedAtIso: '2026-12-21T00:00:00.000Z'
     };
@@ -750,7 +762,12 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
         },
         '左メニューが遠い',
         undefined,
-        { adoptionDecision: 'keep-with-guide' }
+        {
+          adoptionDecision: 'keep-with-guide',
+          impressionTags: ['メニューの位置', '色・見やすさ'],
+          positiveTags: [],
+          negativeTags: []
+        }
       ),
       buildEvaluationRecord(
         1,
@@ -791,8 +808,11 @@ describe('Session Engine (X / Y / Z + Revert + Export)', () => {
     expect(row0.predictability_rating).toBe('1');
     expect(row0.z_predictability).toBe('-0.707');
     expect(row0.adoption_decision).toBe('keep-with-guide');
+    expect(row0.impression_tags).toBe('メニューの位置|色・見やすさ');
     expect(row0.operation_style).toBe('accuracy');
     expect(row0.ui_change_attitude).toBe('neutral');
+    expect(row0.preferred_menu_position).toBe('left');
+    expect(row0.portal_usage_freq).toBe('daily');
     expect(row0.comment).toBe('左メニューが遠い');
   });
 });

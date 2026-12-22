@@ -24,10 +24,11 @@ interface EvaluationSheetProps {
 }
 
 const IMPRESSION_TAG_OPTIONS = [
-  '操作手順・配置',
-  '配色・色合い',
-  '丸み・質感',
-  '文字・見やすさ'
+  'メニューの位置',
+  '項目の並び方',
+  '詳細の開き方',
+  '色・見やすさ',
+  '枠・影の見た目'
 ] as const;
 
 const ADOPTION_OPTIONS: ReadonlyArray<{ value: AdoptionDecision; label: string }> = [
@@ -48,8 +49,7 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
 }) => {
   const [scores, setScores] = useState<Record<string, number>>({});
   const [adoptionDecision, setAdoptionDecision] = useState<AdoptionDecision | null>(null);
-  const [positiveTags, setPositiveTags] = useState<string[]>([]);
-  const [negativeTags, setNegativeTags] = useState<string[]>([]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [comment, setComment] = useState<string>('');
   const [triggerNote, setTriggerNote] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
@@ -140,18 +140,10 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
     adoptionDecision !== null;
   const askTriggerNotice = triggerMode === 'history-triggered' && uiId !== 'u00';
 
-  const togglePositiveTag = (tag: string) => {
-    setPositiveTags(prev =>
+  const toggleImpressionTag = (tag: string) => {
+    setSelectedTags(prev =>
       prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
     );
-    setNegativeTags(prev => prev.filter(t => t !== tag));
-  };
-
-  const toggleNegativeTag = (tag: string) => {
-    setNegativeTags(prev =>
-      prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
-    );
-    setPositiveTags(prev => prev.filter(t => t !== tag));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -159,10 +151,6 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
     if (!allAnswered || !adoptionDecision || submitted || submittedRef.current) return;
     submittedRef.current = true;
     setSubmitted(true);
-    const combinedImpressionTags = [
-      ...positiveTags.map(t => `+${t}`),
-      ...negativeTags.map(t => `-${t}`)
-    ];
     const durationMs = Math.max(0, Math.round(performance.now() - openedAtRef.current));
     const tel = telemetryRef.current;
     const surveyTelemetry: SurveyTelemetry = {
@@ -191,9 +179,9 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
         askTriggerNotice ? triggerNote.trim() : undefined,
         {
           adoptionDecision,
-          impressionTags: combinedImpressionTags,
-          positiveTags,
-          negativeTags,
+          impressionTags: selectedTags,
+          positiveTags: [],
+          negativeTags: [],
           evaluationDurationMs: durationMs,
           surveyTelemetry
         }
@@ -337,70 +325,39 @@ export const EvaluationSheet: React.FC<EvaluationSheetProps> = ({
             </div>
           </fieldset>
 
-          {/* 印象の要因チップ（重複していた「複数選択可・任意」を1つに統合） */}
-          <div className="rounded-xl bg-[#f4f4f5] px-5 py-3 space-y-2 [@media(max-height:680px)]:px-4 [@media(max-height:680px)]:py-2 [@media(max-height:680px)]:space-y-1.5">
+          {/* 印象に残った要素（1行5項目・複数選択可＋一言メモ） */}
+          <div className="rounded-xl bg-[#f4f4f5] px-5 py-3 space-y-2.5 [@media(max-height:680px)]:px-4 [@media(max-height:680px)]:py-2 [@media(max-height:680px)]:space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-zinc-900">印象に残った点</span>
+              <span className="text-sm font-semibold text-zinc-900">印象に残った要素</span>
               <span className="inline-flex items-center rounded-lg bg-white px-2.5 py-0.5 text-sm font-medium text-zinc-600 whitespace-nowrap">
-                任意
+                複数選択可・任意
               </span>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-medium text-zinc-600 min-w-[96px] whitespace-nowrap">
-                良かった点
-              </span>
-              <div className="flex flex-wrap gap-2.5">
-                {IMPRESSION_TAG_OPTIONS.map(tag => {
-                  const active = positiveTags.includes(tag);
-                  return (
-                    <button
-                      key={`pos-${tag}`}
-                      type="button"
-                      disabled={submitted}
-                      aria-pressed={active}
-                      onClick={() => togglePositiveTag(tag)}
-                      className={`ui-control rounded-lg px-3 py-1.5 [@media(max-height:680px)]:py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
-                        active
-                          ? 'bg-white text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f4f4f5]'
-                          : 'bg-white text-zinc-700 font-medium hover:bg-zinc-200/70'
-                      }`}
-                    >
-                      {tag}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-medium text-zinc-600 min-w-[96px] whitespace-nowrap">
-                気になった点
-              </span>
-              <div className="flex flex-wrap gap-2.5">
-                {IMPRESSION_TAG_OPTIONS.map(tag => {
-                  const active = negativeTags.includes(tag);
-                  return (
-                    <button
-                      key={`neg-${tag}`}
-                      type="button"
-                      disabled={submitted}
-                      aria-pressed={active}
-                      onClick={() => toggleNegativeTag(tag)}
-                      className={`ui-control rounded-lg px-3 py-1.5 [@media(max-height:680px)]:py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
-                        active
-                          ? 'bg-white text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f4f4f5]'
-                          : 'bg-white text-zinc-700 font-medium hover:bg-zinc-200/70'
-                      }`}
-                    >
-                      {tag}
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+              {IMPRESSION_TAG_OPTIONS.map(tag => {
+                const active = selectedTags.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    disabled={submitted}
+                    aria-pressed={active}
+                    onClick={() => toggleImpressionTag(tag)}
+                    className={`ui-control rounded-lg px-2.5 py-1.5 [@media(max-height:680px)]:py-1 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
+                      active
+                        ? 'bg-white text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-[#f4f4f5]'
+                        : 'bg-white text-zinc-700 font-medium hover:bg-zinc-200/70'
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
             </div>
             <div className="flex flex-wrap items-center gap-3 pt-0.5">
               <label
                 htmlFor="eval-comment"
-                className="text-sm font-medium text-zinc-600 min-w-[96px] whitespace-nowrap"
+                className="text-sm font-medium text-zinc-600 whitespace-nowrap"
               >
                 一言メモ
               </label>

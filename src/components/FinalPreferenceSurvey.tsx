@@ -88,6 +88,12 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
   const [uiChangeAttitude, setUiChangeAttitude] = useState<
     FinalPreferenceSurveyResponse['uiChangeAttitude'] | null
   >(null);
+  const [preferredMenuPosition, setPreferredMenuPosition] = useState<
+    FinalPreferenceSurveyResponse['preferredMenuPosition'] | null
+  >(null);
+  const [portalUsageFrequency, setPortalUsageFrequency] = useState<
+    FinalPreferenceSurveyResponse['portalUsageFrequency'] | null
+  >(null);
   const [reasonNote, setReasonNote] = useState<string>('');
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [hoveredUiId, setHoveredUiId] = useState<UiVariantId | null>(null);
@@ -229,7 +235,9 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       hardestUiId &&
       !hasQ1Q4Conflict &&
       operationStyle &&
-      uiChangeAttitude
+      uiChangeAttitude &&
+      preferredMenuPosition &&
+      portalUsageFrequency
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -242,6 +250,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       hasQ1Q4Conflict ||
       !operationStyle ||
       !uiChangeAttitude ||
+      !preferredMenuPosition ||
+      !portalUsageFrequency ||
       submitted
     ) {
       return;
@@ -273,6 +283,8 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
       hardestUiId,
       operationStyle,
       uiChangeAttitude,
+      preferredMenuPosition,
+      portalUsageFrequency,
       reasonNote: reasonNote.trim(),
       finalSurveyDurationMs: durationMs,
       surveyTelemetry,
@@ -372,7 +384,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
 
           {renderCompactPickerCard(
             'Q1',
-            '一番好き・また使いたいと思った画面はどれですか？',
+            'デザインや雰囲気も含めて，一番好きだった画面はどれですか？',
             null,
             favoriteUiId,
             setFavoriteUiId
@@ -419,7 +431,7 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                   Q5
                 </span>
                 <h2 className="text-base font-semibold text-zinc-950">
-                  普段の操作スタイル・画面変更への印象
+                  普段の操作スタイル・画面の好み
                 </h2>
               </div>
               <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-sm font-semibold text-[#1d4ed8] whitespace-nowrap">
@@ -486,6 +498,78 @@ export const FinalPreferenceSurvey: React.FC<FinalPreferenceSurveyProps> = ({
                         onClick={() => {
                           recordAnswerChange('Q5_change_attitude', uiChangeAttitude, opt.v);
                           setUiChangeAttitude(opt.v);
+                        }}
+                        className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
+                          active
+                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
+                            : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <span className="block text-sm font-medium text-zinc-700">
+                  3) 普段の Web サービスや学習画面で，好きなメニュー配置はどれですか？
+                </span>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="好きなメニュー配置">
+                  {(
+                    [
+                      { v: 'left', label: '左にメニューがある' },
+                      { v: 'top', label: '上にメニューがある' },
+                      { v: 'no-preference', label: '特にこだわりなし' }
+                    ] as const
+                  ).map(opt => {
+                    const active = preferredMenuPosition === opt.v;
+                    return (
+                      <button
+                        key={opt.v}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          recordAnswerChange('Q5_menu_position', preferredMenuPosition, opt.v);
+                          setPreferredMenuPosition(opt.v);
+                        }}
+                        className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
+                          active
+                            ? 'bg-[#f4f4f5] text-zinc-950 font-semibold ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white'
+                            : 'bg-[#f4f4f5] text-zinc-800 font-medium hover:bg-[#e8e8ec]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <span className="block text-sm font-medium text-zinc-700">
+                  4) 普段，パソコンで Web サイトや学習ツールをどのくらい使いますか？
+                </span>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="パソコンでの Web サイトや学習ツールの利用頻度">
+                  {(
+                    [
+                      { v: 'daily', label: 'ほぼ毎日' },
+                      { v: 'weekly', label: '週に数回' },
+                      { v: 'monthly-or-less', label: '月に数回以下' }
+                    ] as const
+                  ).map(opt => {
+                    const active = portalUsageFrequency === opt.v;
+                    return (
+                      <button
+                        key={opt.v}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          recordAnswerChange('Q5_portal_usage', portalUsageFrequency, opt.v);
+                          setPortalUsageFrequency(opt.v);
                         }}
                         className={`ui-control rounded-xl px-3 py-2 text-sm whitespace-nowrap cursor-pointer focus:outline-none ${
                           active

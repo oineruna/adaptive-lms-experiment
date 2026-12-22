@@ -207,7 +207,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-6 py-3 space-y-3">
+        <main className="mx-auto max-w-[1100px] px-6 py-3 space-y-3">
           <div>
             <h1 className="text-2xl font-bold text-zinc-950">{areaDef.heading}</h1>
             <p className="text-sm text-zinc-600">{areaDef.subtitle}</p>
@@ -351,7 +351,7 @@ export const SpotlightAgentUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-3 space-y-3">
+      <main className="mx-auto max-w-[1100px] px-6 py-3 space-y-3">
         <h1 className="text-xl font-semibold text-slate-950">{areaDef.label}</h1>
 
         {selectedItem ? (

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CheckSquare,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -615,6 +616,8 @@ export default function App() {
   const [expSelectedItem, setExpSelectedItem] = useState<WorkItem | null>(null);
   const [expFeedback, setExpFeedback] = useState<string>('');
   const [lastTrialOutcomeLabel, setLastTrialOutcomeLabel] = useState<string | null>(null);
+  const [correctPopupMessage, setCorrectPopupMessage] = useState<string | null>(null);
+  const correctPopupTimerRef = useRef<number | null>(null);
   const [trialReady, setTrialReady] = useState<boolean>(false);
   const readyGateShownAtRef = useRef<number>(performance.now());
   const startedTrialIdxRef = useRef<number | null>(null);
@@ -667,9 +670,27 @@ export default function App() {
 
   const activeTrial = session?.plannedTrials[session.currentTrialIndex] ?? null;
 
+  const clearCorrectPopupTimer = () => {
+    if (correctPopupTimerRef.current !== null) {
+      window.clearTimeout(correctPopupTimerRef.current);
+      correctPopupTimerRef.current = null;
+    }
+    setCorrectPopupMessage(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (correctPopupTimerRef.current !== null) {
+        window.clearTimeout(correctPopupTimerRef.current);
+        correctPopupTimerRef.current = null;
+      }
+    };
+  }, []);
+
   // HMR 等で旧スキーマのセッションがメモリに残っていた場合は自動で選定画面へリセット
   useEffect(() => {
     if (session && session.schemaVersion !== SCHEMA_VERSION) {
+      clearCorrectPopupTimer();
       setSession(null);
       setActiveRecord(null);
       setTrialReady(false);
@@ -1311,6 +1332,7 @@ export default function App() {
   ]);
 
   const handleStartExperiment = (config: ExperimentConfig) => {
+    clearCorrectPopupTimer();
     const cleanPid = config.participantId.trim() || generateParticipantCode();
     syncParticipantIdToUrl(cleanPid);
     setPendingConfig({ ...config, participantId: cleanPid });
@@ -1318,6 +1340,7 @@ export default function App() {
   };
 
   const handleConsentAndStart = (consentedAtIso: string, wasDebugSkipped = false) => {
+    clearCorrectPopupTimer();
     const baseCfg = pendingConfig ?? draftConfig;
     const resolvedPid = baseCfg.participantId.trim() || generateParticipantCode();
     // 実験開始後は同一セッション中 ID を固定するため自動再発行フラグを解除
@@ -1374,6 +1397,7 @@ export default function App() {
 
   const handleResumeSession = () => {
     if (!savedSession) return;
+    clearCorrectPopupTimer();
     startedTrialIdxRef.current = null;
     submittedTrialIdxRef.current = null;
     submittedEvalBlockRef.current = null;
@@ -1491,7 +1515,6 @@ export default function App() {
     }
 
     submittedTrialIdxRef.current = activeTrial.globalIndex;
-    setTrialReady(false);
     setActiveRecord(null);
     setExpFeedback('');
 
@@ -1502,32 +1525,53 @@ export default function App() {
     const isEndOfRealBlock =
       !activeTrial.isPractice && (!nextTrial || nextTrial.blockIndex !== activeTrial.blockIndex);
 
-    if (isEndOfRealBlock) {
-      setLastTrialOutcomeLabel(null);
-      setSession({
-        ...session,
-        trialRecords: completedRecords,
-        currentTrialIndex: nextIndex,
-        pendingEvaluationBlockIndex: activeTrial.blockIndex
-      });
-      setStage('evaluation');
-      return;
-    }
-
     const finishedPractice = activeTrial.isPractice && Boolean(nextTrial && !nextTrial.isPractice);
-    setLastTrialOutcomeLabel(
-      finishedPractice
-        ? '正解！設定を保存しました（すべての練習が終了しました）'
-        : activeTrial.isPractice
-          ? `正解！設定を保存しました（練習 ${activeTrial.withinBlockIndex + 1} 完了）`
-          : `正解！設定を保存しました（課題 ${activeTrial.withinBlockIndex + 1} 完了）`
-    );
+    const outcomeText = finishedPractice
+      ? '正解！設定を保存しました（すべての練習が終了しました）'
+      : activeTrial.isPractice
+        ? `正解！設定を保存しました（練習 ${activeTrial.withinBlockIndex + 1} 完了）`
+        : `正解！設定を保存しました（課題 ${activeTrial.withinBlockIndex + 1} 完了）`;
+    const popupText = isEndOfRealBlock
+      ? '正解！この画面の課題が完了しました'
+      : '正解！設定を保存しました';
+    const completedBlockIndex = activeTrial.blockIndex;
 
-    setSession({
-      ...session,
-      trialRecords: completedRecords,
-      currentTrialIndex: nextIndex
-    });
+    if (correctPopupTimerRef.current !== null) {
+      window.clearTimeout(correctPopupTimerRef.current);
+    }
+    setCorrectPopupMessage(popupText);
+    correctPopupTimerRef.current = window.setTimeout(() => {
+      correctPopupTimerRef.current = null;
+      setCorrectPopupMessage(null);
+      setTrialReady(false);
+
+      if (isEndOfRealBlock) {
+        setLastTrialOutcomeLabel(null);
+        setSession(prev =>
+          prev
+            ? {
+                ...prev,
+                trialRecords: completedRecords,
+                currentTrialIndex: nextIndex,
+                pendingEvaluationBlockIndex: completedBlockIndex
+              }
+            : prev
+        );
+        setStage('evaluation');
+        return;
+      }
+
+      setLastTrialOutcomeLabel(outcomeText);
+      setSession(prev =>
+        prev
+          ? {
+              ...prev,
+              trialRecords: completedRecords,
+              currentTrialIndex: nextIndex
+            }
+          : prev
+      );
+    }, 450);
   };
 
   const triggerAutoUpload = (
@@ -1708,6 +1752,10 @@ export default function App() {
       }
 
       if (stage === 'experiment' && session && activeTrial) {
+        if (correctPopupTimerRef.current !== null) {
+          e.preventDefault();
+          return;
+        }
         if (isSkipOne) {
           e.preventDefault();
           const now = performance.now();
@@ -2119,7 +2167,10 @@ export default function App() {
           devMode={runtimeCtx.devMode}
           canAbort={isResearcherView}
           onRevertToBaseline={handleExpRevert}
-          onAbortExperiment={() => setStage('workbench')}
+          onAbortExperiment={() => {
+            clearCorrectPopupTimer();
+            setStage('workbench');
+          }}
         />
 
         <div className="relative flex-1 overflow-hidden">
@@ -2127,7 +2178,7 @@ export default function App() {
             ref={expStageRef}
             aria-hidden={!trialReady}
             className={`exp-stage-host h-full overflow-y-auto ${
-              trialReady ? '' : 'pointer-events-none select-none'
+              trialReady && !correctPopupMessage ? '' : 'pointer-events-none select-none'
             }`}
           >
             <AdaptiveStageRouter
@@ -2151,6 +2202,20 @@ export default function App() {
               onSubmitOption={handleExpSubmitOption}
             />
           </div>
+
+          {correctPopupMessage && (
+            <div
+              data-testid="correct-popup"
+              role="status"
+              aria-live="polite"
+              className="animate-panel-reveal pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-zinc-950/12"
+            >
+              <div className="inline-flex items-center gap-3 rounded-2xl bg-white px-7 py-5 text-lg font-semibold text-[#166534] shadow-[0_14px_36px_rgba(0,0,0,0.16)] ring-2 ring-[#86efac]">
+                <CheckSquare className="h-6 w-6 shrink-0 text-[#15803d]" aria-hidden="true" />
+                <span>{correctPopupMessage}</span>
+              </div>
+            </div>
+          )}
 
           <TrialReadyGate
             isOpen={!trialReady}

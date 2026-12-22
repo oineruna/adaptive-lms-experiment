@@ -104,7 +104,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-2 space-y-2.5">
+        <main className="mx-auto max-w-[1100px] px-6 py-2 space-y-2.5">
           <div className="border-b-2 border-[#111111] pb-1.5">
             <h1 className="text-xl font-bold text-[#111111]">{areaDef.label}</h1>
           </div>
@@ -632,7 +632,7 @@ export const ModernParadigmUis: React.FC<AdaptiveUiViewProps> = ({
         </header>
 
         <div className="relative flex-1 pb-6">
-          <main className="mx-auto max-w-5xl px-6 py-5 space-y-4">
+          <main className="mx-auto max-w-[1100px] px-6 py-5 space-y-4">
               <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
 
               <div data-ui-role="list-container" className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] divide-y divide-zinc-100">

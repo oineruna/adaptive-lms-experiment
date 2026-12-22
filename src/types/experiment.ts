@@ -450,6 +450,7 @@ export interface FinalPreferenceSurveyResponse {
   portalUsageFrequency?: 'daily' | 'weekly' | 'monthly-or-less';
   operationStyle?: 'speed' | 'balanced' | 'accuracy';
   uiChangeAttitude?: 'adapt-easily' | 'neutral' | 'prefer-unchanged';
+  preferredMenuPosition?: 'left' | 'top' | 'no-preference';
   ageGroup?: 'under-20' | '20-24' | '25-29' | '30-plus' | 'no-answer';
   gender?: 'male' | 'female' | 'other' | 'no-answer';
   handedness?: 'right' | 'left' | 'both';

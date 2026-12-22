@@ -19,7 +19,7 @@ import type {
   WorkItem
 } from '../types/experiment';
 
-export const SCHEMA_VERSION = '2026.12-adaptive-studio-v19';
+export const SCHEMA_VERSION = '2026.12-adaptive-studio-v20';
 
 export interface EvaluationQuestion {
   key: 'easeRating' | 'predictabilityRating' | 'naturalnessRating';
@@ -32,10 +32,10 @@ export interface EvaluationQuestion {
 export const EVALUATION_QUESTIONS: EvaluationQuestion[] = [
   {
     key: 'easeRating',
-    label: '【操作しやすさ】この画面は操作しやすかったですか？',
-    lowAnchor: '非常に使いにくい (1)',
-    highAnchor: '非常に使いやすい (5)',
-    scaleLabels: ['非常に使いにくい', '少し使いにくい', 'どちらでもない', '少し使いやすい', '非常に使いやすい']
+    label: '【手順のスムーズさ】項目を選んで保存するまでの手順は，手間なくスムーズでしたか？',
+    lowAnchor: '非常に手間 (1)',
+    highAnchor: '非常にスムーズ (5)',
+    scaleLabels: ['非常に手間', '少し手間', 'どちらでもない', 'ほぼスムーズ', '非常にスムーズ']
   },
   {
     key: 'predictabilityRating',
@@ -824,6 +824,7 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
     'portal_usage_freq',
     'operation_style',
     'ui_change_attitude',
+    'preferred_menu_position',
     'comment',
     'submitted_at_iso'
   ];
@@ -930,6 +931,7 @@ export function exportEvaluationsCsv(session: ExperimentSession): string {
       session.finalPreference?.portalUsageFrequency ?? '',
       session.finalPreference?.operationStyle ?? '',
       session.finalPreference?.uiChangeAttitude ?? '',
+      session.finalPreference?.preferredMenuPosition ?? '',
       ev.comment,
       ev.submittedAtIso
     ]

@@ -1,5 +1,5 @@
 /**
- * Vercel Blob プライベートストアから全被験者の回答 JSON（v16/v17 単一 JSON 形式）を一括取得し，
+ * Vercel Blob プライベートストアから全被験者の回答 JSON（v16〜v20 単一 JSON 形式）を一括取得し，
  * exports/ フォルダへ結合 JSON・分析用 CSV 4 種を出力するスクリプト．
  *
  * デフォルトで `debug_skip_`（または `is_debug_skipped: true`）を自動除外する．
@@ -251,6 +251,7 @@ const PREF_HEADERS = [
   'portal_usage_frequency',
   'operation_style',
   'ui_change_attitude',
+  'preferred_menu_position',
   'age_group',
   'gender',
   'handedness',
@@ -527,6 +528,7 @@ for (const entry of entries) {
     pref.portalUsageFrequency ?? '',
     pref.operationStyle ?? '',
     pref.uiChangeAttitude ?? '',
+    pref.preferredMenuPosition ?? '',
     pref.ageGroup ?? '',
     pref.gender ?? '',
     pref.handedness ?? '',

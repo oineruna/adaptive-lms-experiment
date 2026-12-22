@@ -89,7 +89,7 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
         </aside>
 
         <main className="flex-1 px-8 py-6 pb-6">
-          <div className="max-w-5xl">
+          <div className="max-w-[1052px]">
             <div className="mb-5">
               <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
             </div>
@@ -273,34 +273,26 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
   }
 
   // ------------------------------------------------------------------
-  // U02：Trello / Jira Board 風 3列レーン＋カード詳細モーダル（中立分類・ネタバレ防止）
+  // U02：Trello / Jira Board 風 3列レーン＋カード詳細モーダル（中立列見出し・ネタバレ防止）
   // ------------------------------------------------------------------
   if (uiId === 'u02') {
-    const laneTitlesByDomain: Record<DomainAreaId, [string, string, string]> = {
-      announcements: ['教務・履修系', '施設・IT系', '学生支援系'],
-      courses: ['データ・解析系', '設計・心理系', '演習・ゼミ系'],
-      submissions: ['データ・解析系', '設計・心理系', '演習・ゼミ系'],
-      evaluations: ['データ・解析系', '設計・心理系', '演習・ゼミ系'],
-      alerts: ['教務・成績系', '課題・履修系', '設備・安全系']
-    };
-    const [laneTitle0, laneTitle1, laneTitle2] = laneTitlesByDomain[activeDomain];
     // 配列順 idx % 3 で 3 列へ均等配分し，targetRowZone（上・中・下）の空間統制を U02 でも厳密に維持する
     const lanes: { key: string; title: string; dotColor: string; list: WorkItem[] }[] = [
       {
         key: 'group-0',
-        title: laneTitle0,
+        title: '列 1',
         dotColor: 'bg-[#0c66e4]',
         list: items.filter((_, idx) => idx % 3 === 0)
       },
       {
         key: 'group-1',
-        title: laneTitle1,
+        title: '列 2',
         dotColor: 'bg-[#0284c7]',
         list: items.filter((_, idx) => idx % 3 === 1)
       },
       {
         key: 'group-2',
-        title: laneTitle2,
+        title: '列 3',
         dotColor: 'bg-[#5e6c84]',
         list: items.filter((_, idx) => idx % 3 === 2)
       }
@@ -348,8 +340,9 @@ export const CoreNavUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-6">
-          <div data-ui-role="list-container" className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <main className="mx-auto max-w-[1100px] px-6 py-3 space-y-3 [@media(min-height:680px)]:py-5 [@media(min-height:680px)]:space-y-4">
+          <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
+          <div data-ui-role="list-container" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {lanes.map(lane => (
               <section key={lane.key} className="flex flex-col space-y-3">
                 <div className="flex items-center justify-between px-1 pb-1">

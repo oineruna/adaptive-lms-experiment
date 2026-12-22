@@ -116,7 +116,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-6 py-6">
+        <main className="mx-auto max-w-[1100px] px-6 py-6">
           {selectedItem ? (
             /* Step 3 詳細画面：U01 グリーン系 ＋ U13 丸ピル選択肢＆丸ピル保存 */
             <div className="animate-panel-reveal mx-auto max-w-4xl rounded-2xl bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.04] space-y-5">
@@ -316,7 +316,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-6 py-2 space-y-2.5">
+        <main className="mx-auto max-w-[1100px] px-6 py-2 space-y-2.5">
           {!selectedItem && (
             <h1 className="px-1 text-xl font-semibold text-slate-900">{areaDef.label}</h1>
           )}
@@ -497,7 +497,7 @@ export const RemixedStudyUis: React.FC<AdaptiveUiViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-3 space-y-3 [@media(min-height:680px)]:py-5 [@media(min-height:680px)]:space-y-4">
+      <main className="mx-auto max-w-[1100px] px-6 py-3 space-y-3 [@media(min-height:680px)]:py-5 [@media(min-height:680px)]:space-y-4">
         <h1 className="text-xl font-semibold text-zinc-950">{areaDef.label}</h1>
 
         <div data-ui-role="list-container" className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] divide-y divide-zinc-100">
